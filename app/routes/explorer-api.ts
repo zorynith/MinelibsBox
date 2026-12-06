@@ -1713,6 +1713,11 @@ explorerApi.all("/list/path", async (c) => {
     return listFav(c, user, parsed.thisPath);
   }
   if (parsed.kind === "fileType") {
+    // 001 list.class.php: KOD_USER_FILE_TYPE 统一走 listFileType->get(),
+    // 其中 type=photo 走 getPhoto() 返回相册模式(listTypePhoto/listTypeSet=icon/按月分组)。
+    if (parsed.typeId === "photo") {
+      return c.json({ code: true, data: await listPhotoData(c, user, parsed.thisPath, params) });
+    }
     return c.json({ code: true, data: await listFilesByType(c, user, parsed) });
   }
   if (parsed.kind === "fileTag") {
