@@ -1,17 +1,19 @@
 define(function(require, exports){
 	/*
-	 * Ruffle 运行时加载: 官方包体积约 14M(wasm), 不随插件分发,
-	 * 优先使用后台配置的 cdn, 失败后依次尝试公共镜像。
+	 * Ruffle 运行时加载: 优先使用插件内置版本(static/ruffle),
+	 * 失败后依次尝试后台配置的 cdn 与公共镜像。
 	 */
 	var CDN_FALLBACK = [
-		'https://cdn.jsdelivr.net/npm/@ruffle-rs/ruffle@0.7.1/'
+		'https://cdn.jsdelivr.net/npm/@ruffle-rs/ruffle@0.9.0-nightly.2026.12.6/'
 	];
+	// 内置 ruffle 升级后文件名变化(core.ruffle.* -> 单文件+wasm), 用版本参数避免旧缓存
+	var CDN_VERSION = '0.9.0-nightly.2026.12.6';
 	var ruffleReady = function(){
 		return !!(window.RufflePlayer && window.RufflePlayer.newest);
 	};
 	var loadScript = function(base,ok,fail){
 		var dom = document.createElement('script');
-		dom.src = base + 'ruffle.js';
+		dom.src = base + 'ruffle.js?v=' + CDN_VERSION;
 		dom.async = true;
 		dom.onload = function(){ ok(); };
 		dom.onerror = function(){ dom.parentNode && dom.parentNode.removeChild(dom); fail(); };
