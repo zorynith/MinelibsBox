@@ -13,6 +13,14 @@
 		"homePage":"http://kodcloud.com"
 	},
 	"configItem":{
+		"pluginAuth":{
+			"type":"userSelect",
+			"value":{"all":1},
+			"display":"{{LNG['admin.plugin.auth']}}",
+			"desc":"{{LNG['admin.plugin.authDesc']}}",
+			"require":1
+		},
+		"sep1001":"<hr/>",
 		"fileExt":{
 			"type":"tags",
 			"value":"pdf,djvu,ofd,ai"
