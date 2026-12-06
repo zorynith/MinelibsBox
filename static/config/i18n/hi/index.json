@@ -2856,5 +2856,8 @@
   "admin.setting.dbTypeDesc": "सिस्टम द्वारा उपयोग किए जाने वाले डेटाबेस प्रकार का चयन करें। पुनरारंभ के बाद परिवर्तन प्रभावी होता है।",
   "client.option.backupOpen": "बैकअप सक्षम करें",
   "client.option.openTips": "इस फ़ाइल प्रकार से संबद्ध कोई ऐप नहीं है। डिफ़ॉल्ट ओपनर कॉन्फ़िगर करने के लिए कृपया व्यवस्थापक से संपर्क करें।",
-  "updateSuccess": "अद्यतन सफल!"
+  "updateSuccess": "अद्यतन सफल!",
+  "admin.setting.transferChunkSizeDescError2": "इसे php.ini में संशोधित करें और फिर से प्रयास करें (upload_max_filesize संशोधित करें,) \n post_max_size, पुनरारंभ करने की आवश्यकता है)",
+  "explorer.pathDesc.search": "फ़ाइलें/टैग/नोट्स/सामग्री खोजने में सहायता करें;\n समर्थन पिनयिन, पहले अक्षर का फजी मिलान",
+  "explorer.filter.uploadSizeLimit": "अपलोड आकार सीमा से अधिक है; आप अधिकतम अपलोड कर सकते हैं:"
 }

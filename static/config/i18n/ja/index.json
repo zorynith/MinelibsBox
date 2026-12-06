@@ -2914,5 +2914,12 @@
   "admin.setting.dbTypeDesc": "システムが使用するデータベースの種類を選択します。変更後は再起動が必要です。",
   "client.option.backupOpen": "バックアップを有効にする",
   "client.option.openTips": "このファイルタイプに関連付けられたアプリはありません。管理者にデフォルトの開き方を設定してもらってください。",
-  "updateSuccess": "更新が成功しました!"
+  "updateSuccess": "更新が成功しました!",
+  "admin.setting.transferChunkSizeDescError2": "php.iniで変更し、もう一度試してください（upload_max_filesizeを変更し、\n post_max_size、再起動が必要）",
+  "explorer.pathDesc.home": "パーソナルスペースはあなたのプライベートストレージスペースです、\n他のユーザーには表示されず、自分だけに表示されます",
+  "explorer.pathDesc.groupRoot": "これは、企業/ユニットのパブリックスペースです。\nデフォルトでは、すべてのメンバーが表示されます",
+  "explorer.pathDesc.myGroup": "ここであなたのグループのドキュメントを管理し、\nグループのドキュメントは、このグループのメンバーのみが表示および操作でき、他のグループのメンバーには表示されません。",
+  "explorer.pathDesc.group": "グループのメンバーにのみ表示されるグループのネットワークディスクで、\n運用権限は、グループ管理者が割り当て、設定します。",
+  "explorer.pathDesc.search": "ファイル/タグ/メモ/コンテンツの検索をサポートします。\n拼音、最初の文字のあいまい一致をサポート",
+  "explorer.filter.uploadSizeLimit": "アップロードサイズが制限を超えています。アップロードできる最大数は次のとおりです。"
 }

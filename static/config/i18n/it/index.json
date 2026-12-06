@@ -2919,5 +2919,7 @@
   "admin.setting.dbTypeDesc": "Selezionare il tipo di database utilizzato dal sistema. La modifica ha effetto dopo il riavvio.",
   "client.option.backupOpen": "Abilita backup",
   "client.option.openTips": "Nessuna applicazione associata a questo tipo di file. Contattare l'amministratore per configurare l'applicazione predefinita.",
-  "updateSuccess": "Aggiornamento riuscito!"
+  "updateSuccess": "Aggiornamento riuscito!",
+  "explorer.pathDesc.search": "Supporta la ricerca di file/tag/note/contenuto;\n Supporta pinyin, corrispondenza fuzzy della prima lettera",
+  "explorer.filter.uploadSizeLimit": "La dimensione del caricamento supera il limite; il massimo che puoi caricare è:"
 }

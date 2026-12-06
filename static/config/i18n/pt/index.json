@@ -2919,5 +2919,7 @@
   "admin.setting.dbTypeDesc": "Selecione o tipo de banco de dados usado pelo sistema. A alteração entra em vigor após reiniciar.",
   "client.option.backupOpen": "Ativar backup",
   "client.option.openTips": "Nenhum aplicativo associado a este tipo de arquivo. Entre em contato com o administrador para configurar o abridor padrão.",
-  "updateSuccess": "Atualização bem-sucedida!"
+  "updateSuccess": "Atualização bem-sucedida!",
+  "explorer.pathDesc.search": "Suporte à pesquisa de arquivos / tags / notas / conteúdo;\n Suporte a correspondência pinyin e difusa da primeira letra",
+  "explorer.filter.uploadSizeLimit": "O tamanho do upload excede o limite; o máximo que você pode fazer upload é:"
 }

@@ -2919,5 +2919,7 @@
   "admin.setting.dbTypeDesc": "Seleccione el tipo de base de datos utilizado por el sistema. El cambio surte efecto después de reiniciar.",
   "client.option.backupOpen": "Habilitar copia de seguridad",
   "client.option.openTips": "Ninguna aplicación asociada a este tipo de archivo. Contacte al administrador para configurar el abridor predeterminado.",
-  "updateSuccess": "¡Actualización exitosa!"
+  "updateSuccess": "¡Actualización exitosa!",
+  "explorer.pathDesc.search": "Admite la búsqueda de archivos / etiquetas / notas / contenido;\n Admite pinyin, coincidencia difusa de la primera letra",
+  "explorer.filter.uploadSizeLimit": "El tamaño de carga supera el límite; el máximo que puede cargar es:"
 }

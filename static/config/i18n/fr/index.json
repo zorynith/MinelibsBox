@@ -2919,5 +2919,7 @@
   "admin.setting.dbTypeDesc": "Sélectionnez le type de base de données utilisé par le système. Le changement prend effet après redémarrage.",
   "client.option.backupOpen": "Activer la sauvegarde",
   "client.option.openTips": "Aucune application associée à ce type de fichier. Veuillez contacter l'administrateur pour configurer l'application par défaut.",
-  "updateSuccess": "Mise à jour réussie!"
+  "updateSuccess": "Mise à jour réussie!",
+  "explorer.pathDesc.search": "Prise en charge de la recherche de fichiers/tags/notes/contenu ;\n Prise en charge du pinyin, correspondance floue de la première lettre",
+  "explorer.filter.uploadSizeLimit": "La taille de téléchargement dépasse la limite ; le maximum que vous pouvez télécharger est :"
 }

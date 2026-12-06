@@ -2857,5 +2857,7 @@
   "admin.setting.dbTypeDesc": "Wählen Sie den verwendeten Datenbanktyp des Systems aus. Die Änderung wird nach einem Neustart wirksam.",
   "client.option.backupOpen": "Backup aktivieren",
   "client.option.openTips": "Kein Programm ist mit diesem Dateityp verknüpft. Bitte kontaktieren Sie den Administrator, um die Standard-App zu konfigurieren.",
-  "updateSuccess": "Update erfolgreich!"
+  "updateSuccess": "Update erfolgreich!",
+  "explorer.pathDesc.search": "Unterstützen Sie die Suche nach Dateien/Tags/Notizen/Inhalten;\n Unterstützen Sie Pinyin, Fuzzy-Matching des ersten Buchstabens",
+  "explorer.filter.uploadSizeLimit": "Die Upload-Größe überschreitet das Limit. Sie können maximal Folgendes hochladen:"
 }

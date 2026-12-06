@@ -2919,5 +2919,7 @@
   "admin.setting.dbTypeDesc": "Wybierz typ bazy danych używany przez system. Zmiana zacznie obowiązywać po ponownym uruchomieniu.",
   "client.option.backupOpen": "Włącz kopię zapasową",
   "client.option.openTips": "Brak aplikacji powiązanej z tym typem pliku. Skontaktuj się z administratorem, aby skonfigurować domyślny program otwierający.",
-  "updateSuccess": "Aktualizacja zakończona pomyślnie!"
+  "updateSuccess": "Aktualizacja zakończona pomyślnie!",
+  "explorer.pathDesc.search": "Wsparcie wyszukiwania plików/tagów/notatek/treści;\n Wsparcie pinyin, rozmyte dopasowanie pierwszej litery",
+  "explorer.filter.uploadSizeLimit": "Rozmiar przesyłanych plików przekracza limit; maksymalna liczba, jaką możesz przesłać, to:"
 }

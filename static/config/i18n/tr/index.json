@@ -2919,5 +2919,7 @@
   "admin.setting.dbTypeDesc": "Sistemin kullandığı veritabanı türünü seçin. Değişiklik yeniden başlatıldıktan sonra etkili olur.",
   "client.option.backupOpen": "Yedeklemeyi etkinleştir",
   "client.option.openTips": "Bu dosya türüyle ilişkili uygulama yok. Varsayılan açıcıyı yapılandırmak için yöneticiyle iletişime geçin.",
-  "updateSuccess": "Güncelleme başarılı!"
+  "updateSuccess": "Güncelleme başarılı!",
+  "explorer.pathDesc.search": "Dosya/etiket/not/içerik arama desteği;\n İlk harfin pinyin, bulanık eşleşmesini destekleyin",
+  "explorer.filter.uploadSizeLimit": "Yükleme boyutu sınırı aşıyor; yükleyebileceğiniz maksimum boyut:"
 }

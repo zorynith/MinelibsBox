@@ -2919,5 +2919,7 @@
   "admin.setting.dbTypeDesc": "Select the database type used by the system. The change takes effect after restart.",
   "client.option.backupOpen": "Enable backup",
   "client.option.openTips": "No application is associated with this file type. Please contact the administrator to configure the default opener.",
-  "updateSuccess": "Update successful!"
+  "updateSuccess": "Update successful!",
+  "explorer.pathDesc.search": "Support searching files/tags/notes/content;\n Support pinyin, fuzzy matching of the first letter",
+  "explorer.filter.uploadSizeLimit": "The upload size exceeds the limit; the maximum you can upload is:"
 }

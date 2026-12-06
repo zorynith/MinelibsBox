@@ -2918,5 +2918,8 @@
     "admin.setting.dbTypeDesc": "选择系统使用的数据库类型,切换后需重启系统生效。",
     "client.option.backupOpen": "开启备份",
     "client.option.openTips": "当前文件类型无关联应用,请联系管理员配置默认打开方式。",
-    "updateSuccess": "更新成功!"
+    "updateSuccess": "更新成功!",
+  "explorer.pathDesc.groupRoot": "这里是企业/单位的公共空间，\n默认所有成员可见",
+  "explorer.pathDesc.search": "支持搜索文件/标签/备注/内容;\n支持拼音、首字母模糊匹配",
+  "explorer.filter.uploadSizeLimit": "上传大小超出限制; 您最大可上传文档:"
 }

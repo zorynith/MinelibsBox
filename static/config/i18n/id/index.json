@@ -2857,5 +2857,7 @@
   "admin.setting.dbTypeDesc": "Pilih jenis basis data yang digunakan sistem. Perubahan berlaku setelah restart.",
   "client.option.backupOpen": "Aktifkan cadangan",
   "client.option.openTips": "Tidak ada aplikasi yang terkait dengan jenis berkas ini. Hubungi administrator untuk mengonfigurasi pembuka default.",
-  "updateSuccess": "Pembaruan berhasil!"
+  "updateSuccess": "Pembaruan berhasil!",
+  "explorer.pathDesc.search": "Mendukung pencarian file/tag/catatan/konten;\n Mendukung pinyin, pencocokan fuzzy dari huruf pertama",
+  "explorer.filter.uploadSizeLimit": "Ukuran unggahan melebihi batas; maksimum yang dapat Anda unggah adalah:"
 }
