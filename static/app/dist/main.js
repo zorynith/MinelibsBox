@@ -16577,7 +16577,7 @@
           title: LNG["admin.plugin.defaultZipView"],
           sort: -1,
           ext: this.extSupport,
-          icon: STATIC_PATH + "images/file_icon/icon_file/zip.png",
+          icon: STATIC_PATH + "images/file_icon/icon_file/zip.svg",
           callback: function r(e, t, i, n) {
             var a = s;
             var o = kodApp && kodApp.rootExplorer();
