@@ -517,3 +517,15 @@ Entries discovered by the Agent during task execution should follow this format:
   - epubReader 已改为官方插件结构：package.json 增加 `openWith`（dialog/window）与 `fileExt`（epub,mobi,azw,azw3,cbz,fb2,fbz,kf8），main.js 用 `core.openFile('{{pluginApi}}','{{config.openWith}}',_.toArray(arguments))`；页面由 plugin-api 的 `renderEpubReader` 渲染 `static/plugins/epubReader/static/template.html`（与 drawio 同模式），原纯前端 `static/page.js` 已删除。
   - 模板内脚本路径必须是 `{{pluginHost}}static/lib/...`（pluginHost 已包含 `plugins/{name}/`，漏掉 `static/` 会 404）。
   - 旧实例 DB 里已存的 `fileExt='epub'` 会覆盖 package.json 新默认值，`migrations/0017_epubreader_config.sql` 用 `json_set` 仅在值仍为旧默认时更新，不覆盖用户自定义。
+[Project Knowledge Summary]
+- Date: 2026-12-07
+- Context: Discovered by Agent while performing 补齐 001 pdfjs 插件 djvu/ofd 预览分支
+- Category: Implementation Details / Troubleshooting & Debugging
+- Instructions:
+  - 001 `pdfjsPlugin::index()` 按 ext 分发 `php/{pdf|djvu|ofd}.php`（`ai` 归 pdf，其它类型不输出任何内容＝空白页）；worker 原先只渲染 pdf.js 的 `viewer.tpl.html`，并把 package.json 的 `fileExt` 裁成 `pdf,ai`（裁掉的正是 djvu/ofd 分支）。
+  - 复刻落点：新增 `static/plugins/pdfjs/static/pdfjs/djvu.tpl.html`、`ofd.tpl.html`（逐行对齐 001 php 模板，`link()` 按扩展名展开为 `<script>`/`<link>`；占位符 `@@fileName@@`/`@@pluginHost@@`/`@@canDownload@@`/`@@fileUrl@@`），`app/routes/plugin-api.ts` 的 `renderPdfjs` 按 ext 分发，`pluginHandler` 需把 `ext` 传进去（前端 `core.openFile` 必带 `&ext=`）。
+  - ofd 模板必须保持 001 顺序：`<div id="root">` + inline `ofdReaderParams` → load.js → vendor.js → main.js → add.js（main.js 在 componentDidMount 读 `window.ofdReaderParams`）；djvu 的 `DJVU_CONTEXT` 定义在 body 内、由 ready 后读取。ofd 的 `<!DOCTYPE>`（无 html）与 djvu 的 doctype 均按 001 原样保留，避免 quirks 模式差异。
+  - `fileExt` 改回 `pdf,djvu,ofd,ai` 后必须配 `migrations/0018_pdfjs_config.sql`（仅当已存插件配置仍为 `pdf,ai` 时 `json_set` 更新），否则后台曾保存过的 config 会覆盖 package.json 默认值导致扩展名不生效。
+  - 环境重置后 `node_modules` 缺失需先 `npm ci`（否则 `npm run typecheck` 报 `wrangler: 未找到命令`）；本地验证流程仍为 `cp wrangler.jsonc.example wrangler.jsonc` + `npm run build` + `npx wrangler dev --port 8789 --local`，登录后按 ext 请求 `/index.php?plugin/pdfjs&path=..&name=..&ext=ofd` 可核对模板分支。
+  - 2026-12-07：用户主动清空过 GitHub 端历史，`github/main` 变成孤立单提交 `78bbe74 "Update"`（tree 与本地 `af86a8c` 完全一致、无共同祖先）；用户明确「以本仓库为主」，用 `git push --force-with-lease=main:78bbe74... github main` 覆盖成功，两个 workflow（Deploy to Cloudflare Workers / Deploy Static to GitHub Pages）均 success。
+  - 工作目录 `/workspace` 不在 `/workspace/001` 内；`MEMORY.md` 实际路径为 `/workspace/.monkeycode/MEMORY.md`（根目录下没有该文件）。
