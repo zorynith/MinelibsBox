@@ -426,7 +426,7 @@ async function renderOfficeViewer(c: any, params: { rawPath: string; fileName: s
     ["@@fileApp@@", app],
     ["@@fileExt@@", jsEscape(ext)],
     ["@@canWrite@@", "0"],
-    ["@@fileAppBoxClass@@", `kod-${app}-box ${ext}`],
+    ["@@fileAppBoxClass@@", `mb-${app}-box ${ext}`],
     ["@@pluginHost@@", pluginHost],
     ["@@pluginApi@@", `/index.php?plugin/officeViewer/`],
     ["@@staticPath@@", staticPath],

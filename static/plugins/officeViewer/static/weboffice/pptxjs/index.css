@@ -233,7 +233,7 @@
 
 
 @media (max-width: 768px) {
-    .page-box.kod-pptxjs-box.not-in-wap #left_slides_bar{display: none !important;}
+    .page-box.mb-pptxjs-box.not-in-wap #left_slides_bar{display: none !important;}
     .not-in-wap .all-slides-warpper {margin-left: 0px !important;}
     .not-in-wap .slide-left-icon{left: 0px;}
     .slide-page-toolbar{left: 50%;transform: translateX(-50%);}

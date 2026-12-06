@@ -63,8 +63,8 @@
 				if(isCtrl && e.key == 's'){fileApi.fileSave();return stopPP(e);}
 				if(isCtrl && e.key == 'o'){fileApi.open();return stopPP(e);}
 			});
-			$main.delegate('[kod-action]','click',function(){
-				var action = $(this).attr('kod-action');
+			$main.delegate('[mb-action]','click',function(){
+				var action = $(this).attr('mb-action');
 				switch(action){
 					case 'file-save':fileApi.fileSave();break;
 					case 'file-open':fileApi.open();break;
@@ -77,7 +77,7 @@
 			});
 		},
 		fileSave:function(callback){
-			var $saveBtn = $('[kod-action="file-save"]');
+			var $saveBtn = $('[mb-action="file-save"]');
 			$saveBtn.addClass('disabled');
 			fileApi.getContent(function(content){
 				fileApi.save(content,function(data){
@@ -143,9 +143,9 @@
 		if(!FILE_INFO.savePath && !FILE_INFO.fileUrl){fileName = "*" + fileName;}
 		
 		document.title = fileName + ' - '+appTitle;
-		$('body').setClass('kod-read-only',readOnly);
-		$('.kod-file-name').html(htmlEncode(fileName));
-		$('[kod-action=file-open]').attr('data-path',FILE_INFO.savePath||"");
+		$('body').setClass('mb-read-only',readOnly);
+		$('.mb-file-name').html(htmlEncode(fileName));
+		$('[mb-action=file-open]').attr('data-path',FILE_INFO.savePath||"");
 		storeAppstatus({name:fileName,viewModeEnabled:!!readOnly});
 	};
 	
@@ -170,12 +170,12 @@
 			var $export = $app.find('[data-testid="image-export-button"]');
 			var html = `
 			<div class="dropdown-menu-kod">
-			<button type="button" class="dropdown-menu-item dropdown-menu-item-base" kod-action="file-save">
+			<button type="button" class="dropdown-menu-item dropdown-menu-item-base" mb-action="file-save">
 				<div class="dropdown-menu-item__icon"></div>
 				<div class="dropdown-menu-item__text">`+LNG['common.save']+`</div>
 				<div class="dropdown-menu-item__shortcut">Cmd+S</div>
 			</button>
-			<button type="button" class="dropdown-menu-item dropdown-menu-item-base" kod-action="file-open">
+			<button type="button" class="dropdown-menu-item dropdown-menu-item-base" mb-action="file-open">
 				<div class="dropdown-menu-item__icon"></div>
 				<div class="dropdown-menu-item__text">`+LNG['common.open']+`</div>
 				<div class="dropdown-menu-item__shortcut">Cmd+O</div>

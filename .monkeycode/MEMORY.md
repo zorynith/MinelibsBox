@@ -548,3 +548,17 @@ Entries discovered by the Agent during task execution should follow this format:
 - Instructions:
   - 之后所有 git commit 的提交信息一律只用 `Update`，不再写 feat/fix/docs 等前缀或描述正文。
   - 该规则覆盖此前所有提交信息写法约定。
+
+[Project Knowledge Summary]
+- Date: 2026-12-07
+- Context: Discovered by Agent while performing 全站 kod- → mb- 前缀重命名(静态资源)
+- Category: Implementation Details / Troubleshooting & Debugging
+- Instructions:
+  - 已完成 28 个静态文件 + `app/routes/plugin-api.ts` 共 1331 处替换(脚本按 `grep -rIl "kod-" static` 取文件再整体替换)。`001/` 目录不动。
+  - 字体族 `kod-svg-font`→`mb-svg-font` **必须原子改完**：`style/lib/alifont/iconfont.css`(@font-face + `.kod-svg-font` 类 + 240 个 `.kod-<icon>` 类)、`style/dist/main.css`(14 处 font-family)、`style/dist/sdk.css`(4 处，含 base64 内联 @font-face)、`iconfont.json`/`iconfont.svg`(各 2 处元数据)；漏一处会导致全站图标全部失效(class 对不上家族名)。
+  - 改名顺带修复的历史 bug：前端 JS 早已输出 `<i class="font-icon kod-svg-font mb-cloud-sync-blue">`(图标名已 mb-)，但 CSS 只有 `.kod-cloud-sync-blue`，该图标一直是空白；`.kod-*` → `.mb-*` 后自动接上。核对方式：从 dist 提取 `font-icon ... mb-<name>` 与 iconfont.css 的类名集合比对。
+  - `kod-lang` 是 body 上的**属性名**，三处必须同改：`static/404.html` 的 `kod-lang="zh-CN"`、dist JS 里 `$("body").attr("kod-lang", G.lang)`、`style/dist/main.css` 的 14 条 `[kod-lang="xx"]` 属性选择器(现均为 `mb-lang`)。
+  - 刻意保留未改：localStorage 键 `kod-search-history`(改了会清空用户搜索历史；dist 里 `this.storeKey`/`var t` 两处)、`app/lib/kod-diff.ts` 文件名(模块名不是前缀)。
+  - 三份 dist(root / dev / orig)**内容本就不同**(dev 未压缩、orig 为 001 原版)，重命名必须三份分别执行，不能只改 root；`static/plugins/__assets__.json` 是构建产物(不入库)，改完 `npm run build` 会自动重建。
+  - 冲突已核验：240 个图标名与现有 `.mb-5`~`.mb-50` 边距工具类无交集，图标名里没有纯数字，不会互相覆盖；`text/mb-copy`、`text/mb-list`、`text/mb-win-name` 等剪贴板/拖拽 MIME 只在本应用内部收发，一起改即闭环(上线瞬间旧标签页间拖拽需刷新)。
+  - 本地验证技巧：把 `wrangler.jsonc` 的 `STATIC_HOST` 临时改为 `/`，dev 就会用 ASSETS 里的本地静态资源(不再拉线上 Pages)，可验证 CSS/JS 改动；验证完记得改回 `https://static.minelibs.eu.org/`。

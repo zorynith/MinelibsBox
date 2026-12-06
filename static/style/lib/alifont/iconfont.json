@@ -1,8 +1,8 @@
 {
   "id": "1107537",
   "name": "svg-icon",
-  "font_family": "kod-svg-font",
-  "css_prefix_text": "kod-",
+  "font_family": "mb-svg-font",
+  "css_prefix_text": "mb-",
   "description": "多彩图片icon",
   "glyphs": [
     {

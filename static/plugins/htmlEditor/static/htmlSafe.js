@@ -27,7 +27,7 @@ ClassBase.define({
 		window._htmlSafeHasBindMessage = true;
 		// html内容安全预览(确保安全,禁用当前站点cookie;支持内部js执行);
 		window.addEventListener('message',function(e){
-			//console.error('kod-recevice-message',e);
+			//console.error('mb-recevice-message',e);
 			if(!e || !_.isObject(e.data) || e.data.type != 'iframe.event' ){return;}
 			// 页面点击等事件; {type:'iframe.event',event:'mousedown'}
 			// 连接跳转: {type:'iframe.event',event:'iframeLinkHref',url:}

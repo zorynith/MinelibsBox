@@ -15,7 +15,7 @@
 body.weboffice-page {background: #f6f6f6; margin: 8px 0px;}
 body.weboffice-page.yz {background: #ebebeb; overflow: hidden;}
 body.weboffice-page .page-box{background: #fff;}
-body.weboffice-page .page-box.kod-pptxjs-box .slide::after{z-index: 1000000 !important;}
+body.weboffice-page .page-box.mb-pptxjs-box .slide::after{z-index: 1000000 !important;}
 body.weboffice-page .page-box #output>iframe {
     position: absolute; 
     width: 100vw;

@@ -2,13 +2,13 @@
 	var initView = function(){
 		var $view = $('.searchContainer + .sidebarContainer .sidebarContent .boxContent');
 		var html  = `
-		<div class="kod-icon-search">
+		<div class="mb-icon-search">
 			<input type="text" placeholder="搜索网络图标..."/>
 			<span class="btn font-icon ri-close-line" action="clear"></span>
 			<span class="btn font-icon ri-search-line" action="search"></span>
 		</div>
-		<div class="kod-icon-result">
-			<div class="kod-icon-list"></div>
+		<div class="mb-icon-result">
+			<div class="mb-icon-list"></div>
 			<span class="load-more">载入更多</span>
 			<span class="is-loading">载入中...</span>
 			<span class="is-empty">没有更多结果了!</span>
@@ -59,7 +59,7 @@
 	
 	var lastRequest = false,page = 1;
 	var searchListMake = function(data){
-		var $result = $('.kod-icon-result');
+		var $result = $('.mb-icon-result');
 		var icons = _.get(data,'data.icons',[]);
 		var html  = '';
 		_.each(icons,function(icon){
@@ -68,7 +68,7 @@
 			var svg  = 'data:image/svg+xml;base64,'+base64Encode(icon.show_svg);
 			html += '<div name="'+name+'" data-svg="'+svg+'" class="image-item">'+icon.show_svg+'</div>';
 		});
-		$(html).appendTo('.kod-icon-list');
+		$(html).appendTo('.mb-icon-list');
 		
 		$result.removeClass('has-empty has-page');
 		var pageTotal = Math.ceil(_.get(data,'data.count',0) / 50);
@@ -76,10 +76,10 @@
 		if(page < pageTotal){$result.addClass('has-page');}
 	};
 	var searchChange = function(word,nextPage){
-		var $result = $('.kod-icon-result');
+		var $result = $('.mb-icon-result');
 		if(!nextPage || !word){
 			$result.removeClass('has-empty has-page');
-			page = 1;$('.kod-icon-list').html('');
+			page = 1;$('.mb-icon-list').html('');
 		}
 		if(!word) return false;
 		if(nextPage){page += 1;}

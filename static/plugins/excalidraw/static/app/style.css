@@ -57,12 +57,12 @@
 #root .dropdown-menu-kod button.disabled{pointer-events: none; opacity: 0.5;}
 #root .dropdown-menu-kod .hr-line{border-bottom: 0.7px solid #99999930;margin: 0.5rem 0px;}
 #root .dropdown-menu-kod .dropdown-menu-item__icon:before{font-family: 'remixicon' !important;}
-#root .dropdown-menu-kod button[kod-action="file-save"] .dropdown-menu-item__icon:before{content:"\f0b0";}
-#root .dropdown-menu-kod button[kod-action="file-open"] .dropdown-menu-item__icon:before{content:"\ed54";}
+#root .dropdown-menu-kod button[mb-action="file-save"] .dropdown-menu-item__icon:before{content:"\f0b0";}
+#root .dropdown-menu-kod button[mb-action="file-open"] .dropdown-menu-item__icon:before{content:"\ed54";}
 
 
-.kod-read-only .App-toolbar-container,
-.kod-read-only .undo-redo-buttons,
-.kod-read-only .excalidraw .context-menu li[data-testid="viewMode"],
-.kod-read-only .excalidraw .context-menu li[data-testid="zenMode"],
-.kod-read-only .help-icon{display:none !important;}
+.mb-read-only .App-toolbar-container,
+.mb-read-only .undo-redo-buttons,
+.mb-read-only .excalidraw .context-menu li[data-testid="viewMode"],
+.mb-read-only .excalidraw .context-menu li[data-testid="zenMode"],
+.mb-read-only .help-icon{display:none !important;}

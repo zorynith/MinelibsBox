@@ -2606,7 +2606,7 @@
       var e = this.renderHtml(e, t, false);
       this.$afterDom.after(e);
       this.$el = this.$afterDom.next();
-      this.$selectBox = this.$(".kod-select");
+      this.$selectBox = this.$(".mb-select");
       this.attrAdd(this.$selectBox, this.$afterDom, "class");
       this.attrAdd(this.$selectBox, this.$afterDom, "style");
       this.renderViewDropdown();
@@ -2614,7 +2614,7 @@
       this.$afterDom.hide();
     },
     renderViewDropdown: function m() {
-      this.$dropdown = this.$(".kod-user-group-select");
+      this.$dropdown = this.$(".mb-user-group-select");
       this.$dropdown.appendTo($("body"));
       this.$dropdown.data("formView", this);
       this.bind("onRemove", function () {
@@ -2972,7 +2972,7 @@
         if (this.isSingle) {
           e = this.listData.nickName || this.listData.name || "";
           i = this.itemIcon(this.listData) + htmlEncode(e);
-          return this.$selectBox.find(".kod-select-title").html(i);
+          return this.$selectBox.find(".mb-select-title").html(i);
         } else {
           e = a(46);
           i = {
@@ -2984,7 +2984,7 @@
           return;
         }
       }
-      (this.isSingle ? this.$selectBox.find(".kod-select-title") : this.$selectBox.find(".select-list")).html(n);
+      (this.isSingle ? this.$selectBox.find(".mb-select-title") : this.$selectBox.find(".select-list")).html(n);
       t.addClass("hidden");
     },
     listDataFind: function G(e) {
@@ -3831,7 +3831,7 @@
         top: "+=" + i + "px"
       });
       this.bindResize();
-      $("body").attr("kod-lang", G.lang || "");
+      $("body").attr("mb-lang", G.lang || "");
     },
     bindNotifyExplorer: function a() {
       var t = this;
@@ -8936,7 +8936,7 @@
         this.pathAction.openFile = function () {
           Tips.tips(LNG["explorer.share.noViewTips"], "warning", 1500);
         };
-        n += "\n\t\t\t.share-view-body .kod-toolbar .btn[data-action=\"open\"],\n\t\t\t.share-view-body .context-menu-item.openNewPage,\n\t\t\t.share-view-body .context-menu-item.open-with,\n\t\t\t.share-view-body .context-menu-item.fileEmbed,\n\t\t\t.share-view-body .menu-path-mini-file .context-menu-item.open,\n\t\t\t.share-view-body .menu-path-mini-file .context-menu-item.sep201,\n\t\t\t.share-view-body .menu-path-mini-folder .context-menu-item.sep201,\n\t\t\t.share-view-body .menu-path-mini-folder-tree .context-menu-item.shareOpenEditor,\n\t\t\t.share-view-body .menu-path-mini-folder-tree .context-menu-item.sep201,\n\t\t\t.share-view-body .menu-path-mini-folder .context-menu-item.shareOpenEditor,\n\t\t\t.share-view-body .dialog-file-panel .file-panel .panel-tab-content .tab-content.panel-info .panel-content .p.info-item-link,\n\t\t\t.share-view-body .dialog-file-panel .file-panel .panel-tab-content .tab-content.panel-info .panel-content .p.info-item-link+.p.line{display:none !important;}";
+        n += "\n\t\t\t.share-view-body .mb-toolbar .btn[data-action=\"open\"],\n\t\t\t.share-view-body .context-menu-item.openNewPage,\n\t\t\t.share-view-body .context-menu-item.open-with,\n\t\t\t.share-view-body .context-menu-item.fileEmbed,\n\t\t\t.share-view-body .menu-path-mini-file .context-menu-item.open,\n\t\t\t.share-view-body .menu-path-mini-file .context-menu-item.sep201,\n\t\t\t.share-view-body .menu-path-mini-folder .context-menu-item.sep201,\n\t\t\t.share-view-body .menu-path-mini-folder-tree .context-menu-item.shareOpenEditor,\n\t\t\t.share-view-body .menu-path-mini-folder-tree .context-menu-item.sep201,\n\t\t\t.share-view-body .menu-path-mini-folder .context-menu-item.shareOpenEditor,\n\t\t\t.share-view-body .dialog-file-panel .file-panel .panel-tab-content .tab-content.panel-info .panel-content .p.info-item-link,\n\t\t\t.share-view-body .dialog-file-panel .file-panel .panel-tab-content .tab-content.panel-info .panel-content .p.info-item-link+.p.line{display:none !important;}";
       }
       if (!t) {
         n += "\n\t\t\t.share-view-body .page-share-info .link[data-action=\"copyDownloadUrl\"],\n\t\t\t.share-view-body .page-share-info .link[data-action='fileEmbed'],\n\t\t\t.share-view-body .menu-path-mini-file .context-menu-item.step-12-3{display:none !important;}";
@@ -9140,7 +9140,7 @@
     init: function n() {
       this.bindTheme();
       if (window.G && G.lang) {
-        $("body").attr("kod-lang", G.lang || "");
+        $("body").attr("mb-lang", G.lang || "");
       }
     },
     bindTheme: function a() {
@@ -11116,9 +11116,9 @@
     bindDropdownWindow: function o(e) {
       var t;
       var i = this;
-      if (!$(e.target).existParent(".kod-user-group-select") && !$(e.target).existParent(".item-choice .item-remove")) {
+      if (!$(e.target).existParent(".mb-user-group-select") && !$(e.target).existParent(".item-choice .item-remove")) {
         t = $(e.target).parents().andSelf();
-        $(".kod-user-group-select.open").each(function () {
+        $(".mb-user-group-select.open").each(function () {
           if (!(t.index(i.$selectBox) >= 0)) {
             i.menuClose();
           }
@@ -11344,7 +11344,7 @@
     var n = e.LNG;
     var a = o.$escape;
     var e = e.selectType;
-    return t = (t = (t = t + "<div class=\"kod-select-main\"> " + (i ? " <div class=\"kod-select select-single\"><span class=\"kod-select-title\"></span> <i class=\"clear-select\">×</i> <i class=\"font-icon ri-arrow-down-s-fill\"></i></div> " : " <div class=\"kod-select select-mutil\"><div class=\"select-list\"></div><i class=\"clear-select\">×</i> <i class=\"font-icon ri-arrow-down-s-fill\"></i></div> ")) + "  <div class=\"kod-user-group-select selectDropdownShow animated\" tabindex=\"1\"><div class=\"select-search\"><input type=\"text\" placeholder=\"") + a({
+    return t = (t = (t = t + "<div class=\"mb-select-main\"> " + (i ? " <div class=\"mb-select select-single\"><span class=\"mb-select-title\"></span> <i class=\"clear-select\">×</i> <i class=\"font-icon ri-arrow-down-s-fill\"></i></div> " : " <div class=\"mb-select select-mutil\"><div class=\"select-list\"></div><i class=\"clear-select\">×</i> <i class=\"font-icon ri-arrow-down-s-fill\"></i></div> ")) + "  <div class=\"mb-user-group-select selectDropdownShow animated\" tabindex=\"1\"><div class=\"select-search\"><input type=\"text\" placeholder=\"") + a({
       user: n["admin.member.searchUser"],
       group: n["admin.member.searchGroup"],
       all: n["admin.member.searchAll"]
@@ -11384,7 +11384,7 @@
     var a = e.searchTipsAll;
     var o = e.addAll;
     var e = e.selectType;
-    t = (t = (t = (t = (t = (t = (t = (t += "<div class=\"kod-select-main auth-table\"><div class=\"auth-select-box\"><div class=\"item-choice-title\"><span class=\"item-content item-name\"><span class=\"item-content-text\">") + i(n["explorer.selectObject"]) + "</span></span><span class=\"item-content item-parent\"><span class=\"item-content-text\">") + i(n["explorer.parentGroup"]) + "</span></span><span class=\"item-content item-role\"><span class=\"item-content-text\"><span class=\"auth-title\">") + i(n["explorer.actionAuth"]) + "</span><span class=\"auth-all\"><span class=\"auth-desc\" title-timeout=\"100\" title=\"") + i(n["explorer.auth.mutil"]) + ",<br/>") + i(n["explorer.auth.mutilDesc"]) + "\"> ") + i(n["explorer.auth.mutil"]) + "<i class=\"font-icon ri-information-line\"></i> </span><select style=\"width:200px;\" data-value=\"\"></select></span></span></span></div><div class=\"list-result\"><div class=\"clear\"></div><div class=\"item-null\">") + i(n["explorer.noData"]);
+    t = (t = (t = (t = (t = (t = (t = (t += "<div class=\"mb-select-main auth-table\"><div class=\"auth-select-box\"><div class=\"item-choice-title\"><span class=\"item-content item-name\"><span class=\"item-content-text\">") + i(n["explorer.selectObject"]) + "</span></span><span class=\"item-content item-parent\"><span class=\"item-content-text\">") + i(n["explorer.parentGroup"]) + "</span></span><span class=\"item-content item-role\"><span class=\"item-content-text\"><span class=\"auth-title\">") + i(n["explorer.actionAuth"]) + "</span><span class=\"auth-all\"><span class=\"auth-desc\" title-timeout=\"100\" title=\"") + i(n["explorer.auth.mutil"]) + ",<br/>") + i(n["explorer.auth.mutilDesc"]) + "\"> ") + i(n["explorer.auth.mutil"]) + "<i class=\"font-icon ri-information-line\"></i> </span><select style=\"width:200px;\" data-value=\"\"></select></span></span></span></div><div class=\"list-result\"><div class=\"clear\"></div><div class=\"item-null\">") + i(n["explorer.noData"]);
     var a = {
       user: n["admin.member.searchUser"],
       group: n["admin.member.searchGroup"],
@@ -11395,7 +11395,7 @@
       group: n["admin.member.groupAdd"],
       all: n["admin.member.allAdd"]
     };
-    return t = (t = (t = (t = (t = (t = (t = (t = t + "</div></div></div>  <div class=\"auth-toolbar\"><div class=\"auth-toolbar-item ripple-item\" data-action=\"clear\"><i class=\"font-icon ri-close-circle-line\"></i> <span class=\"name\">") + i(n["common.clear"]) + "</span></div><div class=\"auth-toolbar-item ripple-item\" data-action=\"copy\" title=\"") + i(n["explorer.groupAuthCopyDesc"]) + "\" title-timeout=\"100\"><i class=\"font-icon ri-file-copy-line-2\"></i> <span class=\"name\">") + i(n["explorer.groupAuthCopy"]) + "</span></div><div class=\"auth-toolbar-item ripple-item\" data-action=\"paste\" title=\"") + i(n["explorer.groupAuthPasteDesc"]) + "\" title-timeout=\"100\"><i class=\"font-icon ri-file-list-line-2\"></i> <span class=\"name\">") + i(n["explorer.past"]) + "</span></div></div><div class=\"kod-user-group-select selectDropdownShow animated\"><div class=\"select-search\"><input type=\"text\" placeholder=\"") + i(a[e]) + "\" spellcheck=\"false\"> <i class=\"font-icon search-clear ri-close-line\"></i></div><div class=\"select-dropdown-content\"><div class=\"ztree group-list-tree\"></div><div class=\"group-list-search\"></div></div></div></div><button class=\"btn btn-sm btn-default add-user-group\"><i class=\"font-icon ri-user-add-fill\"></i> <span>") + i(o[e]) + "</span></button>";
+    return t = (t = (t = (t = (t = (t = (t = (t = t + "</div></div></div>  <div class=\"auth-toolbar\"><div class=\"auth-toolbar-item ripple-item\" data-action=\"clear\"><i class=\"font-icon ri-close-circle-line\"></i> <span class=\"name\">") + i(n["common.clear"]) + "</span></div><div class=\"auth-toolbar-item ripple-item\" data-action=\"copy\" title=\"") + i(n["explorer.groupAuthCopyDesc"]) + "\" title-timeout=\"100\"><i class=\"font-icon ri-file-copy-line-2\"></i> <span class=\"name\">") + i(n["explorer.groupAuthCopy"]) + "</span></div><div class=\"auth-toolbar-item ripple-item\" data-action=\"paste\" title=\"") + i(n["explorer.groupAuthPasteDesc"]) + "\" title-timeout=\"100\"><i class=\"font-icon ri-file-list-line-2\"></i> <span class=\"name\">") + i(n["explorer.past"]) + "</span></div></div><div class=\"mb-user-group-select selectDropdownShow animated\"><div class=\"select-search\"><input type=\"text\" placeholder=\"") + i(a[e]) + "\" spellcheck=\"false\"> <i class=\"font-icon search-clear ri-close-line\"></i></div><div class=\"select-dropdown-content\"><div class=\"ztree group-list-tree\"></div><div class=\"group-list-search\"></div></div></div></div><button class=\"btn btn-sm btn-default add-user-group\"><i class=\"font-icon ri-user-add-fill\"></i> <span>") + i(o[e]) + "</span></button>";
   };
 }, function (e, t, i) {
   "use strict";
@@ -22486,13 +22486,13 @@
         t.effectAllowed = "copyMove";
         t.dropEffect = "copy";
         t.setData("DownloadURL", i);
-        t.setData("text/kod-list", n.url);
+        t.setData("text/mb-list", n.url);
         t.setData("text/uri-list", n.url);
         i = this.dragDrop.selectData;
         (n = this.root.pathAction.makeParamArray(i)).userID = _.get(G, "user.userID", "");
         n.kodID = _.get(G, "kod.kodID", "");
-        t.setData("text/kod-copy", jsonEncode(n));
-        t.setData("text/kod-win-name" + window.name, "-");
+        t.setData("text/mb-copy", jsonEncode(n));
+        t.setData("text/mb-win-name" + window.name, "-");
       } else {
         t.dropEffect = "none";
         t.effectAllowed = "none";
@@ -23778,7 +23778,7 @@
           uuid: e
         }
       });
-      t = $("\n\t<div style='position:fixed;left:150%;top:150%;width:1px;height:1px;display: none;'>\n\t\t<iframe class=\"kod-api-folder\" src=\"" + t + "\" allowtransparency=\"true\" allowfullscreen=\"true\" webkitallowfullscreen=\"true\" mozallowfullscreen=\"true\"></iframe>\n\t</div>").appendTo("body").find("iframe").get(0).contentWindow;
+      t = $("\n\t<div style='position:fixed;left:150%;top:150%;width:1px;height:1px;display: none;'>\n\t\t<iframe class=\"mb-api-folder\" src=\"" + t + "\" allowtransparency=\"true\" allowfullscreen=\"true\" webkitallowfullscreen=\"true\" mozallowfullscreen=\"true\"></iframe>\n\t</div>").appendTo("body").find("iframe").get(0).contentWindow;
       (s = new Messenger(e)).addTarget(t, e);
       s.listen(function (e) {
         var t;
@@ -23876,7 +23876,7 @@
     });
   };
   kodApi.initView = function () {
-    $("body").delegate(".kod-api-uploader button", "click", function (e) {
+    $("body").delegate(".mb-api-uploader button", "click", function (e) {
       kodApi.fileUpload({});
     });
   };
@@ -25669,10 +25669,10 @@
     chartMidView: function g(e, t, i) {
       var n;
       t = t == "cpu" ? (n = i[0].size * 100 + "%", (i[0].size + i[1].size) * 100 + "%") : (a = i[1].size, _.includes(["default", "server"], t) && i[1].percent == 1 && !_.isUndefined(i[1].sizeTrue) && (a = i[1].sizeTrue), n = pathTools.fileSize(i[0].size), pathTools.fileSize(i[0].size + a));
-      var a = "<div class=\"kod-tooltip-text tip-top\">\n                <div class=\"tp-line\">\n                    <span><i class=\"dot bg-" + (i[0].percent > 0.8 ? i[0].percent > 0.9 ? "error" : "warning" : "default") + "\"></i><span>" + LNG["common.use"] + "</span>\n                    </span><span>" + n + "</span>\n                </div>\n                <div class=\"tp-line\">\n                    <span><i class=\"dot bg-safe\"></i><span>" + LNG["common.total"] + "</span>\n                    </span><span>" + t + "</span>\n                </div>\n            </div>";
+      var a = "<div class=\"mb-tooltip-text tip-top\">\n                <div class=\"tp-line\">\n                    <span><i class=\"dot bg-" + (i[0].percent > 0.8 ? i[0].percent > 0.9 ? "error" : "warning" : "default") + "\"></i><span>" + LNG["common.use"] + "</span>\n                    </span><span>" + n + "</span>\n                </div>\n                <div class=\"tp-line\">\n                    <span><i class=\"dot bg-safe\"></i><span>" + LNG["common.total"] + "</span>\n                    </span><span>" + t + "</span>\n                </div>\n            </div>";
       e.guide().html({
         position: ["50%", "50%"],
-        html: "<div class=\"g2-guide-html pt-5 kod-tooltip\">\n                <p class=\"value\">" + parseFloat((i[0].percent * 100).toFixed(1)) + "%</p>\n                " + a + "\n                </div>"
+        html: "<div class=\"g2-guide-html pt-5 mb-tooltip\">\n                <p class=\"value\">" + parseFloat((i[0].percent * 100).toFixed(1)) + "%</p>\n                " + a + "\n                </div>"
       });
     },
     updateTrueSize: function v(e, t) {
@@ -26278,7 +26278,7 @@
       } else {
         $("body").removeClass("app-disable-userGroup");
       }
-      $("body").attr("kod-lang", G.lang);
+      $("body").attr("mb-lang", G.lang);
     },
     bindAutoHide: function () {
       var e;
@@ -41117,7 +41117,7 @@
       var e;
       var t = this.$(".activebar-bottom");
       if (t.exists()) {
-        e = "\n\t\t<div class=\"menu-item ripple-item menu-client-sync\">\n\t\t\t<i class=\"client-sync-icon kod-svg-font mb-cloud-sync-blue\"></i>\n\t\t\t<i class=\"client-sync-status font-icon none\" status=\"none\"></i>\n\t\t</div>";
+        e = "\n\t\t<div class=\"menu-item ripple-item menu-client-sync\">\n\t\t\t<i class=\"client-sync-icon mb-svg-font mb-cloud-sync-blue\"></i>\n\t\t\t<i class=\"client-sync-status font-icon none\" status=\"none\"></i>\n\t\t</div>";
         this.$(".menu-client-sync").remove();
         $(e).prependTo(t);
         this.resetStatus();
@@ -41334,7 +41334,7 @@
         id: "client-sync-main",
         className: "dialog-no-title dialog-form",
         title: LNG["explorer.sync.data"],
-        ico: "<i class='font-icon kod-svg-font mb-cloud-sync-blue'></i>",
+        ico: "<i class='font-icon mb-svg-font mb-cloud-sync-blue'></i>",
         width: 660,
         height: 540,
         padding: 0,
@@ -41732,7 +41732,7 @@
     var t;
     var i = n.$escape;
     var e = (e = e || {}).LNG;
-    return t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t += "<div class=\"client-sync-box can-not-select sync-not-init\"><div class=\"header\"><div class=\"bg-banner-light\"></div><div class=\"content\"><div class=\"logo kod-svg-font mb-cloud-sync-blue\"></div><div class=\"name-title\">") + i(e["explorer.sync.data"]) + "</div></div><div class=\"sync-action\"><div class=\"status-type-box\"><div class=\"status-type ripple-item sync-start\" data-action=\"syncStart\" title-timeout=\"50\" title=\"") + i(e["explorer.sync.syncStart"]) + "\"><i class=\"font-icon ri-play-fill\"></i></div><div class=\"status-type ripple-item sync-stop\" data-action=\"syncStop\" title-timeout=\"50\" title=\"") + i(e["explorer.sync.syncStop"]) + "\"><i class=\"font-icon ri-pause-mini-line\"></i></div></div><div class=\"status-info-box\"><div class=\"status-info-text\"><span class=\"text\"></span> <i class=\"status-icon font-icon\" status=\"none\"></i> <span class=\"btn btn-sm btn-default\" data-action=\"openLocal\" title-timeout=\"50\" title=\"") + i(e["explorer.sync.openLoc"]) + "\"><i class=\"font-icon ri-folder-fill-3\"></i></span></div><div class=\"status-info-desc\"><div class=\"progress progress-striped active hidden\"><div class=\"progress-bar\" role=\"progressbar\" style=\"width: 0%\"></div></div><span class=\"text\"></span> <span class=\"btn btn-sm btn-default\" data-action=\"about\" title-timeout=\"50\" title=\"") + i(e["explorer.sync.configAbout"]) + "\"><i class=\"font-icon ri-question-fill\"></i></span></div></div><div class=\"actions\" role=\"list-doing\"><span class=\"btn btn-sm btn-default tab-list-done\" data-action=\"syncRemoveFinishedAll\"><i class=\"font-icon ri-delete-bin-line-6\"></i>") + i(e["explorer.sync.listClearDone"]) + "</span><span class=\"btn btn-sm btn-default tab-list-error\" data-action=\"syncRetryAll\"><i class=\"font-icon ri-upload-cloud-fill\"></i>") + i(e["explorer.sync.listRetryAll"]) + "</span><span class=\"btn btn-sm btn-default tab-list-error\" data-action=\"syncRemoveErrorAll\"><i class=\"font-icon ri-close-circle-line\"></i>") + i(e["explorer.sync.listClearError"]) + "</span><span class=\"btn btn-sm btn-default\" data-action=\"config\"><i class=\"font-icon ri-settings-fill-5\"></i>") + i(e["explorer.sync.configName"]) + " </span></div></div></div><div class=\"dialog-tab tab-group-line\"><div class=\"tab-item ripple-item\" tab-name=\"list-doing\">") + i(e["explorer.sync.syncing"]) + "</div><div class=\"tab-item ripple-item\" tab-name=\"list-done\">") + i(e["explorer.sync.synced"]) + "</div><div class=\"tab-item ripple-item\" tab-name=\"list-error\">") + i(e["explorer.sync.syncedError"]) + "</div><span class=\"tab-item-bar\"></span></div><div class=\"dialog-tab-content tab-group-pan\"><div class=\"list-doing tab-content\" tab-content=\"list-doing\"></div><div class=\"list-done tab-content\" tab-content=\"list-done\"></div><div class=\"list-error tab-content\" tab-content=\"list-error\"></div></div><div class=\"list-empty sync-init-help\"><svg class=\"icon\" aria-hidden=\"true\" style=\"margin-left:-80px;\"><use xlink:href=\"#mb-Sync\"></use></svg><div class=\"tips\">") + i(e["explorer.sync.notOpenTips"]) + ".</div><button class=\"kui-btn kui-btn-default mt-15\" data-action=\"config\"> ") + i(e["explorer.sync.setNow"]) + " </button></div><div class=\"list-page-box\"><div class=\"list-page page-list-done\"></div><div class=\"list-page page-list-error\"></div></div></div>";
+    return t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t += "<div class=\"client-sync-box can-not-select sync-not-init\"><div class=\"header\"><div class=\"bg-banner-light\"></div><div class=\"content\"><div class=\"logo mb-svg-font mb-cloud-sync-blue\"></div><div class=\"name-title\">") + i(e["explorer.sync.data"]) + "</div></div><div class=\"sync-action\"><div class=\"status-type-box\"><div class=\"status-type ripple-item sync-start\" data-action=\"syncStart\" title-timeout=\"50\" title=\"") + i(e["explorer.sync.syncStart"]) + "\"><i class=\"font-icon ri-play-fill\"></i></div><div class=\"status-type ripple-item sync-stop\" data-action=\"syncStop\" title-timeout=\"50\" title=\"") + i(e["explorer.sync.syncStop"]) + "\"><i class=\"font-icon ri-pause-mini-line\"></i></div></div><div class=\"status-info-box\"><div class=\"status-info-text\"><span class=\"text\"></span> <i class=\"status-icon font-icon\" status=\"none\"></i> <span class=\"btn btn-sm btn-default\" data-action=\"openLocal\" title-timeout=\"50\" title=\"") + i(e["explorer.sync.openLoc"]) + "\"><i class=\"font-icon ri-folder-fill-3\"></i></span></div><div class=\"status-info-desc\"><div class=\"progress progress-striped active hidden\"><div class=\"progress-bar\" role=\"progressbar\" style=\"width: 0%\"></div></div><span class=\"text\"></span> <span class=\"btn btn-sm btn-default\" data-action=\"about\" title-timeout=\"50\" title=\"") + i(e["explorer.sync.configAbout"]) + "\"><i class=\"font-icon ri-question-fill\"></i></span></div></div><div class=\"actions\" role=\"list-doing\"><span class=\"btn btn-sm btn-default tab-list-done\" data-action=\"syncRemoveFinishedAll\"><i class=\"font-icon ri-delete-bin-line-6\"></i>") + i(e["explorer.sync.listClearDone"]) + "</span><span class=\"btn btn-sm btn-default tab-list-error\" data-action=\"syncRetryAll\"><i class=\"font-icon ri-upload-cloud-fill\"></i>") + i(e["explorer.sync.listRetryAll"]) + "</span><span class=\"btn btn-sm btn-default tab-list-error\" data-action=\"syncRemoveErrorAll\"><i class=\"font-icon ri-close-circle-line\"></i>") + i(e["explorer.sync.listClearError"]) + "</span><span class=\"btn btn-sm btn-default\" data-action=\"config\"><i class=\"font-icon ri-settings-fill-5\"></i>") + i(e["explorer.sync.configName"]) + " </span></div></div></div><div class=\"dialog-tab tab-group-line\"><div class=\"tab-item ripple-item\" tab-name=\"list-doing\">") + i(e["explorer.sync.syncing"]) + "</div><div class=\"tab-item ripple-item\" tab-name=\"list-done\">") + i(e["explorer.sync.synced"]) + "</div><div class=\"tab-item ripple-item\" tab-name=\"list-error\">") + i(e["explorer.sync.syncedError"]) + "</div><span class=\"tab-item-bar\"></span></div><div class=\"dialog-tab-content tab-group-pan\"><div class=\"list-doing tab-content\" tab-content=\"list-doing\"></div><div class=\"list-done tab-content\" tab-content=\"list-done\"></div><div class=\"list-error tab-content\" tab-content=\"list-error\"></div></div><div class=\"list-empty sync-init-help\"><svg class=\"icon\" aria-hidden=\"true\" style=\"margin-left:-80px;\"><use xlink:href=\"#mb-Sync\"></use></svg><div class=\"tips\">") + i(e["explorer.sync.notOpenTips"]) + ".</div><button class=\"kui-btn kui-btn-default mt-15\" data-action=\"config\"> ") + i(e["explorer.sync.setNow"]) + " </button></div><div class=\"list-page-box\"><div class=\"list-page page-list-done\"></div><div class=\"list-page page-list-error\"></div></div></div>";
   };
 }, function (e, t, o) {
   "use strict";
@@ -54049,7 +54049,7 @@
         e.siteForm.renderTarget(n);
         e.siteForm.bind("initFinished", function () {
           var e = "<span class=\"kui-btn kui-btn-blue site-user\">" + LNG["explorer.shareOut.siteSafe"] + "</span>";
-          $(e).appendTo(n.find(".kod-select"));
+          $(e).appendTo(n.find(".mb-select"));
         });
         a = this.shareOutModel.safeSiteModel(t.shareOutSite);
         e.siteForm.bind("userGroupInit", function (e) {
@@ -55044,7 +55044,7 @@
     disableClass: "disabled",
     toolbarChange: function c() {
       var e = [];
-      var i = this.$root.find(".kod-toolbar-current .toolbar-item").filter(".toolbar-item-toolbar").find("[data-action]");
+      var i = this.$root.find(".mb-toolbar-current .toolbar-item").filter(".toolbar-item-toolbar").find("[data-action]");
       i.each(function () {
         e.push($(this).attr("data-action"));
       });
@@ -55064,7 +55064,7 @@
       var i;
       if (e.length != 0) {
         t = [];
-        (i = this.$root.find(".kod-toolbar-current .toolbar-item").not(".toolbar-item-toolbar").find("[data-action]")).each(function () {
+        (i = this.$root.find(".mb-toolbar-current .toolbar-item").not(".toolbar-item-toolbar").find("[data-action]")).each(function () {
           t.push($(this).attr("data-action"));
         });
         e = this.makeMenuList(t, e[0]);
@@ -55365,7 +55365,7 @@
       if (window.kodFileClipboard && !_.isEmpty(kodFileClipboard.data.dataArr)) {
         var e = _.map(kodFileClipboard.data.dataArr, "name").join("\n");
         try {
-          var t = ["[__kod-copy-start__]", "[/__kod-copy-end__]"];
+          var t = ["[__mb-copy-start__]", "[/__mb-copy-end__]"];
           var i = {
             kodID: G.kod.kodID,
             userID: G.user.userID,
@@ -55422,11 +55422,11 @@
       var e = _.get(e, "originalEvent.clipboardData");
       if (!window.kodFileClipboard && e && e.items.length != 0) {
         var e = e.getData("text/html") + "";
-        var i = e.indexOf("[__kod-copy-start__]");
-        var n = e.indexOf("[/__kod-copy-end__]");
+        var i = e.indexOf("[__mb-copy-start__]");
+        var n = e.indexOf("[/__mb-copy-end__]");
         if (!(i < 0) && !(n < 0)) {
           var a;
-          var n = e.substr(i + "[__kod-copy-start__]".length, n - i - "[__kod-copy-start__]".length);
+          var n = e.substr(i + "[__mb-copy-start__]".length, n - i - "[__mb-copy-start__]".length);
           var o = jsonDecode(n);
           if (_.isObject(o) && o.hasDownloadPath) {
             if (o.kodID != G.kod.kodID) {
@@ -55457,7 +55457,7 @@
       var t;
       if (!this.isTree) {
         (t = function t(e) {
-          e = e ? "" : "\n\t\t\t\t.frame-right-main .kod-toolbar .explorer-past-item,\n\t\t\t\t.context-menu-item.explorer-past-item{display:none !important;}";
+          e = e ? "" : "\n\t\t\t\t.frame-right-main .mb-toolbar .explorer-past-item,\n\t\t\t\t.context-menu-item.explorer-past-item{display:none !important;}";
           $.setStyle(e, "fileClipboardStyle");
         })(this.clipbardData());
         this.bindPastImage();
@@ -56009,8 +56009,8 @@
         "select.change": function i(e) {
           var t;
           if (e.length != 0 && this.shareShowType == "list") {
-            e = this.$(".kod-toolbar-shareToMe .share-hide");
-            t = this.$(".kod-toolbar-shareToMe .share-show");
+            e = this.$(".mb-toolbar-shareToMe .share-hide");
+            t = this.$(".mb-toolbar-shareToMe .share-show");
             (_.every(o.makeParamSelect(), "shareHide") ? (e.addClass(s), t) : (t.addClass(s), e)).removeClass(s);
           }
         }
@@ -57202,7 +57202,7 @@
       var e;
       var t;
       if (this.getSelectTag()) {
-        e = this.$(".kod-toolbar.kod-toolbar-userFileTag .toolbar-item-toolbar .btn-group");
+        e = this.$(".mb-toolbar.mb-toolbar-userFileTag .toolbar-item-toolbar .btn-group");
         if (!this._initViewFinish) {
           this._initViewFinish = true;
           t = LNG["explorer.tag.filter"];
@@ -57793,7 +57793,7 @@
       var e;
       var t;
       if (this.getSelectTag()) {
-        e = this.$(".kod-toolbar.kod-toolbar-userFileTag .toolbar-item-toolbar .btn-group");
+        e = this.$(".mb-toolbar.mb-toolbar-userFileTag .toolbar-item-toolbar .btn-group");
         if (!this._initViewFinish) {
           this._initViewFinish = true;
           t = LNG["explorer.tag.filter"];
@@ -64390,7 +64390,7 @@
     resetAuth: function l() {
       var t = this;
       var e = this.pathInfo.path;
-      var i = this.$(".kod-select-main .item-choice select").data("select2").val();
+      var i = this.$(".mb-select-main .item-choice select").data("select2").val();
       var e = {
         path: e,
         userID: this.userID,
@@ -65736,7 +65736,7 @@
         if (!this.initToolbarHtmlLoaded[t]) {
           this.initToolbarHtmlLoaded[t] = true;
           i = t.replace(/[{}]/g, "").replace(/[:/]/g, "_");
-          n += "<div class=\"kod-toolbar kod-toolbar-" + i + " fl-left hidden\" data-type=\"" + t + "\"></div>";
+          n += "<div class=\"mb-toolbar mb-toolbar-" + i + " fl-left hidden\" data-type=\"" + t + "\"></div>";
         }
       });
       $(n).appendTo(this.$el);
@@ -65790,17 +65790,17 @@
         i.type = n;
       }
       this.parent.trigger("pathMenuGetToolbar", i, e);
-      t = ".kod-toolbar-" + i.type.replace(/[{}]/g, "").replace(/[:/]/g, "_");
+      t = ".mb-toolbar-" + i.type.replace(/[{}]/g, "").replace(/[:/]/g, "_");
       if (!this.$(t).exists()) {
-        t = ".kod-toolbar-default";
+        t = ".mb-toolbar-default";
       }
       this.renderToolbarItem(this.$(t));
-      this.$(".kod-toolbar").addClass("hidden").removeClass("kod-toolbar-current");
-      this.$(t).removeClass("hidden").addClass("kod-toolbar-current");
+      this.$(".mb-toolbar").addClass("hidden").removeClass("mb-toolbar-current");
+      this.$(t).removeClass("hidden").addClass("mb-toolbar-current");
       this.selectChange("clear");
     },
     selectChange: function h(e) {
-      var t = this.$(".kod-toolbar-current");
+      var t = this.$(".mb-toolbar-current");
       t.find(".toolbar-item").addClass("hidden");
       t.find(".toolbar-item-toolbar").removeClass("hidden");
       t.find(".toolbar-item-" + e).removeClass("hidden");
@@ -68142,7 +68142,7 @@
       this.$el.delegate("[data-action]", e, function (e) {
         var t = $(this).attr("data-action");
         if (!$(this).hasClass("disable")) {
-          if ($.targetParent(e, ".kod-toolbar .explorer-past-item b")) {
+          if ($.targetParent(e, ".mb-toolbar .explorer-past-item b")) {
             i.root.pathAction.clipbardData(false);
           } else {
             i.root.doAction(t, i.root.select.fileLight.listSelect[0]);
@@ -73019,7 +73019,7 @@
     },
     dragAllow: function d(e) {
       var t;
-      return !!e && !!e.originalEvent && (e = e.originalEvent.dataTransfer.types || [], t = ("text/kod-win-name" + window.name).toLowerCase(), e.length > 0) && e.indexOf(t) == -1;
+      return !!e && !!e.originalEvent && (e = e.originalEvent.dataTransfer.types || [], t = ("text/mb-win-name" + window.name).toLowerCase(), e.length > 0) && e.indexOf(t) == -1;
     },
     dragMove: function u(e) {
       var t;
@@ -73185,7 +73185,7 @@
       }
     },
     dropKodSameUser: function b(e, t) {
-      e = jsonDecode(e.dataTransfer.getData("text/kod-copy") || "");
+      e = jsonDecode(e.dataTransfer.getData("text/mb-copy") || "");
       if (!this.dragIsFinished && e && e.dataArr && e.kodID && e.kodID == _.get(G, "kod.kodID") && e.userID && (G.user.isRoot === 1 || G.user.userID == e.userID)) {
         this.root.pathAction.copyToRequest({
           dataArr: e.dataArr
@@ -73194,7 +73194,7 @@
       }
     },
     dropServerDownload: function k(e, t) {
-      var i = e.dataTransfer.getData("DownloadURL") || e.dataTransfer.getData("text/kod-list");
+      var i = e.dataTransfer.getData("DownloadURL") || e.dataTransfer.getData("text/mb-list");
       var e = e.dataTransfer.getData("text/uri-list") || "";
       var n = e ? pathTools.pathThis($.parseUrl(e).urlPath) : "";
       if (e && pathTools.pathIsImage(n) && !i) {
@@ -74059,7 +74059,7 @@
       if ($(e.target).hasClass("search-down-mask")) {
         return this.menuClose();
       }
-      if (!$(e.target).existParent(".header-right") && !$(e.target).existParent(".kod-user-group-select")) {
+      if (!$(e.target).existParent(".header-right") && !$(e.target).existParent(".mb-user-group-select")) {
         this.menuClose();
       }
     },
@@ -80464,7 +80464,7 @@
       var u = this;
       var h;
       var p = function p(e, t, i, n) {
-        return "<div class=\"kod-tooltip-text tip-" + n + "\">\n\t\t\t\t\t<div class=\"tp-line\">\n\t\t\t\t\t\t<span><i class=\"dot " + i + "\"></i><span>" + LNG["admin.index.usedSpace"] + "</span>\n\t\t\t\t\t\t</span><span>" + e + "</span>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class=\"tp-line\">\n\t\t\t\t\t\t<span><i class=\"dot bg-minor\"></i><span>" + LNG["admin.index.freeSpace"] + "</span>\n\t\t\t\t\t\t</span><span>" + t + "</span>\n\t\t\t\t\t</div>\n\t\t\t\t</div>";
+        return "<div class=\"mb-tooltip-text tip-" + n + "\">\n\t\t\t\t\t<div class=\"tp-line\">\n\t\t\t\t\t\t<span><i class=\"dot " + i + "\"></i><span>" + LNG["admin.index.usedSpace"] + "</span>\n\t\t\t\t\t\t</span><span>" + e + "</span>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class=\"tp-line\">\n\t\t\t\t\t\t<span><i class=\"dot bg-minor\"></i><span>" + LNG["admin.index.freeSpace"] + "</span>\n\t\t\t\t\t\t</span><span>" + t + "</span>\n\t\t\t\t\t</div>\n\t\t\t\t</div>";
       };
       var n = function n(e, t) {
         var i = _.split(t.php, "/");
@@ -80505,7 +80505,7 @@
           c += "(" + (parseFloat(((1 - a) * 100).toFixed(1)) + "%") + ")";
         }
         var o = p(r, c, s, t);
-        e.find(".kod-tooltip").append(o);
+        e.find(".mb-tooltip").append(o);
       })("disk", "bottom");
       d("system", "top");
       if ((h = n(h, l)) < 85) {
@@ -81106,7 +81106,7 @@
     var t;
     var i = n.$escape;
     var e = (e = e || {}).LNG;
-    return t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t += "<div class=\"panel-body overview-page\"><div class=\"option-box\"><div class=\"container\"><div class=\"col-xl-12 col-sm-6 col-lg-3\"><div class=\"option\"><div class=\"opt-body\"><div class=\"opt-meta\"><div><i class=\"font-icon ri-account-circle-fill label-green-normal\"></i>") + i(e["admin.index.userInfo"]) + "</div></div><div class=\"opt-info mb-10\"><div class=\"info-user\"><div class=\"content\"><div class=\"opt userTotal\">0</div><div class=\"unit\">") + i(e["admin.index.totalUsers"]) + "</div></div><div class=\"detail\"><p><i class=\"spot label-green-normal\"></i><span>") + i(e["admin.index.userValid"]) + ": </span><span class=\"opt userActive\">0</span></p><p><i class=\"spot label-grey-normal\"></i><span>") + i(e["admin.index.userInvalid"]) + ": </span><span class=\"opt userDisable\">0</span></p></div></div></div><div class=\"opt-footer\"><div><div class=\"title content-omit\"><span>") + i(e["admin.index.loginToday"]) + "</span><span class=\"text opt userLogin\">0</span></div><div class=\"title content-omit\"><span>") + i(e["admin.index.loginCurrent"]) + "</span><span class=\"text opt userOnline\">0</span></div><span class=\"opt-more\" data=\"user\" title=\"") + i(e["admin.log.addUser"]) + "\" title-timeout=\"100\"><i class=\"font-icon ri-add-circle-fill\"></i></span></div></div></div></div></div><div class=\"col-xl-12 col-sm-6 col-lg-3\"><div class=\"option\"><div class=\"opt-body\"><div class=\"opt-meta\"><i class=\"font-icon ri-file-text-fill label-yellow-normal\"></i> ") + i(e["admin.index.fileInfo"]) + " </div><div class=\"opt-info mb-10\"><div class=\"info-file\"><div class=\"content\"><div class=\"opt fileSizeTotal\">0</div><div class=\"unit\">") + i(e["admin.member.spaceSizeUse"]) + "</div></div><div class=\"detail\"><p><i class=\"spot label-green-normal\"></i><span>") + i(e["admin.index.spaceUse"]) + ": </span><span class=\"opt fileSizeActual\">0</span></p><p><i class=\"spot label-grey-normal\"></i><span>") + i(e["admin.index.spaceSave"]) + ": </span><span class=\"opt fileSizeSave\">0</span></p></div></div></div><div class=\"opt-footer\"><div><div class=\"title content-omit\"><span>") + i(e["admin.index.fileCnt"]) + "</span><span class=\"text opt fileCntTotal\">0</span></div><div class=\"title content-omit\"><span>") + i(e["admin.index.fileAdd"]) + "</span><span class=\"text\"><span class=\"opt fileSizeToday\">0B</span></span></div></div></div></div></div></div><div class=\"col-xl-12 col-sm-6 col-lg-3\"><div class=\"option\"><div class=\"opt-body\"><div class=\"opt-meta\"><div><i class=\"font-icon ri-bar-chart-fill label-purple-normal\"></i> ") + i(e["admin.index.accInfo"]) + " </div></div><div class=\"opt-info mb-10\"><div class=\"info-access\"><div id=\"optAccChart\"></div></div></div><div class=\"opt-footer\"><div><div class=\"title content-omit\"><span>") + i(e["admin.index.accCnt"]) + "</span><span class=\"text opt accessTotal\">0</span></div><div class=\"title content-omit\"><span>") + i(e["admin.index.accUser"]) + "</span><span class=\"text opt accessUser\">0</span></div><span class=\"opt-more\" data=\"log\" title=\"") + i(e["common.detail"]) + "\" title-timeout=\"100\"><i class=\"font-icon ri-more-fill\"></i></span></div></div></div></div></div><div class=\"col-xl-12 col-sm-6 col-lg-3\"><div class=\"option\"><div class=\"opt-body\"><div class=\"opt-meta\"><i class=\"font-icon ri-dashboard-line-2 label-blue-normal\"></i> ") + i(e["admin.index.serverInfo"]) + " </div><div class=\"opt-info mb-10\"><div class=\"info-server\"><div class=\"storage\"><div class=\"store\"><div class=\"disk\"><div class=\"fl-left\">") + i(e["admin.index.serverDisk"]) + ":</div><div class=\"store-bar kod-tooltip\"><div class=\"info bg-minor\"><div class=\"process\"></div></div></div><div class=\"clear\"></div></div><div class=\"system\"><div class=\"fl-left\">") + i(e["admin.index.serverStore"]) + ":</div><div class=\"store-bar kod-tooltip\"><div class=\"info bg-minor\"><div class=\"process\"></div></div></div><div class=\"clear\"></div></div></div><div class=\"score\"><div class=\"bg-safe opt serverScore\" title=\"") + i(e["admin.index.scoreDesc"]) + "\">100</div></div></div><div class=\"detail\"><div><div class=\"content-omit\"><span class=\"opt serverWeb\">Nginx: </span><span class=\"green-6\">") + i(e["admin.index.normal"]) + "</span></div><div class=\"content-omit\"><span class=\"opt serverPhp\">PHP: </span><span class=\"green-6\">") + i(e["admin.index.normal"]) + "</span></div></div><div><div class=\"content-omit\"><span class=\"opt serverDb\">MySQL: </span><span class=\"green-6\">") + i(e["admin.index.normal"]) + "</span></div><div class=\"content-omit\"><span class=\"opt serverCache\">Redis: </span><span class=\"green-6\">") + i(e["admin.index.normal"]) + "</span></div></div></div></div></div><div class=\"opt-footer\"><div><div class=\"title content-omit server-name\"><span>") + i(e["admin.index.serverName"]) + "</span><span class=\"text opt serverName\">localhost</span></div><span class=\"opt-more task-view-dialog ripple-item\" title=\"") + i(e["common.task.name"]) + "\" title-timeout=\"100\"><i class=\"font-icon ri-dashboard-line-2\"></i> <span class=\"info-title\">") + i(e["common.task.name"]) + "</span></span></div></div></div></div></div></div></div><div class=\"line-box\"></div><div class=\"tab-table-box\"><div class=\"dialog-tab tab-group-line\"><div class=\"tab-item ripple-item active\" tab-name=\"userTableTab\">") + i(e["admin.index.userSpace"]) + "</div><div class=\"tab-item ripple-item\" tab-name=\"groupTableTab\">") + i(e["admin.index.groupSpace"]) + "</div><span class=\"tab-item-bar\"></span></div><div class=\"tab-group-pan container\"><div class=\"userTableTab tab-content col-md-8\"><div class=\"table-box\"><div class=\"userTable\"></div></div></div><div class=\"groupTableTab tab-content col-md-8\" style=\"display:none;\"><div class=\"table-box\"><div class=\"groupTable\"></div></div></div><div class=\"col-md-4\"><div class=\"chart-box\"><div class=\"chart-title\">") + i(e["admin.index.fileRatio"]) + "<span class=\"desc\">[<span>") + i(e["common.all"]) + "</span>]</span></div><div id=\"fileChart\" class=\"text-center content\"></div><div class=\"table-chart-info\"><div class=\"dtl\"><div class=\"title\">") + i(e["admin.index.useTotal"]) + "<span class=\"text opt fileSizeTotal\">0</span></div><div class=\"title\">") + i(e["admin.index.fileCount"]) + "<span class=\"text opt fileCntTotal\">0</span></div></div></div></div><div class=\"chart-box opt hidden\"><div class=\"chart-title\">") + i(e["admin.index.fileRatio"]) + "<span class=\"desc\">[<span class=\"name\"></span>]</span></div><div id=\"optFileChart\" class=\"text-center content\"></div><div class=\"table-chart-info\"><div class=\"dtl\"><div class=\"title\">") + i(e["admin.index.useTotal"]) + "<span class=\"text opt fileSizeTotal\">0</span></div><div class=\"title\">") + i(e["admin.index.fileCount"]) + "<span class=\"text opt fileCntTotal\">0</span></div></div></div></div></div></div></div><div class=\"line-box\"></div><div class=\"tab-trend-box\"><div class=\"dialog-tab tab-group-line\"><div class=\"tab-item ripple-item active\" data=\"user\" tab-name=\"userChartTab\">") + i(e["admin.auth.user"]) + "</div><div class=\"tab-item ripple-item\" data=\"store\" tab-name=\"storeChartTab\">") + i(e["admin.member.spaceSizeUse"]) + "</div><span class=\"tab-item-bar\"></span><div class=\"btn-group btn-group-segment\"><button class=\"btn btn-default\" data=\"day\">") + i(e["common.daytime"]) + "</button> <button class=\"btn btn-default btn-active\" data=\"week\">") + i(e["common.week"]) + "</button> <button class=\"btn btn-default\" data=\"month\">") + i(e["common.month"]) + "</button> <button class=\"btn btn-default\" data=\"year\">") + i(e["common.year"]) + "</button></div></div><div class=\"tab-group-pan\"><div class=\"userChartTab tab-content\"><div class=\"mb-20\"><div id=\"userChart\"></div></div></div><div class=\"storeChartTab tab-content\" style=\"display:none;\"><div class=\"mb-20\"><div id=\"storeChart\"></div></div></div></div></div></div>";
+    return t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t += "<div class=\"panel-body overview-page\"><div class=\"option-box\"><div class=\"container\"><div class=\"col-xl-12 col-sm-6 col-lg-3\"><div class=\"option\"><div class=\"opt-body\"><div class=\"opt-meta\"><div><i class=\"font-icon ri-account-circle-fill label-green-normal\"></i>") + i(e["admin.index.userInfo"]) + "</div></div><div class=\"opt-info mb-10\"><div class=\"info-user\"><div class=\"content\"><div class=\"opt userTotal\">0</div><div class=\"unit\">") + i(e["admin.index.totalUsers"]) + "</div></div><div class=\"detail\"><p><i class=\"spot label-green-normal\"></i><span>") + i(e["admin.index.userValid"]) + ": </span><span class=\"opt userActive\">0</span></p><p><i class=\"spot label-grey-normal\"></i><span>") + i(e["admin.index.userInvalid"]) + ": </span><span class=\"opt userDisable\">0</span></p></div></div></div><div class=\"opt-footer\"><div><div class=\"title content-omit\"><span>") + i(e["admin.index.loginToday"]) + "</span><span class=\"text opt userLogin\">0</span></div><div class=\"title content-omit\"><span>") + i(e["admin.index.loginCurrent"]) + "</span><span class=\"text opt userOnline\">0</span></div><span class=\"opt-more\" data=\"user\" title=\"") + i(e["admin.log.addUser"]) + "\" title-timeout=\"100\"><i class=\"font-icon ri-add-circle-fill\"></i></span></div></div></div></div></div><div class=\"col-xl-12 col-sm-6 col-lg-3\"><div class=\"option\"><div class=\"opt-body\"><div class=\"opt-meta\"><i class=\"font-icon ri-file-text-fill label-yellow-normal\"></i> ") + i(e["admin.index.fileInfo"]) + " </div><div class=\"opt-info mb-10\"><div class=\"info-file\"><div class=\"content\"><div class=\"opt fileSizeTotal\">0</div><div class=\"unit\">") + i(e["admin.member.spaceSizeUse"]) + "</div></div><div class=\"detail\"><p><i class=\"spot label-green-normal\"></i><span>") + i(e["admin.index.spaceUse"]) + ": </span><span class=\"opt fileSizeActual\">0</span></p><p><i class=\"spot label-grey-normal\"></i><span>") + i(e["admin.index.spaceSave"]) + ": </span><span class=\"opt fileSizeSave\">0</span></p></div></div></div><div class=\"opt-footer\"><div><div class=\"title content-omit\"><span>") + i(e["admin.index.fileCnt"]) + "</span><span class=\"text opt fileCntTotal\">0</span></div><div class=\"title content-omit\"><span>") + i(e["admin.index.fileAdd"]) + "</span><span class=\"text\"><span class=\"opt fileSizeToday\">0B</span></span></div></div></div></div></div></div><div class=\"col-xl-12 col-sm-6 col-lg-3\"><div class=\"option\"><div class=\"opt-body\"><div class=\"opt-meta\"><div><i class=\"font-icon ri-bar-chart-fill label-purple-normal\"></i> ") + i(e["admin.index.accInfo"]) + " </div></div><div class=\"opt-info mb-10\"><div class=\"info-access\"><div id=\"optAccChart\"></div></div></div><div class=\"opt-footer\"><div><div class=\"title content-omit\"><span>") + i(e["admin.index.accCnt"]) + "</span><span class=\"text opt accessTotal\">0</span></div><div class=\"title content-omit\"><span>") + i(e["admin.index.accUser"]) + "</span><span class=\"text opt accessUser\">0</span></div><span class=\"opt-more\" data=\"log\" title=\"") + i(e["common.detail"]) + "\" title-timeout=\"100\"><i class=\"font-icon ri-more-fill\"></i></span></div></div></div></div></div><div class=\"col-xl-12 col-sm-6 col-lg-3\"><div class=\"option\"><div class=\"opt-body\"><div class=\"opt-meta\"><i class=\"font-icon ri-dashboard-line-2 label-blue-normal\"></i> ") + i(e["admin.index.serverInfo"]) + " </div><div class=\"opt-info mb-10\"><div class=\"info-server\"><div class=\"storage\"><div class=\"store\"><div class=\"disk\"><div class=\"fl-left\">") + i(e["admin.index.serverDisk"]) + ":</div><div class=\"store-bar mb-tooltip\"><div class=\"info bg-minor\"><div class=\"process\"></div></div></div><div class=\"clear\"></div></div><div class=\"system\"><div class=\"fl-left\">") + i(e["admin.index.serverStore"]) + ":</div><div class=\"store-bar mb-tooltip\"><div class=\"info bg-minor\"><div class=\"process\"></div></div></div><div class=\"clear\"></div></div></div><div class=\"score\"><div class=\"bg-safe opt serverScore\" title=\"") + i(e["admin.index.scoreDesc"]) + "\">100</div></div></div><div class=\"detail\"><div><div class=\"content-omit\"><span class=\"opt serverWeb\">Nginx: </span><span class=\"green-6\">") + i(e["admin.index.normal"]) + "</span></div><div class=\"content-omit\"><span class=\"opt serverPhp\">PHP: </span><span class=\"green-6\">") + i(e["admin.index.normal"]) + "</span></div></div><div><div class=\"content-omit\"><span class=\"opt serverDb\">MySQL: </span><span class=\"green-6\">") + i(e["admin.index.normal"]) + "</span></div><div class=\"content-omit\"><span class=\"opt serverCache\">Redis: </span><span class=\"green-6\">") + i(e["admin.index.normal"]) + "</span></div></div></div></div></div><div class=\"opt-footer\"><div><div class=\"title content-omit server-name\"><span>") + i(e["admin.index.serverName"]) + "</span><span class=\"text opt serverName\">localhost</span></div><span class=\"opt-more task-view-dialog ripple-item\" title=\"") + i(e["common.task.name"]) + "\" title-timeout=\"100\"><i class=\"font-icon ri-dashboard-line-2\"></i> <span class=\"info-title\">") + i(e["common.task.name"]) + "</span></span></div></div></div></div></div></div></div><div class=\"line-box\"></div><div class=\"tab-table-box\"><div class=\"dialog-tab tab-group-line\"><div class=\"tab-item ripple-item active\" tab-name=\"userTableTab\">") + i(e["admin.index.userSpace"]) + "</div><div class=\"tab-item ripple-item\" tab-name=\"groupTableTab\">") + i(e["admin.index.groupSpace"]) + "</div><span class=\"tab-item-bar\"></span></div><div class=\"tab-group-pan container\"><div class=\"userTableTab tab-content col-md-8\"><div class=\"table-box\"><div class=\"userTable\"></div></div></div><div class=\"groupTableTab tab-content col-md-8\" style=\"display:none;\"><div class=\"table-box\"><div class=\"groupTable\"></div></div></div><div class=\"col-md-4\"><div class=\"chart-box\"><div class=\"chart-title\">") + i(e["admin.index.fileRatio"]) + "<span class=\"desc\">[<span>") + i(e["common.all"]) + "</span>]</span></div><div id=\"fileChart\" class=\"text-center content\"></div><div class=\"table-chart-info\"><div class=\"dtl\"><div class=\"title\">") + i(e["admin.index.useTotal"]) + "<span class=\"text opt fileSizeTotal\">0</span></div><div class=\"title\">") + i(e["admin.index.fileCount"]) + "<span class=\"text opt fileCntTotal\">0</span></div></div></div></div><div class=\"chart-box opt hidden\"><div class=\"chart-title\">") + i(e["admin.index.fileRatio"]) + "<span class=\"desc\">[<span class=\"name\"></span>]</span></div><div id=\"optFileChart\" class=\"text-center content\"></div><div class=\"table-chart-info\"><div class=\"dtl\"><div class=\"title\">") + i(e["admin.index.useTotal"]) + "<span class=\"text opt fileSizeTotal\">0</span></div><div class=\"title\">") + i(e["admin.index.fileCount"]) + "<span class=\"text opt fileCntTotal\">0</span></div></div></div></div></div></div></div><div class=\"line-box\"></div><div class=\"tab-trend-box\"><div class=\"dialog-tab tab-group-line\"><div class=\"tab-item ripple-item active\" data=\"user\" tab-name=\"userChartTab\">") + i(e["admin.auth.user"]) + "</div><div class=\"tab-item ripple-item\" data=\"store\" tab-name=\"storeChartTab\">") + i(e["admin.member.spaceSizeUse"]) + "</div><span class=\"tab-item-bar\"></span><div class=\"btn-group btn-group-segment\"><button class=\"btn btn-default\" data=\"day\">") + i(e["common.daytime"]) + "</button> <button class=\"btn btn-default btn-active\" data=\"week\">") + i(e["common.week"]) + "</button> <button class=\"btn btn-default\" data=\"month\">") + i(e["common.month"]) + "</button> <button class=\"btn btn-default\" data=\"year\">") + i(e["common.year"]) + "</button></div></div><div class=\"tab-group-pan\"><div class=\"userChartTab tab-content\"><div class=\"mb-20\"><div id=\"userChart\"></div></div></div><div class=\"storeChartTab tab-content\" style=\"display:none;\"><div class=\"mb-20\"><div id=\"storeChart\"></div></div></div></div></div></div>";
   };
 }, function (e, t, i) {
   "use strict";
@@ -83052,7 +83052,7 @@
       var r = new p.default(n);
       r.bind("initFinished", function () {
         var e;
-        (e = r.$(".item-from .kod-select.select-single")).css("pointer-events", "none");
+        (e = r.$(".item-from .mb-select.select-single")).css("pointer-events", "none");
         e.find(".clear-select, .ri-arrow-down-s-fill").hide();
         this._delay(function () {
           e.find(".item-remove").hide();
@@ -85289,7 +85289,7 @@
       var t = "{pointer-events:none;opacity:0.5 !important;}";
       var i = "{pointer-events:all;opacity:1 !important;}";
       var n = "\n\t\t\t" + e + ".member-page .user-toolbar .btn-group " + t + "\n\t\t\t" + e + ".member-page .admin-member-menu .context-menu-item " + t + "\n\t\t\t.artDialog.user-edit-full-dialog .form-row " + t + "\n\t\t\t.artDialog.user-edit-full-dialog .aui-state-highlight " + t + "\n\t\t";
-      var a = "\n\t\t\t" + e + ".member-page .admin-member-menu .context-menu-item.user-role,\n\t\t\t" + e + ".member-page .admin-group-menu .context-menu-item.add-group-owner,\n\t\t\t" + e + ".member-page .admin-member-menu .context-menu-item.sep-auth-copy,\n\t\t\t" + e + ".member-page .admin-member-menu .context-menu-item.user-auth-copy,\n\t\t\t" + e + ".member-page .admin-member-menu .context-menu-item.user-auth-paste " + t + "\n\t\t\t\n\t\t\t" + e + ".member-page .user-toolbar [data-action=\"role-set\"] " + t + "\n\t\t\t.artDialog .form-row .kod-select-main.auth-table .item-choice.disabled{opacity:1 !important;}\n\t\t\t.artDialog .form-row .kod-select-main.auth-table .item-choice.disabled:hover .item-remove{display:block !important;opacity:1 !important;}\n\t\t\t.artDialog.user-edit-dialog .form-row.form-groupAuth .auth-all{display:none !important;}\n\t\t\t.artDialog.user-edit-dialog .form-row.item-roleID .select2.select2-container " + t + "\n\t\t\t.artDialog.user-edit-dialog .form-row.form-groupAuth .select2.select2-container " + t + "\n\t\t";
+      var a = "\n\t\t\t" + e + ".member-page .admin-member-menu .context-menu-item.user-role,\n\t\t\t" + e + ".member-page .admin-group-menu .context-menu-item.add-group-owner,\n\t\t\t" + e + ".member-page .admin-member-menu .context-menu-item.sep-auth-copy,\n\t\t\t" + e + ".member-page .admin-member-menu .context-menu-item.user-auth-copy,\n\t\t\t" + e + ".member-page .admin-member-menu .context-menu-item.user-auth-paste " + t + "\n\t\t\t\n\t\t\t" + e + ".member-page .user-toolbar [data-action=\"role-set\"] " + t + "\n\t\t\t.artDialog .form-row .mb-select-main.auth-table .item-choice.disabled{opacity:1 !important;}\n\t\t\t.artDialog .form-row .mb-select-main.auth-table .item-choice.disabled:hover .item-remove{display:block !important;opacity:1 !important;}\n\t\t\t.artDialog.user-edit-dialog .form-row.form-groupAuth .auth-all{display:none !important;}\n\t\t\t.artDialog.user-edit-dialog .form-row.item-roleID .select2.select2-container " + t + "\n\t\t\t.artDialog.user-edit-dialog .form-row.form-groupAuth .select2.select2-container " + t + "\n\t\t";
       var e = "\n\t\t\t" + e + ".member-page .user-toolbar .btn-group .btn " + t + "\n\t\t\t" + e + ".member-page .user-toolbar .btn-group.user-action-more .btn " + i + "\n\t\t\t" + e + ".member-page .user-toolbar .btn-group.user-action-more .group-list li a " + t + "\n\t\t\t" + e + ".member-page .user-toolbar .btn-group.user-action-more .group-list li a[data-action=\"role-set\"] " + i + "\n\t\t\t\n\t\t\t" + e + ".member-page .admin-member-menu .context-menu-item " + t + "\n\t\t\t" + e + ".member-page .admin-group-menu .context-menu-item.add-group-owner,\n\t\t\t" + e + ".member-page .admin-member-menu .context-menu-item.user-role " + i + "\t\t\t\n\t\t\t\n\t\t\t.artDialog.user-edit-full-dialog .form-row " + t + "\n\t\t\t.artDialog.user-edit-full-dialog .form-row.item-roleID,\n\t\t\t.artDialog.user-edit-full-dialog .form-row.form-groupAuth " + i + "\n\t\t\t\t\t\t\n\t\t\t.artDialog.user-edit-dialog .form-row.form-groupAuth .item-remove,\n\t\t\t.artDialog.user-edit-dialog .form-row.form-groupAuth .auth-toolbar{display:none !important;}\n\t\t\t.artDialog.user-edit-dialog .form-row.form-groupAuth .add-user-group " + t + "\n\t\t";
       var i = "";
       if (!this.allowUserAuth && this.allowUserEdit) {

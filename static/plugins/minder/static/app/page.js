@@ -67,8 +67,8 @@
 				if(isCtrl && e.key == 's'){fileApi.fileSave();return stopPP(e);}
 				if(isCtrl && e.key == 'o'){fileApi.open();return stopPP(e);}
 			});
-			$main.delegate('[kod-action]','click',function(){
-				var action = $(this).attr('kod-action');
+			$main.delegate('[mb-action]','click',function(){
+				var action = $(this).attr('mb-action');
 				switch(action){
 					case 'file-save':fileApi.fileSave();break;
 					case 'file-open':fileApi.open();break;
@@ -81,7 +81,7 @@
 			});
 		},
 		fileSave:function(callback){
-			var $saveBtn = $('[kod-action="file-save"]');
+			var $saveBtn = $('[mb-action="file-save"]');
 			$saveBtn.addClass('disabled');
 			fileApi.getContent(function(content){
 				fileApi.save(content,function(data){
@@ -151,16 +151,16 @@
 		var fileName = FILE_INFO.fileName || LNG['explorer.newFile']+'.smm';
 		if(!FILE_INFO.savePath && !FILE_INFO.fileUrl){fileName = "*" + fileName;}
 		if(!FILE_INFO.canWrite && FILE_INFO.fileUrl){
-			$('body').addClass('kod-read-only');
+			$('body').addClass('mb-read-only');
 			mindMap.setMode('readonly');
 		}else{
-			$('body').removeClass('kod-read-only');
+			$('body').removeClass('mb-read-only');
 			mindMap.setMode('write');
 		}
 
 		document.title = fileName + ' - '+appTitle;
-		$('.kod-file-name').html(htmlEncode(fileName));
-		$('[kod-action=file-open]').attr('data-path',FILE_INFO.savePath||"");
+		$('.mb-file-name').html(htmlEncode(fileName));
+		$('[mb-action=file-open]').attr('data-path',FILE_INFO.savePath||"");
 	};
 	
 	var nodeDataDefault = {
@@ -210,11 +210,11 @@
 		
 		var btnHtml = `
 		<div class="toolbarBlock"><div class="toolbarNodeBtnList">
-			<div class="el-tooltip toolbarBtn" tabindex="0" kod-action="file-open">
+			<div class="el-tooltip toolbarBtn" tabindex="0" mb-action="file-open">
 				<span class="icon font-icon ri-file-line-2"></span>
 				<span class="text">`+LNG['common.open']+`</span>
 			</div>
-			<div class="el-tooltip toolbarBtn" tabindex="0" kod-action="file-save">
+			<div class="el-tooltip toolbarBtn" tabindex="0" mb-action="file-save">
 				<span class="icon font-icon ri-save-fill-3"></span>
 				<span class="text">`+LNG['common.save']+`</span>
 			</div>
@@ -224,8 +224,8 @@
 
 		$(".fullscreenContainer .item.iconquanping").remove();
 		$(".navigatorContainer .item:last").remove();		
-		var openPath = '<span kod-action="file-open" class="font-icon ri-folder-line-3"></span>';
-		$("<div class='kod-file'><span class='kod-file-name'></span>"+openPath+"</div>").appendTo('.container');
+		var openPath = '<span mb-action="file-open" class="font-icon ri-folder-line-3"></span>';
+		$("<div class='mb-file'><span class='mb-file-name'></span>"+openPath+"</div>").appendTo('.container');
 
 		fileApi.loadFile();
 		setTimeout(function(){

@@ -305,7 +305,7 @@
             uuid: e
           }
         });
-        t = $("\n\t<div style='position:fixed;left:150%;top:150%;width:1px;height:1px;display: none;'>\n\t\t<iframe class=\"kod-api-folder\" src=\"" + t + "\" allowtransparency=\"true\" allowfullscreen=\"true\" webkitallowfullscreen=\"true\" mozallowfullscreen=\"true\"></iframe>\n\t</div>").appendTo("body").find("iframe").get(0).contentWindow;
+        t = $("\n\t<div style='position:fixed;left:150%;top:150%;width:1px;height:1px;display: none;'>\n\t\t<iframe class=\"mb-api-folder\" src=\"" + t + "\" allowtransparency=\"true\" allowfullscreen=\"true\" webkitallowfullscreen=\"true\" mozallowfullscreen=\"true\"></iframe>\n\t</div>").appendTo("body").find("iframe").get(0).contentWindow;
         (o = new Messenger(e)).addTarget(t, e);
         o.listen(function (e) {
           var t;
@@ -403,7 +403,7 @@
       });
     };
     kodApi.initView = function () {
-      $("body").delegate(".kod-api-uploader button", "click", function (e) {
+      $("body").delegate(".mb-api-uploader button", "click", function (e) {
         kodApi.fileUpload({});
       });
     };

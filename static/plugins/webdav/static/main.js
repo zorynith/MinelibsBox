@@ -93,7 +93,7 @@ kodReady.push(function () {
 			var ioIcon = '{{pluginHost}}static/images/'+item.icon;
 			var image  = '<img style="max-height:100%;max-width:100%;" src="'+ioIcon+'">';
 			viewStorage.typeList[item.type] = item.name;
-			viewStorage.iconList[item.type] = '<i class="path-ico name-kod-webdav">'+image+'</i>';
+			viewStorage.iconList[item.type] = '<i class="path-ico name-mb-webdav">'+image+'</i>';
 		});
 		resortIO(viewStorage);
 	};
