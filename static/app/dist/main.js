@@ -1332,44 +1332,44 @@
   var a;
   var o = "./static/images/file_icon/icon_others/";
   var s = {
-    userRecycle: "kod-huishouzhan",
-    systemRecycle: "kod-huishouzhan2",
-    userFav: "kod-shoucang",
-    "block-root": "kod-huabanfuben",
-    "block-files": "kod-folder-simple",
-    "block-tools": "kod-gongju",
-    "block-fileType": "kod-file-doc",
+    userRecycle: "mb-huishouzhan",
+    systemRecycle: "mb-huishouzhan2",
+    userFav: "mb-shoucang",
+    "block-root": "mb-huabanfuben",
+    "block-files": "mb-folder-simple",
+    "block-tools": "mb-gongju",
+    "block-fileType": "mb-file-doc",
     "block-fileTag": "tag-label label label-blue-normal",
-    "block-driver": "kod-driver-blue",
+    "block-driver": "mb-driver-blue",
     search: "search",
-    userShare: "kod-share",
-    shareTo: "kod-share",
-    shareLink: " kod-share-square-green",
-    userShareLink: "kod-share-square-green",
-    shareToMe: "kod-folder-share",
-    shareItem: "kod-folder-share",
-    "shareToMe-all": "kod-folder-share",
-    "shareToMe-hide": "kod-folder-share",
-    groupRootSelf: "kod-folder-group",
-    userRencent: "kod-zuijinguankan",
-    "user-folder-safe": "kod-folder-safe",
-    shareItemOut: "kod-folder-safe",
-    "root-user-avatar": "kod-user1",
-    "root-userSelf": "kod-home-yellow",
-    "root-groupPath": "kod-folder-personal",
-    "root-groupPublic": "kod-folder-personal",
-    "userFileType-all": "kod-box-",
-    "userFileType-doc": "kod-file-doc",
-    "userFileType-image": "kod-LandscapePicture",
-    "userFileType-music": "kod-music4",
-    "userFileType-movie": "kod-movie",
-    "userFileType-zip": "kod-zip4",
-    "userFileType-others": "kod-file2",
-    "userFileType-photo": "kod-LandscapePicture",
-    "io-driver": "kod-driverLocal",
-    "io-local": "kod-driver-yellow",
-    "io-ftp": "kod-FTP",
-    "io-store": "kod-folder-group-self",
+    userShare: "mb-share",
+    shareTo: "mb-share",
+    shareLink: " mb-share-square-green",
+    userShareLink: "mb-share-square-green",
+    shareToMe: "mb-folder-share",
+    shareItem: "mb-folder-share",
+    "shareToMe-all": "mb-folder-share",
+    "shareToMe-hide": "mb-folder-share",
+    groupRootSelf: "mb-folder-group",
+    userRencent: "mb-zuijinguankan",
+    "user-folder-safe": "mb-folder-safe",
+    shareItemOut: "mb-folder-safe",
+    "root-user-avatar": "mb-user1",
+    "root-userSelf": "mb-home-yellow",
+    "root-groupPath": "mb-folder-personal",
+    "root-groupPublic": "mb-folder-personal",
+    "userFileType-all": "mb-box-",
+    "userFileType-doc": "mb-file-doc",
+    "userFileType-image": "mb-LandscapePicture",
+    "userFileType-music": "mb-music4",
+    "userFileType-movie": "mb-movie",
+    "userFileType-zip": "mb-zip4",
+    "userFileType-others": "mb-file2",
+    "userFileType-photo": "mb-LandscapePicture",
+    "io-driver": "mb-driverLocal",
+    "io-local": "mb-driver-yellow",
+    "io-ftp": "mb-FTP",
+    "io-store": "mb-folder-group-self",
     "io-oss": o + "io_oss.png",
     "io-qiniu": o + "io_qiniu.png",
     "io-cos": o + "io_cos.png",
@@ -1384,111 +1384,111 @@
     "io-jos": o + "io_jos.png"
   };
   var r = n({
-    "kod-folder-safe": "kod-folder-safe",
-    "kod-code": "kod-code",
-    "kod-apk": "kod-apk",
-    "kod-txt": "kod-txt",
-    "kod-share": "kod-share",
-    "kod-media": "kod-media",
-    "kod-folder-simple": "kod-folder-simple",
-    "kod-movie": "kod-movie",
-    "kod-pdf": "kod-pdf",
-    "kod-video": "kod-video",
-    "kod-zip5": "kod-zip5",
-    "kod-excel": "kod-excel",
-    "kod-zuijinguankan": "kod-zuijinguankan",
-    "kod-folder1": "kod-folder1",
-    "kod-empty": "kod-empty",
-    "kod-Computer-blue": "kod-Computer-blue",
-    "kod-zip": "kod-zip",
-    "kod-image1": "kod-image1",
-    "kod-huishouzhan": "kod-huishouzhan",
-    "kod-huishouzhan2": "kod-huishouzhan2",
-    "kod-driverLocal": "kod-driverLocal",
-    "kod-ppt": "kod-ppt",
-    "kod-clean_code": "kod-clean_code",
-    "kod-gerenzhongxin-wudingdanicon": "kod-gerenzhongxin-wudingdanicon",
-    "kod-gongju": "kod-gongju",
-    "kod-LandscapePicture": "kod-LandscapePicture",
-    "kod-image2": "kod-image2",
-    "kod-AI": "kod-AI",
-    "kod-box-": "kod-box-",
-    "kod-folder-": "kod-folder-",
-    "kod-user": "kod-user",
-    "kod-folder2": "kod-folder2",
-    "kod-shoucang": "kod-shoucang",
-    "kod-music4": "kod-music4",
-    "kod-folder-personal": "kod-folder-personal",
-    "kod-user1": "kod-user1",
-    "kod-wangluo": "kod-wangluo",
-    "kod-ppt2": "kod-ppt2",
-    "kod-doc": "kod-doc",
-    "kod-bumenguanli": "kod-bumenguanli",
-    "kod-driverOOS": "kod-driverOOS",
-    "kod-TXT": "kod-TXT",
-    "kod-computer": "kod-computer",
-    "kod-pdf2": "kod-pdf2",
-    "kod-home": "kod-home",
-    "kod-shoucang2": "kod-shoucang2",
-    "kod-gongju1": "kod-gongju1",
-    "kod-computer-line": "kod-computer-line",
-    "kod-shoucang3": "kod-shoucang3",
-    "kod-bumen": "kod-bumen",
-    "kod-icon": "kod-icon",
-    "kod-Icon-wenjianleixing-Excel": "kod-Icon-wenjianleixing-Excel",
-    "kod-Icon-wenjianleixing-ppt": "kod-Icon-wenjianleixing-ppt",
-    "kod-Icon-wenjianleixing-pdf": "kod-Icon-wenjianleixing-pdf",
-    "kod-Icon-wenjianleixing-word": "kod-Icon-wenjianleixing-word",
-    "kod-bumen1": "kod-bumen1",
-    "kod-music6": "kod-music6",
-    "kod-file2": "kod-file2",
-    "kod-computer-line2": "kod-computer-line2",
-    "kod-cloud-sync-blue": "kod-cloud-sync-blue",
-    "kod-box": "kod-box",
-    "kod-jpg": "kod-jpg",
-    "kod-bumen2": "kod-bumen2",
-    "kod-wangluo_": "kod-wangluo_",
-    "kod-zip4": "kod-zip4",
-    "kod-fenzu": "kod-fenzu",
-    "kod-folder-yellow": "kod-folder-yellow",
-    "kod-huabanfuben": "kod-huabanfuben",
-    "kod-Empty-collection": "kod-Empty-collection",
-    "kod-file4": "kod-file4",
-    "kod-ic_empty": "kod-ic_empty",
-    "kod-folder-share_link": "kod-folder-share_link",
-    "kod-Folder": "kod-Folder",
-    "kod--emptypage": "kod--emptypage",
-    "kod-file-doc": "kod-file-doc",
-    "kod-share-link": "kod-share-link",
-    "kod-share-link-copy": "kod-share-link-copy",
-    "kod-folder-public": "kod-folder-public",
-    "kod-folder-personal-blue": "kod-folder-personal-blue",
-    "kod-folder-group": "kod-folder-group",
-    "kod-folder-group-blue": "kod-folder-group-blue",
-    "kod-folder-group-self": "kod-folder-group-self",
-    "kod-picture-blue-deep": "kod-picture-blue-deep",
-    "kod-home-yellow": "kod-home-yellow",
-    "kod-yuncunchu1": "kod-yuncunchu1",
-    "kod-cloud-sync": "kod-cloud-sync",
-    "kod-driver-blue": "kod-driver-blue",
-    "kod-computer-operation-web": "kod-computer-operation-web",
-    "kod-Responsive": "kod-Responsive",
-    "kod-Sync": "kod-Sync",
-    "kod-yonghu": "kod-yonghu",
-    "kod-user-act": "kod-user-act",
-    "kod-shoujidiannao": "kod-shoujidiannao",
-    "kod-driverS3": "kod-driverS3",
-    "kod-driver-yellow": "kod-driver-yellow",
-    "kod-group-root": "kod-group-root",
-    "kod-folder-share": "kod-folder-share",
-    "kod-tubiaozhizuomoban-": "kod-tubiaozhizuomoban-",
-    "kod-FTP": "kod-FTP",
-    "kod-share-link-self": "kod-share-link-self",
-    "kod-share-link-self-blue": "kod-share-link-self-blue",
-    "kod-share-square-green": "kod-share-square-green",
-    "kod-share-square-blue": "kod-share-square-blue",
-    "kod-empty_add": "kod-empty_add"
-  }, "kod-user", "kod-user1");
+    "mb-folder-safe": "mb-folder-safe",
+    "mb-code": "mb-code",
+    "mb-apk": "mb-apk",
+    "mb-txt": "mb-txt",
+    "mb-share": "mb-share",
+    "mb-media": "mb-media",
+    "mb-folder-simple": "mb-folder-simple",
+    "mb-movie": "mb-movie",
+    "mb-pdf": "mb-pdf",
+    "mb-video": "mb-video",
+    "mb-zip5": "mb-zip5",
+    "mb-excel": "mb-excel",
+    "mb-zuijinguankan": "mb-zuijinguankan",
+    "mb-folder1": "mb-folder1",
+    "mb-empty": "mb-empty",
+    "mb-Computer-blue": "mb-Computer-blue",
+    "mb-zip": "mb-zip",
+    "mb-image1": "mb-image1",
+    "mb-huishouzhan": "mb-huishouzhan",
+    "mb-huishouzhan2": "mb-huishouzhan2",
+    "mb-driverLocal": "mb-driverLocal",
+    "mb-ppt": "mb-ppt",
+    "mb-clean_code": "mb-clean_code",
+    "mb-gerenzhongxin-wudingdanicon": "mb-gerenzhongxin-wudingdanicon",
+    "mb-gongju": "mb-gongju",
+    "mb-LandscapePicture": "mb-LandscapePicture",
+    "mb-image2": "mb-image2",
+    "mb-AI": "mb-AI",
+    "mb-box-": "mb-box-",
+    "mb-folder-": "mb-folder-",
+    "mb-user": "mb-user",
+    "mb-folder2": "mb-folder2",
+    "mb-shoucang": "mb-shoucang",
+    "mb-music4": "mb-music4",
+    "mb-folder-personal": "mb-folder-personal",
+    "mb-user1": "mb-user1",
+    "mb-wangluo": "mb-wangluo",
+    "mb-ppt2": "mb-ppt2",
+    "mb-doc": "mb-doc",
+    "mb-bumenguanli": "mb-bumenguanli",
+    "mb-driverOOS": "mb-driverOOS",
+    "mb-TXT": "mb-TXT",
+    "mb-computer": "mb-computer",
+    "mb-pdf2": "mb-pdf2",
+    "mb-home": "mb-home",
+    "mb-shoucang2": "mb-shoucang2",
+    "mb-gongju1": "mb-gongju1",
+    "mb-computer-line": "mb-computer-line",
+    "mb-shoucang3": "mb-shoucang3",
+    "mb-bumen": "mb-bumen",
+    "mb-icon": "mb-icon",
+    "mb-Icon-wenjianleixing-Excel": "mb-Icon-wenjianleixing-Excel",
+    "mb-Icon-wenjianleixing-ppt": "mb-Icon-wenjianleixing-ppt",
+    "mb-Icon-wenjianleixing-pdf": "mb-Icon-wenjianleixing-pdf",
+    "mb-Icon-wenjianleixing-word": "mb-Icon-wenjianleixing-word",
+    "mb-bumen1": "mb-bumen1",
+    "mb-music6": "mb-music6",
+    "mb-file2": "mb-file2",
+    "mb-computer-line2": "mb-computer-line2",
+    "mb-cloud-sync-blue": "mb-cloud-sync-blue",
+    "mb-box": "mb-box",
+    "mb-jpg": "mb-jpg",
+    "mb-bumen2": "mb-bumen2",
+    "mb-wangluo_": "mb-wangluo_",
+    "mb-zip4": "mb-zip4",
+    "mb-fenzu": "mb-fenzu",
+    "mb-folder-yellow": "mb-folder-yellow",
+    "mb-huabanfuben": "mb-huabanfuben",
+    "mb-Empty-collection": "mb-Empty-collection",
+    "mb-file4": "mb-file4",
+    "mb-ic_empty": "mb-ic_empty",
+    "mb-folder-share_link": "mb-folder-share_link",
+    "mb-Folder": "mb-Folder",
+    "mb--emptypage": "mb--emptypage",
+    "mb-file-doc": "mb-file-doc",
+    "mb-share-link": "mb-share-link",
+    "mb-share-link-copy": "mb-share-link-copy",
+    "mb-folder-public": "mb-folder-public",
+    "mb-folder-personal-blue": "mb-folder-personal-blue",
+    "mb-folder-group": "mb-folder-group",
+    "mb-folder-group-blue": "mb-folder-group-blue",
+    "mb-folder-group-self": "mb-folder-group-self",
+    "mb-picture-blue-deep": "mb-picture-blue-deep",
+    "mb-home-yellow": "mb-home-yellow",
+    "mb-yuncunchu1": "mb-yuncunchu1",
+    "mb-cloud-sync": "mb-cloud-sync",
+    "mb-driver-blue": "mb-driver-blue",
+    "mb-computer-operation-web": "mb-computer-operation-web",
+    "mb-Responsive": "mb-Responsive",
+    "mb-Sync": "mb-Sync",
+    "mb-yonghu": "mb-yonghu",
+    "mb-user-act": "mb-user-act",
+    "mb-shoujidiannao": "mb-shoujidiannao",
+    "mb-driverS3": "mb-driverS3",
+    "mb-driver-yellow": "mb-driver-yellow",
+    "mb-group-root": "mb-group-root",
+    "mb-folder-share": "mb-folder-share",
+    "mb-tubiaozhizuomoban-": "mb-tubiaozhizuomoban-",
+    "mb-FTP": "mb-FTP",
+    "mb-share-link-self": "mb-share-link-self",
+    "mb-share-link-self-blue": "mb-share-link-self-blue",
+    "mb-share-square-green": "mb-share-square-green",
+    "mb-share-square-blue": "mb-share-square-blue",
+    "mb-empty_add": "mb-empty_add"
+  }, "mb-user", "mb-user1");
   var c = function c(e, t) {
     var i = " " + (i = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : "") + (t ? " small small-size" : "");
     e = s[e = e || "folder"] || e;
@@ -1564,7 +1564,7 @@
         if (e.pathType == "{systemRecycle}") {
           return c("systemRecycle", t);
         } else {
-          return c("kod-folder2", t);
+          return c("mb-folder2", t);
         }
       }
       i = _.get(e, "metaInfo.recycleTargetType");
@@ -4535,7 +4535,7 @@
       var t;
       if (this.pathIcon) {
         if (e.userID) {
-          return this.pathIcon(e.avatar || "kod-user");
+          return this.pathIcon(e.avatar || "mb-user");
         } else {
           t = e.parentID == "0" ? "root-groupPublic" : "root-groupPath";
           t = e.icon || t;
@@ -11150,7 +11150,7 @@
       var c = false;
       if (!t.hasClass("markdown-preview")) {
         r = $("<div class='markdown-preview can-select can-right-menu'></div>").appendTo(t);
-        t = "<div class=\"content-empty\">\n\t\t\t<svg class=\"svg-icon\"><use xlink:href=\"#kod-empty\"></use></svg>\n\t\t\t<span>" + LNG["common.empty"] + "</span></div>";
+        t = "<div class=\"content-empty\">\n\t\t\t<svg class=\"svg-icon\"><use xlink:href=\"#mb-empty\"></use></svg>\n\t\t\t<span>" + LNG["common.empty"] + "</span></div>";
         c = true;
         if (!_.trim(e)) {
           return $(t).appendTo(this.$main);
@@ -27065,7 +27065,7 @@
           i[e.extType] = t(e.path) + e.name;
         }
       });
-      i.diy = t("kod-file4") + LNG["explorer.search.extDiy"];
+      i.diy = t("mb-file4") + LNG["explorer.search.extDiy"];
       return i;
     },
     searchDataParse: function p(o) {
@@ -37693,7 +37693,7 @@
             return Tips.close(e);
           }
         } else {
-          e = "<div class=\"no-auth-page\">\n                    <i class=\"path-ico\"><svg class=\"svg-icon\"><use xlink:href=\"#kod-empty\"></use></svg></i>\n                    <span class=\"text\">" + e.data + "</span>\n                    </div>";
+          e = "<div class=\"no-auth-page\">\n                    <i class=\"path-ico\"><svg class=\"svg-icon\"><use xlink:href=\"#mb-empty\"></use></svg></i>\n                    <span class=\"text\">" + e.data + "</span>\n                    </div>";
           t.html(e);
           return false;
         }
@@ -46910,7 +46910,7 @@
     viewInit: function s() {
       var e;
       if (!this.$(".activebar-bottom .menu-group-notice").length) {
-        e = "<div class=\"menu-group menu-group-notice\">\n            <div data-toggle=\"dropdown\" href=\"#\" class=\"menu-item menu-notice-item ripple-item\">\n                <i class='font-icon ri-notification-fill-3 hide-after'></i>\n            </div>\n\t\t\t<ul class=\"dropdown-menu menu-dropdown-notice animated menuShow\" role=\"menu\">\n\t\t\t\t<div class=\"dropdown-menu-main\">\n\t\t\t\t\t<div class='header'>\n\t\t\t\t\t\t<span class=\"title\">" + LNG["admin.notice.listTitle"] + "</span>\n\t\t\t\t\t\t<span class=\"remove hidden\"><i>" + LNG["admin.notice.clearAll"] + "</i></span>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class=\"content\">\n\t\t\t\t\t\t<div class=\"none\">\n\t\t\t\t\t\t\t<i class=\"path-ico\"><svg class=\"svg-icon\"><use xlink:href=\"#kod-ic_empty\"></use></svg></i>\n\t\t\t\t\t\t\t<div>" + LNG["admin.notice.noMsg"] + "</div>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t\t<div class=\"menu-arrow\"></div>\n            </ul>\n        </div>";
+        e = "<div class=\"menu-group menu-group-notice\">\n            <div data-toggle=\"dropdown\" href=\"#\" class=\"menu-item menu-notice-item ripple-item\">\n                <i class='font-icon ri-notification-fill-3 hide-after'></i>\n            </div>\n\t\t\t<ul class=\"dropdown-menu menu-dropdown-notice animated menuShow\" role=\"menu\">\n\t\t\t\t<div class=\"dropdown-menu-main\">\n\t\t\t\t\t<div class='header'>\n\t\t\t\t\t\t<span class=\"title\">" + LNG["admin.notice.listTitle"] + "</span>\n\t\t\t\t\t\t<span class=\"remove hidden\"><i>" + LNG["admin.notice.clearAll"] + "</i></span>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class=\"content\">\n\t\t\t\t\t\t<div class=\"none\">\n\t\t\t\t\t\t\t<i class=\"path-ico\"><svg class=\"svg-icon\"><use xlink:href=\"#mb-ic_empty\"></use></svg></i>\n\t\t\t\t\t\t\t<div>" + LNG["admin.notice.noMsg"] + "</div>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t\t<div class=\"menu-arrow\"></div>\n            </ul>\n        </div>";
         e = this.renderHtml(e, "", false);
         $(e).insertBefore(this.$(".activebar-bottom .menu-group-first"));
       }
@@ -46926,7 +46926,7 @@
           }, function (e) {
             Tips.close(e);
             t.find(".header .remove").addClass("hidden");
-            e = "<div class=\"none\">\n\t\t\t\t\t\t\t<i class=\"path-ico\"><svg class=\"svg-icon\"><use xlink:href=\"#kod-ic_empty\"></use></svg></i>\n\t\t\t\t\t\t\t<div>" + LNG["admin.notice.noMsg"] + "</div>\n\t\t\t\t\t\t</div>";
+            e = "<div class=\"none\">\n\t\t\t\t\t\t\t<i class=\"path-ico\"><svg class=\"svg-icon\"><use xlink:href=\"#mb-ic_empty\"></use></svg></i>\n\t\t\t\t\t\t\t<div>" + LNG["admin.notice.noMsg"] + "</div>\n\t\t\t\t\t\t</div>";
             t.find(".content").html(e);
             i.noticeWarn();
           });
@@ -47664,7 +47664,7 @@
       var e;
       var t = this.$(".activebar-bottom");
       if (t.exists()) {
-        e = "\n\t\t<div class=\"menu-item ripple-item menu-client-sync\">\n\t\t\t<i class=\"client-sync-icon kod-svg-font kod-cloud-sync-blue\"></i>\n\t\t\t<i class=\"client-sync-status font-icon none\" status=\"none\"></i>\n\t\t</div>";
+        e = "\n\t\t<div class=\"menu-item ripple-item menu-client-sync\">\n\t\t\t<i class=\"client-sync-icon kod-svg-font mb-cloud-sync-blue\"></i>\n\t\t\t<i class=\"client-sync-status font-icon none\" status=\"none\"></i>\n\t\t</div>";
         this.$(".menu-client-sync").remove();
         $(e).prependTo(t);
         this.resetStatus();
@@ -47881,7 +47881,7 @@
         id: "client-sync-main",
         className: "dialog-no-title dialog-form",
         title: LNG["explorer.sync.data"],
-        ico: "<i class='font-icon kod-svg-font kod-cloud-sync-blue'></i>",
+        ico: "<i class='font-icon kod-svg-font mb-cloud-sync-blue'></i>",
         width: 660,
         height: 540,
         padding: 0,
@@ -48231,7 +48231,7 @@
       });
     },
     emptyHtml: function w(e) {
-      return "<div class=\"list-empty\">\n\t\t\t<svg class=\"icon\" aria-hidden=\"true\">\n\t\t\t\t<use xlink:href=\"#kod-empty\"></use>\n\t\t\t</svg>\n\t\t\t<div class=\"tips\">" + e + "</div>\n\t\t</div>";
+      return "<div class=\"list-empty\">\n\t\t\t<svg class=\"icon\" aria-hidden=\"true\">\n\t\t\t\t<use xlink:href=\"#mb-empty\"></use>\n\t\t\t</svg>\n\t\t\t<div class=\"tips\">" + e + "</div>\n\t\t</div>";
     }
   });
 }, function (e, t, i) {
@@ -48279,7 +48279,7 @@
     var t = "";
     var i = n.$escape;
     var e = (e = e || {}).LNG;
-    return t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t += "<div class=\"client-sync-box can-not-select sync-not-init\"><div class=\"header\"><div class=\"bg-banner-light\"></div><div class=\"content\"><div class=\"logo kod-svg-font kod-cloud-sync-blue\"></div><div class=\"name-title\">") + i(e["explorer.sync.data"]) + "</div></div><div class=\"sync-action\"><div class=\"status-type-box\"><div class=\"status-type ripple-item sync-start\" data-action=\"syncStart\" title-timeout=\"50\" title=\"") + i(e["explorer.sync.syncStart"]) + "\"><i class=\"font-icon ri-play-fill\"></i></div><div class=\"status-type ripple-item sync-stop\" data-action=\"syncStop\" title-timeout=\"50\" title=\"") + i(e["explorer.sync.syncStop"]) + "\"><i class=\"font-icon ri-pause-mini-line\"></i></div></div><div class=\"status-info-box\"><div class=\"status-info-text\"><span class=\"text\"></span> <i class=\"status-icon font-icon\" status=\"none\"></i> <span class=\"btn btn-sm btn-default\" data-action=\"openLocal\" title-timeout=\"50\" title=\"") + i(e["explorer.sync.openLoc"]) + "\"><i class=\"font-icon ri-folder-fill-3\"></i></span></div><div class=\"status-info-desc\"><div class=\"progress progress-striped active hidden\"><div class=\"progress-bar\" role=\"progressbar\" style=\"width: 0%\"></div></div><span class=\"text\"></span> <span class=\"btn btn-sm btn-default\" data-action=\"about\" title-timeout=\"50\" title=\"") + i(e["explorer.sync.configAbout"]) + "\"><i class=\"font-icon ri-question-fill\"></i></span></div></div><div class=\"actions\" role=\"list-doing\"><span class=\"btn btn-sm btn-default tab-list-done\" data-action=\"syncRemoveFinishedAll\"><i class=\"font-icon ri-delete-bin-line-6\"></i>") + i(e["explorer.sync.listClearDone"]) + "</span><span class=\"btn btn-sm btn-default tab-list-error\" data-action=\"syncRetryAll\"><i class=\"font-icon ri-upload-cloud-fill\"></i>") + i(e["explorer.sync.listRetryAll"]) + "</span><span class=\"btn btn-sm btn-default tab-list-error\" data-action=\"syncRemoveErrorAll\"><i class=\"font-icon ri-close-circle-line\"></i>") + i(e["explorer.sync.listClearError"]) + "</span><span class=\"btn btn-sm btn-default\" data-action=\"config\"><i class=\"font-icon ri-settings-fill-5\"></i>") + i(e["explorer.sync.configName"]) + " </span></div></div></div><div class=\"dialog-tab tab-group-line\"><div class=\"tab-item ripple-item\" tab-name=\"list-doing\">") + i(e["explorer.sync.syncing"]) + "</div><div class=\"tab-item ripple-item\" tab-name=\"list-done\">") + i(e["explorer.sync.synced"]) + "</div><div class=\"tab-item ripple-item\" tab-name=\"list-error\">") + i(e["explorer.sync.syncedError"]) + "</div><span class=\"tab-item-bar\"></span></div><div class=\"dialog-tab-content tab-group-pan\"><div class=\"list-doing tab-content\" tab-content=\"list-doing\"></div><div class=\"list-done tab-content\" tab-content=\"list-done\"></div><div class=\"list-error tab-content\" tab-content=\"list-error\"></div></div><div class=\"list-empty sync-init-help\"><svg class=\"icon\" aria-hidden=\"true\" style=\"margin-left:-80px;\"><use xlink:href=\"#kod-Sync\"></use></svg><div class=\"tips\">") + i(e["explorer.sync.notOpenTips"]) + ".</div><button class=\"kui-btn kui-btn-default mt-15\" data-action=\"config\"> ") + i(e["explorer.sync.setNow"]) + " </button></div><div class=\"list-page-box\"><div class=\"list-page page-list-done\"></div><div class=\"list-page page-list-error\"></div></div></div>";
+    return t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t = (t += "<div class=\"client-sync-box can-not-select sync-not-init\"><div class=\"header\"><div class=\"bg-banner-light\"></div><div class=\"content\"><div class=\"logo kod-svg-font mb-cloud-sync-blue\"></div><div class=\"name-title\">") + i(e["explorer.sync.data"]) + "</div></div><div class=\"sync-action\"><div class=\"status-type-box\"><div class=\"status-type ripple-item sync-start\" data-action=\"syncStart\" title-timeout=\"50\" title=\"") + i(e["explorer.sync.syncStart"]) + "\"><i class=\"font-icon ri-play-fill\"></i></div><div class=\"status-type ripple-item sync-stop\" data-action=\"syncStop\" title-timeout=\"50\" title=\"") + i(e["explorer.sync.syncStop"]) + "\"><i class=\"font-icon ri-pause-mini-line\"></i></div></div><div class=\"status-info-box\"><div class=\"status-info-text\"><span class=\"text\"></span> <i class=\"status-icon font-icon\" status=\"none\"></i> <span class=\"btn btn-sm btn-default\" data-action=\"openLocal\" title-timeout=\"50\" title=\"") + i(e["explorer.sync.openLoc"]) + "\"><i class=\"font-icon ri-folder-fill-3\"></i></span></div><div class=\"status-info-desc\"><div class=\"progress progress-striped active hidden\"><div class=\"progress-bar\" role=\"progressbar\" style=\"width: 0%\"></div></div><span class=\"text\"></span> <span class=\"btn btn-sm btn-default\" data-action=\"about\" title-timeout=\"50\" title=\"") + i(e["explorer.sync.configAbout"]) + "\"><i class=\"font-icon ri-question-fill\"></i></span></div></div><div class=\"actions\" role=\"list-doing\"><span class=\"btn btn-sm btn-default tab-list-done\" data-action=\"syncRemoveFinishedAll\"><i class=\"font-icon ri-delete-bin-line-6\"></i>") + i(e["explorer.sync.listClearDone"]) + "</span><span class=\"btn btn-sm btn-default tab-list-error\" data-action=\"syncRetryAll\"><i class=\"font-icon ri-upload-cloud-fill\"></i>") + i(e["explorer.sync.listRetryAll"]) + "</span><span class=\"btn btn-sm btn-default tab-list-error\" data-action=\"syncRemoveErrorAll\"><i class=\"font-icon ri-close-circle-line\"></i>") + i(e["explorer.sync.listClearError"]) + "</span><span class=\"btn btn-sm btn-default\" data-action=\"config\"><i class=\"font-icon ri-settings-fill-5\"></i>") + i(e["explorer.sync.configName"]) + " </span></div></div></div><div class=\"dialog-tab tab-group-line\"><div class=\"tab-item ripple-item\" tab-name=\"list-doing\">") + i(e["explorer.sync.syncing"]) + "</div><div class=\"tab-item ripple-item\" tab-name=\"list-done\">") + i(e["explorer.sync.synced"]) + "</div><div class=\"tab-item ripple-item\" tab-name=\"list-error\">") + i(e["explorer.sync.syncedError"]) + "</div><span class=\"tab-item-bar\"></span></div><div class=\"dialog-tab-content tab-group-pan\"><div class=\"list-doing tab-content\" tab-content=\"list-doing\"></div><div class=\"list-done tab-content\" tab-content=\"list-done\"></div><div class=\"list-error tab-content\" tab-content=\"list-error\"></div></div><div class=\"list-empty sync-init-help\"><svg class=\"icon\" aria-hidden=\"true\" style=\"margin-left:-80px;\"><use xlink:href=\"#mb-Sync\"></use></svg><div class=\"tips\">") + i(e["explorer.sync.notOpenTips"]) + ".</div><button class=\"kui-btn kui-btn-default mt-15\" data-action=\"config\"> ") + i(e["explorer.sync.setNow"]) + " </button></div><div class=\"list-page-box\"><div class=\"list-page page-list-done\"></div><div class=\"list-page page-list-error\"></div></div></div>";
   };
 }, function (e, t, o) {
   "use strict";
@@ -52553,7 +52553,7 @@
       });
     },
     emptyHtml: function x(e) {
-      return "<div class=\"list-empty\">\n\t\t\t<svg class=\"icon\" aria-hidden=\"true\"><use xlink:href=\"#kod-empty\"></use></svg>\n\t\t\t<div class=\"tips\">" + (e = e || LNG["common.empty"]) + "</div>\n\t\t</div>";
+      return "<div class=\"list-empty\">\n\t\t\t<svg class=\"icon\" aria-hidden=\"true\"><use xlink:href=\"#mb-empty\"></use></svg>\n\t\t\t<div class=\"tips\">" + (e = e || LNG["common.empty"]) + "</div>\n\t\t</div>";
     }
   });
 }, function (e, t, i) {
@@ -61425,7 +61425,7 @@
         row: {
           target: {
             display: LNG["explorer.shareOut.targetUser"],
-            template: "\n\t\t\t\t\t<%\n\t\t\t\t\t\tvar iconType = 'kod-user';\n\t\t\t\t\t\tif(target && _.startsWith(target,'group:')){iconType = 'root-groupPath';}\n\t\t\t\t\t\tvar icon = pathIcon(iconType);\n\t\t\t\t\t%>\n\t\t\t\t\t{{@icon}}<span class=\"name\">{{targetShow || target}}</span>\n\t\t\t\t"
+            template: "\n\t\t\t\t\t<%\n\t\t\t\t\t\tvar iconType = 'mb-user';\n\t\t\t\t\t\tif(target && _.startsWith(target,'group:')){iconType = 'root-groupPath';}\n\t\t\t\t\t\tvar icon = pathIcon(iconType);\n\t\t\t\t\t%>\n\t\t\t\t\t{{@icon}}<span class=\"name\">{{targetShow || target}}</span>\n\t\t\t\t"
           },
           auth: {
             display: LNG["explorer.shareOut.targetAuth"],
@@ -66368,7 +66368,7 @@
     var t = "";
     var i = n.$escape;
     var e = (e = e || {}).LNG;
-    return t = (t = (t = (t = (t = (t = (t = (t = (t = (t += "<div class=\"task-list-view can-not-select\"><div class=\"list-content\"><div class=\"list-empty\"><i class=\"path-ico\"><svg class=\"svg-icon\"><use xlink:href=\"#kod-ic_empty\"></use></svg></i><div class=\"desc\">") + i(e["common.empty"]) + "</div></div></div><div class=\"kui-btn task-kill-all hidden\" data-action=\"killAll\">") + i(e["common.task.killAll"]) + "</div><div class=\"view-page\"></div><div class=\"task-info hidden\"><span class=\"task-auto info-item\" status=\"\"><span class=\"info-title\">") + i(e["admin.menu.task"]) + ":</span> <span class=\"info-content\"><span class=\"info-status status-run\">") + i(e["admin.ing"]) + "</span><span class=\"info-status status-stop\">") + i(e["admin.backup.notStart"]) + "</span>/<span class=\"info-time\" title=\"") + i(e["admin.task.timeLastRun"]) + "\" title-timeout=\"100\"></span> </span></span><span class=\"task-queue info-item\"><span class=\"info-title\">") + i(e["admin.taskQueue"]) + ":</span> <span class=\"info-content\"><span class=\"info-queue\" title=\"") + i(e["explorer.file.count"]) + "\" title-timeout=\"100\">0</span> /<span class=\"info-queue-time\" title=\"") + i(e["admin.task.timeLastRun"]) + "\" title-timeout=\"100\">-</span> /<span class=\"info-queue-count label label-blue-light ml-5\" title=\"Queue Thread Count\" title-timeout=\"100\">0</span></span></span></div></div>";
+    return t = (t = (t = (t = (t = (t = (t = (t = (t = (t += "<div class=\"task-list-view can-not-select\"><div class=\"list-content\"><div class=\"list-empty\"><i class=\"path-ico\"><svg class=\"svg-icon\"><use xlink:href=\"#mb-ic_empty\"></use></svg></i><div class=\"desc\">") + i(e["common.empty"]) + "</div></div></div><div class=\"kui-btn task-kill-all hidden\" data-action=\"killAll\">") + i(e["common.task.killAll"]) + "</div><div class=\"view-page\"></div><div class=\"task-info hidden\"><span class=\"task-auto info-item\" status=\"\"><span class=\"info-title\">") + i(e["admin.menu.task"]) + ":</span> <span class=\"info-content\"><span class=\"info-status status-run\">") + i(e["admin.ing"]) + "</span><span class=\"info-status status-stop\">") + i(e["admin.backup.notStart"]) + "</span>/<span class=\"info-time\" title=\"") + i(e["admin.task.timeLastRun"]) + "\" title-timeout=\"100\"></span> </span></span><span class=\"task-queue info-item\"><span class=\"info-title\">") + i(e["admin.taskQueue"]) + ":</span> <span class=\"info-content\"><span class=\"info-queue\" title=\"") + i(e["explorer.file.count"]) + "\" title-timeout=\"100\">0</span> /<span class=\"info-queue-time\" title=\"") + i(e["admin.task.timeLastRun"]) + "\" title-timeout=\"100\">-</span> /<span class=\"info-queue-count label label-blue-light ml-5\" title=\"Queue Thread Count\" title-timeout=\"100\">0</span></span></span></div></div>";
   };
 }, function (e, t, i) {
   "use strict";
@@ -70077,7 +70077,7 @@
       if (i.length > 1) {
         t = {
           name: LNG["explorer.selectMulti"],
-          icon: "kod--emptypage",
+          icon: "mb--emptypage",
           className: "select-more"
         };
       } else {
@@ -70302,7 +70302,7 @@
     },
     itemIcon: function m(e) {
       if (e.userID) {
-        return this.pathData.pathIcon(e.avatar || "kod-user");
+        return this.pathData.pathIcon(e.avatar || "mb-user");
       } else {
         return this.pathData.pathIcon("root-groupPath");
       }
@@ -72116,7 +72116,7 @@
       a = (a = a + s(i) + "</span></span><span class=\"path-at\" data-action=\"path\">") + s(n) + "</span></div><div class=\"table-column col-item-target\"><div class=\"target-content\"> ";
       c(e.authTarget, function (e, t) {
         a += " ";
-        var i = u(e.groupID ? "root-groupPath" : e.avatar || "kod-user");
+        var i = u(e.groupID ? "root-groupPath" : e.avatar || "mb-user");
         var n = e.groupID ? "item-group group-" + e.groupID : "item-user user-" + e.userID;
         a = (a = (a = (a = (a = (a = (a += " <div class=\"share-item user-info ") + s(n) + " index-") + s(t) + "\"> ") + i + " <span class=\"item-name\"> ") + s(e.nickName || e.name) + " <span class=\"auth-info\"><i class=\"x-item-icon label ") + s(e.authInfo.label) + "\"></i> <span>") + s(e.authInfo.name) + "</span></span></span></div> ";
       });
@@ -72390,7 +72390,7 @@
         a = (a = a + o(i) + "</span></span><span class=\"path-at\" data-action=\"path\">") + o(n) + "</span></div><div class=\"table-column col-item-target\"><div class=\"target-content\"> ";
         c(e.authTarget, function (e, t) {
           a += " ";
-          var i = u(e.groupID ? "root-groupPath" : e.avatar || "kod-user");
+          var i = u(e.groupID ? "root-groupPath" : e.avatar || "mb-user");
           var n = e.groupID ? "item-group group-" + e.groupID : "item-user user-" + e.userID;
           a = (a = (a = (a = (a = (a = (a += " <div class=\"share-item user-info ") + o(n) + " index-") + o(t) + "\"> ") + i + " <span class=\"item-name\"> ") + o(e.nickName || e.name) + " <span class=\"auth-info\"><i class=\"x-item-icon label ") + o(e.authInfo.label) + "\"></i> <span>") + o(e.authInfo.name) + "</span></span></span></div> ";
         });
@@ -78949,7 +78949,7 @@
     var i = a.$escape;
     var n = (e = e || {}).STATIC_PATH;
     var e = e.LNG;
-    return t = (t = (t += "<div class=\"path-is-null\"><i class=\"path-ico name-kod-empty\"><img src=\"") + i(n) + "images/common/status/empty.svg\"></i><span class=\"text\">") + i(e["explorer.pathNull"]) + "</span></div>";
+    return t = (t = (t += "<div class=\"path-is-null\"><i class=\"path-ico name-mb-empty\"><img src=\"") + i(n) + "images/common/status/empty.svg\"></i><span class=\"text\">") + i(e["explorer.pathNull"]) + "</span></div>";
   };
 }, function (e, t, i) {
   "use strict";
@@ -83759,7 +83759,7 @@
       o = (o += " </span><div class=\"row-item title-state\"><span class=\"state\">") + s(i) + "</span></div><div class=\"remove-item ripple-item\" data-action=\"removeItem\"></div></div></div> ";
     });
     o += " ";
-    return o = i.length == 0 ? (o += " <div class=\"list-empty\"><svg class=\"icon\" aria-hidden=\"true\"><use xlink:href=\"#kod-empty\"></use></svg><div class=\"tips\">") + s(r["common.empty"]) + "</div></div> " : o;
+    return o = i.length == 0 ? (o += " <div class=\"list-empty\"><svg class=\"icon\" aria-hidden=\"true\"><use xlink:href=\"#mb-empty\"></use></svg><div class=\"tips\">") + s(r["common.empty"]) + "</div></div> " : o;
   };
 }, function (e, t, i) {
   "use strict";
@@ -84256,7 +84256,7 @@
         className: "form-box-title-block",
         hideSave: true
       },
-      sepView: "\n\t\t<div class=\"main-view\">\n\t\t\t<i class=\"path-ico name-kod-folder-safe\"><svg class=\"svg-icon\"><use xlink:href=\"#kod-folder-safe\"></use></svg></i>\n\t\t\t<div class='view-header'>" + LNG["explorer.safe.open"] + "</div>\n\t\t\t<div class='view-desc'>" + LNG["explorer.safe.desc"] + "</div>\n\t\t</div>",
+      sepView: "\n\t\t<div class=\"main-view\">\n\t\t\t<i class=\"path-ico name-mb-folder-safe\"><svg class=\"svg-icon\"><use xlink:href=\"#mb-folder-safe\"></use></svg></i>\n\t\t\t<div class='view-header'>" + LNG["explorer.safe.open"] + "</div>\n\t\t\t<div class='view-desc'>" + LNG["explorer.safe.desc"] + "</div>\n\t\t</div>",
       password: {
         type: "input",
         className: "input-password hidden",
@@ -84278,7 +84278,7 @@
         className: "form-box-title-block",
         hideSave: true
       },
-      sepView: "\n\t\t<div class=\"main-view\">\n\t\t\t<span class=\"kui-btn font-icon ri-arrow-left-s-line\" action='page-login' title=\"" + LNG["admin.plugin.back"] + "\"></span>\n\t\t\t<i class=\"path-ico name-kod-folder-safe\"><svg class=\"svg-icon\"><use xlink:href=\"#kod-folder-safe\"></use></svg></i>\n\t\t</div>",
+      sepView: "\n\t\t<div class=\"main-view\">\n\t\t\t<span class=\"kui-btn font-icon ri-arrow-left-s-line\" action='page-login' title=\"" + LNG["admin.plugin.back"] + "\"></span>\n\t\t\t<i class=\"path-ico name-mb-folder-safe\"><svg class=\"svg-icon\"><use xlink:href=\"#mb-folder-safe\"></use></svg></i>\n\t\t</div>",
       sepHeader_1: "<h4 class=\"page-login\">" + LNG["explorer.safe.name"] + "</h4>",
       password: {
         type: "input",
@@ -84354,7 +84354,7 @@
         formStyle: {
           className: "form-box-title-block"
         },
-        sepHtml: "<div class=\"header-icon\">\n\t\t\t\t<i class=\"path-ico name-kod-folder-safe\"><svg class=\"svg-icon\"><use xlink:href=\"#kod-folder-safe\"></use></svg></i>\n\t\t\t\t<span class=\"desc\">" + htmlEncode(e.name) + "</span>\n\t\t\t</div>",
+        sepHtml: "<div class=\"header-icon\">\n\t\t\t\t<i class=\"path-ico name-mb-folder-safe\"><svg class=\"svg-icon\"><use xlink:href=\"#mb-folder-safe\"></use></svg></i>\n\t\t\t\t<span class=\"desc\">" + htmlEncode(e.name) + "</span>\n\t\t\t</div>",
         folderPassword: {
           type: "password",
           display: LNG["explorer.folderPass.pass"],
@@ -87570,7 +87570,7 @@
     var r = e.htmlEncode;
     i += "<div class=\"content-list\"> ";
     if (t.isEmpty(n.list)) {
-      i = (i += " <div class=\"list-empty\"><i class=\"path-ico\"><svg class=\"svg-icon\"><use xlink:href=\"#kod-ic_empty\"></use></svg></i><div class=\"desc\">") + a(o["explorer.noData"]) + "</div></div> ";
+      i = (i += " <div class=\"list-empty\"><i class=\"path-ico\"><svg class=\"svg-icon\"><use xlink:href=\"#mb-ic_empty\"></use></svg></i><div class=\"desc\">") + a(o["explorer.noData"]) + "</div></div> ";
     } else {
       i += " ";
       s(n.list, function (e, t) {
