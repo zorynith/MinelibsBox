@@ -1351,7 +1351,7 @@
     "shareToMe-hide": "kod-folder-share",
     groupRootSelf: "kod-folder-group",
     userRencent: "kod-zuijinguankan",
-    "user-folder-safe": o + "ic_public_privacy.svg",
+    "user-folder-safe": "kod-folder-safe",
     shareItemOut: "kod-folder-safe",
     "root-user-avatar": "kod-user1",
     "root-userSelf": "kod-home-yellow",
