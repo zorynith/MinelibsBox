@@ -493,3 +493,13 @@ Entries discovered by the Agent during task execution should follow this format:
   - P2：上传无秒传/断点续传（explorer-api.ts:4578-4591 恒空）、modifyTime 忽略、settings.upload 一组 DB 值未回填（恒用 user-api.ts:558 硬编码）；下载无 Range（视频不能拖动）、无 type=image 缩略、fileOutBy 忽略 add、zipClient/downloadZipLimit 未实现；pathHidden 未过滤、newUserFolder/newUserApp 硬编码（lib/user-init.ts:45-97）、fileHistoryMax 不裁剪、groupSpaceLimit 系列未消费；粘贴后不清剪贴板、同目录复制不克隆、fileRepeat 被忽略。
   - 插件资产：pdfjs 缺 Djvu/ofd 且 fileExt 裁成 pdf,ai；officeViewer 缺 jsoffice/libreoffice（只剩 webOffice 只读）；storeImport/start、oauth/bind、msgWarning/table|action、fileThumb/check 在 plugin-api.ts 无分支（前端点击即“未知插件”）。
   - 已核实一致、无需重复审计：密码锁定/强度/CSRF/并发登录/踢设备/登录日志、找回密码两步、图形验证码生成与校验机制本身、分享密码/期限/权限位字段、回收站与恢复自动重命名、zip/unzip、8 个权限位常量与主要调用点。
+
+[User Instruction Summary]
+- Date: 2026-12-06
+- Context: 用户确认 github 远端已恢复可用，并约定环境重置后的处理流程
+- Instructions:
+  - 若环境重置导致 `github` remote 再次丢失，Agent 必须先执行 `git remote add github https://github.com/zorynith/MinelibsBox.git`（仅添加远端配置）。
+  - 首次 `git push github main` 必须由用户本人执行：只有用户执行才会弹出授权窗口并完成凭据授权。
+  - 授权窗口完成后，后续推送由 Agent 自己执行，且必须双端推送：`git push origin main` + `git push github main`，不要只推一端。
+  - 提交前确认本地与远端状态；当前验证结果：`github` fetch 可达，远端 main = 9c6f7e1（与本地一致）。
+  - 事实更正：`origin` 实际为 https://cnb.cool/minelibs/MinelibsBox.git（非 Zephriel/MinelibsBox）。
