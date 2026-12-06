@@ -541,3 +541,10 @@ Entries discovered by the Agent during task execution should follow this format:
   - officeViewer 复刻：001 `index()` 用 `openType`(wb/lb/ol/yz，旧值 js→wb)选择，wb 时按 wb→lb→ol→yz 顺序回退，按 `{type}Open != 0` 与 `{type}FileExt` 含 ext 过滤；lb 需服务器 soffice(Worker 无解，直接跳过)，ol 复用 officeLive(302 到 apiServer，需主机是域名而非 localhost/IP)，yz 复用 yzOffice 上传转换；package.json 已恢复 001 原文件(19 个配置项)。`skip=wb` 应按 001 语义继续尝试后续方式。
   - htmlEditor 的跨域代理页**不要**指 `static.kodcloud.com`(kod 停服即失效)：改为 `(G.kod.staticPath || G.kod.APP_HOST+'static/') + 'plugins/htmlEditor/static/'`，静态域与应用域不同源，同样满足 `allow-same-origin` 的资源缓存需求；`iframe-proxy.html` 自包含、已随仓库分发。另注：`window.kodHasNetWork` 在 worker 端从不置真，该 CDN 分支实际不会执行。
   - 001 插件静态文件历史上有若干 worker 端私改，已回退：DPlayer/jPlayer `page.js` 的 `kodApp.videoLoadReady` postMessage(003 前端无监听，属死代码)、photoSwipe 动效时长与几何计算、storeImport 的 taskId 分隔符与进度文案、webdav `main.js` 追加的客户端"本地打开"代码块(依赖未复刻的 client 插件)。
+
+[User Instruction Summary]
+- Date: 2026-12-07
+- Context: 用户明确提交信息规范
+- Instructions:
+  - 之后所有 git commit 的提交信息一律只用 `Update`，不再写 feat/fix/docs 等前缀或描述正文。
+  - 该规则覆盖此前所有提交信息写法约定。
