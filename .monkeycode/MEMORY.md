@@ -529,3 +529,15 @@ Entries discovered by the Agent during task execution should follow this format:
   - 环境重置后 `node_modules` 缺失需先 `npm ci`（否则 `npm run typecheck` 报 `wrangler: 未找到命令`）；本地验证流程仍为 `cp wrangler.jsonc.example wrangler.jsonc` + `npm run build` + `npx wrangler dev --port 8789 --local`，登录后按 ext 请求 `/index.php?plugin/pdfjs&path=..&name=..&ext=ofd` 可核对模板分支。
   - 2026-12-07：用户主动清空过 GitHub 端历史，`github/main` 变成孤立单提交 `78bbe74 "Update"`（tree 与本地 `af86a8c` 完全一致、无共同祖先）；用户明确「以本仓库为主」，用 `git push --force-with-lease=main:78bbe74... github main` 覆盖成功，两个 workflow（Deploy to Cloudflare Workers / Deploy Static to GitHub Pages）均 success。
   - 工作目录 `/workspace` 不在 `/workspace/001` 内；`MEMORY.md` 实际路径为 `/workspace/.monkeycode/MEMORY.md`（根目录下没有该文件）。
+[Project Knowledge Summary]
+- Date: 2026-12-07
+- Context: Discovered by Agent while performing 全量差异审计(以 pdfjs djvu/ofd 为线索)与批量补齐
+- Category: Implementation Details / Troubleshooting & Debugging
+- Instructions:
+  - 审计结论(接口层已无缺口)：001 共 592 个 public action，worker 406 条路由；未命中的 224 个全是内部 helper(`__construct`/`autoCheck`/`canXxx`/`filter/*`/install 内部步骤)，前端 main.js+api.js 精确字符串命中 0 条；`explorer/shareOut/*` 3 个只是挂到 `/shareOut/*` 前缀。脚本思路：解析 `app/routes/*.ts` 的 `.all/get/post("/x")`，配合 import 别名把 `X.route("/p", Y)` 递归展开成完整路径(注意多个子 app 挂同一前缀、`userApi.route("/", accountApi)` 嵌套挂载、prefix+"/" 会产生 `//` 需折叠)。
+  - 001 每个插件都带 13 种语言 `plugins/<p>/i18n/<lang>.php`，worker 原先只有 zh-CN/en；已按 php 批量转出 `static/plugins/i18n/{p}.{lang}.json` 88 个文件。**001 的 php 里键与值的引号可混用**(如 `'officeViewer.libreOffice.check' => "服务器检测"`)，解析必须覆盖单/双引号四种组合，否则会静默漏键(officeViewer 就漏了 22 个)。
+  - 全局语言包 `static/config/i18n/<lang>/index.json` 与 001 差 59 个 key；**补 key 时不要整体 `JSON.stringify` 重排**(会改缩进产生 6 万行 diff)，应在最后一个 `}` 前按原 2 空格缩进追加。
+  - 插件 package.json **不要擅自裁剪 001 的字段**：`admin/plugin/getConfig` 有 `commonConfigDefault` 兜底 pluginAuth/openWith/fileExt/fileSort 的 display/desc/info，所以缺 display 不致命；但 **pluginAuth 整项缺失会导致后台没有"使用权限"配置**(pdfjs/officeViewer 曾如此)。worker 端不要把 001 没有的配置项(如 pdfjs 的 openWith、fileThumb 的 imgnryConc)加回去，会多出后台字段。
+  - officeViewer 复刻：001 `index()` 用 `openType`(wb/lb/ol/yz，旧值 js→wb)选择，wb 时按 wb→lb→ol→yz 顺序回退，按 `{type}Open != 0` 与 `{type}FileExt` 含 ext 过滤；lb 需服务器 soffice(Worker 无解，直接跳过)，ol 复用 officeLive(302 到 apiServer，需主机是域名而非 localhost/IP)，yz 复用 yzOffice 上传转换；package.json 已恢复 001 原文件(19 个配置项)。`skip=wb` 应按 001 语义继续尝试后续方式。
+  - htmlEditor 的跨域代理页**不要**指 `static.kodcloud.com`(kod 停服即失效)：改为 `(G.kod.staticPath || G.kod.APP_HOST+'static/') + 'plugins/htmlEditor/static/'`，静态域与应用域不同源，同样满足 `allow-same-origin` 的资源缓存需求；`iframe-proxy.html` 自包含、已随仓库分发。另注：`window.kodHasNetWork` 在 worker 端从不置真，该 CDN 分支实际不会执行。
+  - 001 插件静态文件历史上有若干 worker 端私改，已回退：DPlayer/jPlayer `page.js` 的 `kodApp.videoLoadReady` postMessage(003 前端无监听，属死代码)、photoSwipe 动效时长与几何计算、storeImport 的 taskId 分隔符与进度文案、webdav `main.js` 追加的客户端"本地打开"代码块(依赖未复刻的 client 插件)。
