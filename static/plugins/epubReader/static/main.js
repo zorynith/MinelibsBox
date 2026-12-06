@@ -1,4 +1,5 @@
 kodReady.push(function(){
+	if( !$.supportCanvas() ) return;
 	Events.bind('explorer.kodApp.before',function(appList){
 		appList.push({
 			name:'{{package.id}}',
@@ -6,17 +7,8 @@ kodReady.push(function(){
 			ext:"{{config.fileExt}}",
 			sort:"{{config.fileSort}}",
 			icon:'{{pluginHost}}static/images/icon.svg',
-			callback:function(path,ext,name){
-				var file = {
-					url:core.path2url(path,true),
-					name:name,
-					path:path,
-					ext:ext
-				};
-				var appStatic = "{{pluginHost}}static/";
-				requireAsync(appStatic+'page.js'+"?v={{package.version}}",function(play){
-					play(appStatic,file);
-				});
+			callback:function(){
+				core.openFile('{{pluginApi}}',"{{config.openWith}}",_.toArray(arguments));
 			}
 		});
 	});

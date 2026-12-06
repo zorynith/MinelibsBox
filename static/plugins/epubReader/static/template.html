@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@@titleHtml@@</title>
+<style>
+	html,body{margin:0;height:100%;overflow:hidden;}
+	.epubReader-box{display:flex;flex-direction:column;height:100%;background:#fff;overflow:hidden;}
+	.epubReader-bar{flex:0 0 40px;display:flex;align-items:center;gap:8px;padding:0 10px;
+		border-bottom:1px solid #eee;font-size:13px;color:#666;}
+	.epubReader-bar a{cursor:pointer;padding:2px 8px;border-radius:4px;user-select:none;}
+	.epubReader-bar a:hover{background:#f2f2f2;}
+	.epubReader-title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#333;}
+	.epubReader-body{flex:1 1 auto;display:flex;min-height:0;overflow:hidden;}
+	.epubReader-toc{flex:0 0 220px;overflow-y:auto;overflow-x:hidden;border-right:1px solid #eee;padding:8px;
+		font-size:13px;display:none;}
+	.epubReader-toc.open{display:block;}
+	.epubReader-toc a{display:block;padding:4px 6px;color:#444;border-radius:3px;text-decoration:none;}
+	.epubReader-toc a:hover{background:#f5f5f5;}
+	.epubReader-view{flex:1 1 auto;min-width:0;min-height:0;position:relative;overflow:hidden;}
+</style>
+</head>
+<body>
+<div class="epubReader-box">
+	<div class="epubReader-bar">
+		<a class="epubReader-prev">&#8249;</a>
+		<span class="epubReader-title">@@fileNameHtml@@</span>
+		<span class="epubReader-percent"></span>
+		<a class="epubReader-toc-btn">@@lngTocHtml@@</a>
+		<a class="epubReader-next">&#8250;</a>
+	</div>
+	<div class="epubReader-body">
+		<div class="epubReader-toc"></div>
+		<div class="epubReader-view"></div>
+	</div>
+</div>
+<script src="@@pluginHost@@static/lib/jszip.min.js"></script>
+<script src="@@pluginHost@@static/lib/epub.min.js"></script>
+<script>
+(function(){
+	var fileUrl = '@@fileUrlJs@@';
+	var lngLoadError = '@@lngLoadErrorJs@@';
+
+	var $title = document.querySelector('.epubReader-title');
+	var $percent = document.querySelector('.epubReader-percent');
+	var $toc = document.querySelector('.epubReader-toc');
+	var $tocBtn = document.querySelector('.epubReader-toc-btn');
+	var view = document.querySelector('.epubReader-view');
+
+	var escapeHtml = function(str){
+		return String(str == null ? '' : str)
+			.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+			.replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+	};
+	var tips = function(text){
+		view.innerHTML = '<div style="padding:20px;color:#999;">'
+			+ escapeHtml(text || lngLoadError) + '</div>';
+	};
+
+	var rendition = null;
+	var book = null;
+	if(typeof window.ePub !== 'function'){ tips(); return; }
+
+	try{
+		book = window.ePub(fileUrl);
+	}catch(e){ tips(); return; }
+
+	try{
+		// 百分比宽高: epub.js 会自行监听窗口 resize, iframe 随窗口缩放后自动重新分页
+		rendition = book.renderTo(view,{ width:'100%',height:'100%',flow:'paginated',spread:'none' });
+	}catch(e){ tips(); return; }
+
+	rendition.display().catch(function(){ tips(); });
+
+	rendition.on('relocated',function(location){
+		var percent = location && location.start && location.start.percentage;
+		$percent.textContent = percent ? Math.round(percent * 100) + '%' : '';
+	});
+
+	document.querySelector('.epubReader-prev').addEventListener('click',function(){ rendition.prev(); });
+	document.querySelector('.epubReader-next').addEventListener('click',function(){ rendition.next(); });
+	$tocBtn.addEventListener('click',function(){ $toc.classList.toggle('open'); });
+
+	book.loaded.navigation.then(function(nav){
+		var html = '';
+		(nav.toc || []).forEach(function(item){
+			var pad = item.level ? (item.level - 1) * 12 : 0;
+			html += '<a href="javascript:;" data-href="' + escapeHtml(item.href) + '"'
+				+ ' style="padding-left:' + (6 + pad) + 'px;">'
+				+ escapeHtml(item.label) + '</a>';
+		});
+		$toc.innerHTML = html;
+		Array.prototype.forEach.call($toc.querySelectorAll('a'),function(link){
+			link.addEventListener('click',function(){
+				rendition.display(this.getAttribute('data-href'));
+			});
+		});
+		if(!html){ $tocBtn.style.display = 'none'; }
+	}).catch(function(){});
+
+	book.ready.then(function(){
+		var meta = book.packaging && book.packaging.metadata;
+		if(meta && meta.title){ $title.textContent = meta.title; }
+	}).catch(function(){});
+})();
+</script>
+</body>
+</html>

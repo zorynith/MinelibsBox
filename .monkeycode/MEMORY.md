@@ -503,3 +503,15 @@ Entries discovered by the Agent during task execution should follow this format:
   - 授权窗口完成后，后续推送由 Agent 自己执行，且必须双端推送：`git push origin main` + `git push github main`，不要只推一端。
   - 提交前确认本地与远端状态；当前验证结果：`github` fetch 可达，远端 main = 9c6f7e1（与本地一致）。
   - 事实更正：`origin` 实际为 https://cnb.cool/minelibs/MinelibsBox.git（非 Zephriel/MinelibsBox）。
+
+[Project Knowledge Summary]
+- Date: 2026-12-06
+- Context: 修复 epubReader 窗口异常（翻页错位/长目录撑破窗口/按钮被横条挡住），并按用户要求对齐官方插件的 fileExt 与 openWith
+- Category: Troubleshooting & Debugging / Implementation Details
+- Instructions:
+  - artDialog 传 `simple:true` 会给 wrap 加 `dialog-simple`，其 `.aui-title-bar` 绝对定位浮在内容之上（实测占顶部约 31px），会挡住内容区按钮；要普通窗口（同文件管理/使用帮助/drawio）时不要传 simple。
+  - 普通弹窗的 `.aui-main`（td）只有行内 height，`.aui-content` 高度是 auto，子元素 `height:100%` 解析不到定高 → 长列表会把内容撑破窗口（底部边框消失）。需用 `.aui-main` 的 inline height 同步 `.aui-content` 高度。
+  - epub.js 分页依赖容器尺寸：`renderTo` 传 `'100%'` 时它自己监听 window resize 重排；传数字则必须自己调 `rendition.resize(w,h)`（目录展开、弹窗/iframe 缩放后都要调，否则翻页内容错位）。
+  - epubReader 已改为官方插件结构：package.json 增加 `openWith`（dialog/window）与 `fileExt`（epub,mobi,azw,azw3,cbz,fb2,fbz,kf8），main.js 用 `core.openFile('{{pluginApi}}','{{config.openWith}}',_.toArray(arguments))`；页面由 plugin-api 的 `renderEpubReader` 渲染 `static/plugins/epubReader/static/template.html`（与 drawio 同模式），原纯前端 `static/page.js` 已删除。
+  - 模板内脚本路径必须是 `{{pluginHost}}static/lib/...`（pluginHost 已包含 `plugins/{name}/`，漏掉 `static/` 会 404）。
+  - 旧实例 DB 里已存的 `fileExt='epub'` 会覆盖 package.json 新默认值，`migrations/0017_epubreader_config.sql` 用 `json_set` 仅在值仍为旧默认时更新，不覆盖用户自定义。

@@ -283,6 +283,29 @@ async function renderPdfjs(c: any, params: { rawPath: string; fileName: string; 
   return c.body(html, 200, { "Content-Type": "text/html; charset=utf-8" });
 }
 
+/** 001 epubReader: 服务端渲染阅读页, 由 core.openFile 以 iframe(弹窗)或新窗口打开。 */
+async function renderEpubReader(c: any, params: { rawPath: string; fileName: string; staticPath: string; lang: string }) {
+  const { rawPath, fileName, staticPath, lang } = params;
+  const tpl = await loadTemplate(c.env.ASSETS, "plugins/epubReader/static/template.html");
+  if (!tpl) return c.json({ code: false, data: "epubReader template not found" });
+
+  const lng = await loadPluginLang(c.env.ASSETS, "epubReader", lang);
+  const title = lng["epubReader.meta.name"] || "EPUB 阅读器";
+  const lngToc = lng["epubReader.tips.toc"] || "目录";
+  const lngLoadError = lng["epubReader.tips.loadError"] || "电子书加载失败，请确认文件格式为有效的 EPUB";
+  const pluginHost = `${staticPath}plugins/epubReader/`;
+
+  const html = replaceAll(tpl, [
+    ["@@titleHtml@@", htmlEscape(title)],
+    ["@@fileNameHtml@@", htmlEscape(fileName)],
+    ["@@fileUrlJs@@", jsEscape(fileOutRel(rawPath))],
+    ["@@lngLoadErrorJs@@", jsEscape(lngLoadError)],
+    ["@@lngTocHtml@@", htmlEscape(lngToc)],
+    ["@@pluginHost@@", pluginHost],
+  ]);
+  return c.body(html, 200, HTML_HEADERS);
+}
+
 async function renderOfficeViewer(c: any, params: { rawPath: string; fileName: string; ext: string; appHost: string; staticPath: string; lang: string }, lng: Record<string, string>) {
   const { rawPath, fileName, ext, appHost, staticPath, lang } = params;
   const title = lng["officeViewer.meta.name"] || "Office阅读器";
@@ -1770,6 +1793,7 @@ const PLUGIN_CANONICAL_NAMES = [
   "pdfjs", "simpleClock", "webodf", "officeViewer", "OnlyOffice", "autoViewer",
   "excalidraw", "minder", "tuiImage", "svgEditor", "drawio", "Photopea", "bisheng",
   "officeLive", "yzOffice", "fileThumb", "adminer", "oauth", "msgWarning", "storeImport", "webdav",
+  "epubReader",
 ];
 
 function normalizePluginName(raw: string): string {
@@ -1812,6 +1836,10 @@ async function pluginHandler(c: any) {
 
   if (name === "webodf") {
     return renderWebodf(c, { rawPath, fileName, ext, appHost, staticPath, lang });
+  }
+
+  if (name === "epubReader") {
+    return renderEpubReader(c, { rawPath, fileName, staticPath, lang });
   }
 
   if (name === "officeViewer") {
