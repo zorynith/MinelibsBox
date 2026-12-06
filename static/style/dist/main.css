@@ -9,7 +9,7 @@ a[action="appRemove"]{display:none !important;}
 
 .x-item-icon.x-avi{background-image:url("../../images/file_icon/icon_file/avi.svg");background-size:contain}
 .x-item-icon.x-jpg{background-image:url("../../images/file_icon/icon_file/jpg.svg");background-size:contain}
-.x-item-icon.x-log{background-image:url("../../images/file_icon/icon_file/log.svg");background-size:contain}
+body .x-item-icon.x-log{background-image:url("../../images/file_icon/icon_file/log.svg");background-size:contain}
 .x-item-icon.x-mkv{background-image:url("../../images/file_icon/icon_file/mkv.svg");background-size:contain}
 .x-item-icon.x-mov{background-image:url("../../images/file_icon/icon_file/mov.svg");background-size:contain}
 .x-item-icon.x-movie{background-image:url("../../images/file_icon/icon_file/movie.svg");background-size:contain}
