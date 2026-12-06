@@ -15,7 +15,7 @@ import type { AuthUser } from "../lib/auth";
 import { getAppHost, getStaticHost } from "../lib/user-system";
 import { detectLang, loadLangPack } from "../lib/i18n-lang";
 import { t } from "../lib/i18n";
-import { loadPluginLang } from "../lib/plugins";
+import { defaultPluginConfig, loadPluginLang, resolvePluginPackage } from "../lib/plugins";
 import { getFileMimeType, getUserFileKey, keyFromBase } from "../lib/r2";
 import { getShareByHash } from "../lib/share";
 import { getPluginMeta, getUserById, setPluginConfig, getAllUserOptions, deleteUserOption } from "../lib/db";
@@ -322,6 +322,75 @@ async function renderEpubReader(c: any, params: { rawPath: string; fileName: str
     ["@@pluginHost@@", pluginHost],
   ]);
   return c.body(html, 200, HTML_HEADERS);
+}
+
+/** 001 officeViewer::allowExt: 各打开方式支持的文件格式来自 config[type+'FileExt'] */
+function officeViewerAllowExt(config: Record<string, any>, type: string, ext: string): boolean {
+  const raw = String(config[`${type}FileExt`] || "");
+  if (!raw) return false;
+  return raw
+    .split(",")
+    .map((x) => x.trim().toLowerCase())
+    .filter(Boolean)
+    .includes(ext);
+}
+
+/** 001 officeViewer::isNetwork 的域名判断: APP_HOST 必须是域名(localhost/IP 视为无外网) */
+function isDomainHost(appHost: string): boolean {
+  try {
+    const host = new URL(appHost).hostname;
+    if (!host || host === "localhost") return false;
+    return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(host) && !/^\d+(\.\d+){3}$/.test(host);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 001 officeViewerPlugin::index: 按 openType 依次尝试 wb / lb / ol / yz。
+ * - wb(webOffice前端解析): renderOfficeViewer
+ * - lb(LibreOffice): 需要服务器 soffice 可执行文件, Worker 无解 → 跳过
+ * - ol(OfficeLive) / yz(永中): 复用已复刻的 officeLive / yzOffice 渲染器
+ * 全部不可用时输出 common 的 invalidType 提示(001 show_tips)。
+ */
+async function officeViewerIndex(
+  c: any,
+  params: { rawPath: string; fileName: string; ext: string; appHost: string; staticPath: string; lang: string },
+  lng: Record<string, string>
+) {
+  const title = lng["officeViewer.meta.name"] || "Office阅读器";
+  const pkg = await resolvePluginPackage(c.env.ASSETS, "officeViewer", params.lang);
+  const meta = await getPluginMeta(c.env.DB, "officeViewer");
+  const config: Record<string, any> = { ...(pkg ? defaultPluginConfig(pkg) : {}), ...meta.config };
+
+  const rawType = String(config.openType || "wb");
+  const openType = rawType === "js" ? "wb" : rawType; // 兼容旧版
+  const order = ["wb", "lb", "ol", "yz"];
+  const types = openType === "wb" ? order : [openType];
+  const skipWb = c.req.query("skip") === "wb";
+
+  for (const type of types) {
+    if (type === "wb" && skipWb) continue;
+    if (String(config[`${type}Open`] ?? "1") === "0") continue;
+    if (!officeViewerAllowExt(config, type, params.ext)) continue;
+    if (type === "lb") continue; // 无 soffice 可执行文件
+    if (type === "ol") {
+      if (!isDomainHost(params.appHost)) continue;
+      return renderOfficeLive(c, { rawPath: params.rawPath, fileName: params.fileName, appHost: params.appHost });
+    }
+    if (type === "yz") {
+      return renderYzOffice(c, {
+        rawPath: params.rawPath,
+        fileName: params.fileName,
+        appHost: params.appHost,
+        staticPath: params.staticPath,
+        lang: params.lang,
+      });
+    }
+    return renderOfficeViewer(c, params, lng);
+  }
+
+  return c.body(errorPage(title, lng["officeViewer.main.invalidType"] || "无法预览"), 200, HTML_HEADERS);
 }
 
 async function renderOfficeViewer(c: any, params: { rawPath: string; fileName: string; ext: string; appHost: string; staticPath: string; lang: string }, lng: Record<string, string>) {
@@ -1868,12 +1937,7 @@ async function pluginHandler(c: any) {
     // plugin/officeViewer/libreOffice/index/check → 重写后 act=libreOffice
     if (act === "libreOffice") return officeViewerLibreOfficeCheckHandler(c);
     const lng = await officeViewerLng(c.env.ASSETS, lang);
-    const title = lng["officeViewer.meta.name"] || "Office阅读器";
-    // wb 解析失败后前端会带着 skip=wb 重新加载；没有其他 fallback 方式时直接报错，避免死循环
-    if (c.req.query("skip") === "wb") {
-      return c.body(errorPage(title, lng["officeViewer.main.invalidType"] || "无法预览"), 200, HTML_HEADERS);
-    }
-    return renderOfficeViewer(c, { rawPath, fileName, ext, appHost, staticPath, lang }, lng);
+    return officeViewerIndex(c, { rawPath, fileName, ext, appHost, staticPath, lang }, lng);
   }
 
   if (name === "OnlyOffice") {
