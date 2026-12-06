@@ -1502,7 +1502,7 @@
         e = "folder";
       }
       if (_.startsWith(e, "./") || _.startsWith(e, "/") || _.startsWith(e, "http://") || _.startsWith(e, "https://")) {
-        return "<i class=\"path-ico" + i + "\"><div class=\"picture ico\"><img src=\"" + e + "\" onerror=\"" + ("this.onerror=null;this.src='" + (STATIC_PATH + "images/file_icon/icon_file/file.png") + "';") + "\"></div></i>";
+        return "<i class=\"path-ico" + i + "\"><div class=\"picture ico\"><img src=\"" + e + "\" onerror=\"" + ("this.onerror=null;this.src='" + (STATIC_PATH + "images/file_icon/icon_file/file.svg") + "';") + "\"></div></i>";
       } else if (s[e]) {
         return "<i class=\"path-ico name-" + e + i + "\">" + ("<svg class=\"svg-icon\"><use xlink:href=\"#" + s[e] + "\"></use></svg>") + "</i>";
       } else if (_.startsWith(e, "icon-")) {
