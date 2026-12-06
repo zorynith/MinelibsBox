@@ -1,0 +1,34 @@
+<!DOCTYPE>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0;" />
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<title>@@fileName@@</title>
+	<script type="text/javascript" src="@@pluginHost@@static/ofd/lib/jquery.min.js"></script>
+	<script type="text/javascript" src="@@pluginHost@@static/ofd/lib/jszip.min.js"></script>
+	<script type="text/javascript" src="@@pluginHost@@static/ofd/lib/jszip-utils.min.js"></script>
+	<script type="text/javascript" src="@@pluginHost@@static/ofd/lib/int10.js"></script>
+	<script type="text/javascript" src="@@pluginHost@@static/ofd/lib/asn1.js"></script>
+	<script type="text/javascript" src="@@pluginHost@@static/ofd/lib/touch.js"></script>
+	<script type="text/javascript" src="@@pluginHost@@static/ofd/lib/ofd.js"></script>
+	<link rel="stylesheet" href="@@pluginHost@@static/ofd/css/lib.css">
+	<link rel="stylesheet" href="@@pluginHost@@static/ofd/css/main.css">
+	<link rel="stylesheet" href="@@pluginHost@@static/ofd/css/add.css">
+	<style>.ant-tabs-bar{display: flex;height: 40px;}</style>
+</head>
+
+<body>
+	<div id="root"></div>
+	<script>
+		var ofdReaderParams = {
+			file: "@@fileUrl@@",
+			canDownload:"@@canDownload@@"
+		};
+	</script>
+	<script type="text/javascript" src="@@pluginHost@@static/ofd/load.js"></script>
+	<script type="text/javascript" src="@@pluginHost@@static/ofd/vendor.js"></script>
+	<script type="text/javascript" src="@@pluginHost@@static/ofd/main.js"></script>
+	<script type="text/javascript" src="@@pluginHost@@static/ofd/add.js"></script>
+</body>
+</html>

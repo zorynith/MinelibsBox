@@ -265,8 +265,26 @@ async function pluginFileInfo(c: any, rawPath: string): Promise<{ size: number; 
   return o ? { size: o.size, contentType: o.httpMetadata?.contentType || "", lastModified: o.uploaded ? o.uploaded.toISOString() : null } : null;
 }
 
-async function renderPdfjs(c: any, params: { rawPath: string; fileName: string; appHost: string; staticPath: string; lang: string }) {
+/** 001 pdfjsPlugin::index: 按 ext 分发 php/{pdf|djvu|ofd}.php (ai 归 pdf, 其它不输出)。 */
+async function renderPdfjs(c: any, params: { rawPath: string; fileName: string; ext: string; appHost: string; staticPath: string; lang: string }) {
   const { rawPath, fileName, appHost, staticPath, lang } = params;
+  const fileType = params.ext === "ai" ? "pdf" : params.ext;
+
+  if (fileType === "djvu" || fileType === "ofd") {
+    const tpl = await loadTemplate(c.env.ASSETS, `plugins/pdfjs/static/pdfjs/${fileType}.tpl.html`);
+    if (!tpl) return c.json({ code: false, data: "pdfjs template not found" });
+
+    const html = replaceAll(tpl, [
+      ["@@fileName@@", htmlEscape(fileName)],
+      ["@@pluginHost@@", `${staticPath}plugins/pdfjs/`],
+      ["@@canDownload@@", "1"],
+      ["@@fileUrl@@", fileOutRel(rawPath)],
+    ]);
+    return c.body(html, 200, { "Content-Type": "text/html; charset=utf-8" });
+  }
+
+  if (fileType !== "pdf") return c.body("", 200, { "Content-Type": "text/html; charset=utf-8" });
+
   const tpl = await loadTemplate(c.env.ASSETS, "plugins/pdfjs/static/pdfjs/viewer.tpl.html");
   if (!tpl) return c.json({ code: false, data: "pdfjs template not found" });
 
@@ -1827,7 +1845,7 @@ async function pluginHandler(c: any) {
   if (act === "fileOut") return streamFileByToken(c, c.req.query());
 
   if (name === "pdfjs") {
-    return renderPdfjs(c, { rawPath, fileName, appHost, staticPath, lang });
+    return renderPdfjs(c, { rawPath, fileName, ext, appHost, staticPath, lang });
   }
 
   if (name === "simpleClock") {
