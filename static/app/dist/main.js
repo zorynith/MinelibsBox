@@ -46584,7 +46584,7 @@
           }
         });
       }, this);
-      var t = "{background-image:url('" + STATIC_PATH + "images/file_icon/icon_file/txt.png');}\n";
+      var t = "{background-image:url('" + STATIC_PATH + "images/file_icon/icon_file/txt.svg');}\n";
       var i = "{background-image:url('" + STATIC_PATH + "images/file_icon/icon_file/txt_small.png');}\n";
       var n = "";
       var a = "";
