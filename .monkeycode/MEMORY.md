@@ -31,15 +31,17 @@ Entries discovered by the Agent during task execution should follow this format:
 
 ## Entries
 
-[前端 dist/dev/orig 目录组织规则]
-- Date: 2026-08-19
+[前端 dist 三处文件同步规则]
+- Date: 2026-08-19 / 2026-12-06（用户重申并补充三处同步要求）
 - Context: 用户明确要求的目录组织约定
 - Instructions:
-  - static/app/dist/dev/ 存放的永远是反混淆版文件，禁止改动；dev 里的反混淆文件仅用于定位参考（辅助理解混淆代码逻辑、定位代码位置），不得当作运行版直接替换进 dist 根目录。
-  - static/app/dist/orig/ 存放的永远是原版混淆文件，禁止改动。
-  - dev/ 与 orig/ 目录比备份文件还重要，绝不可轻易改动。
-  - 只允许改动 static/app/dist/ 根目录的文件：替换时从 dev/ 或 orig/ 复制到 dist 根目录。
+  - 三处默认全部禁止改动：static/app/dist/ 根目录（外面本体）、static/app/dist/dev/（反混淆版，仅用于定位参考）、static/app/dist/orig/（原版混淆备份）。
+  - 若确需改动，必须三处同时改（根目录 + dev + orig），漏改任一处即视为未完成。
+  - static/app/dist/dev/ 存放的永远是反混淆版文件；dev 里的反混淆文件仅用于定位参考（辅助理解混淆代码逻辑、定位代码位置），不得当作运行版直接替换进 dist 根目录。
+  - static/app/dist/orig/ 存放的永远是原版混淆文件。
+  - dev/ 与 orig/ 目录比备份文件还重要，绝不可轻易改动；根目录文件同样不得擅自改动。
   - dist 根目录文件「该用 dev 版还是 orig 版」由用户决定（只有用户知道哪些文件好坏），Agent 不得自行判断好坏、不得擅自替换任何 dist 根目录文件，必须等用户明确指示。
+  - 注意：本条为 2026-08-19「只允许改 dist 根目录」的修订版，dev/orig 不再是绝对禁区，但必须与根目录同步改。
 
 [Project Knowledge Summary]
 - Date: 2026-08-15
