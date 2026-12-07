@@ -595,3 +595,13 @@ Entries discovered by the Agent during task execution should follow this format:
   - 已做(仅 HEIC 封面)：`static/app/vender/heic/{heic2any.min.js(1.35MB, MIT, 内置 libheif),heicCover.js}`；`pages.ts` 在 `app/dist/main.js` 之前引入 heicCover.js；三份 vendor(`vendor.js`/`orig/`/`dev/`) 的 `imageExt` 追加 `,heic,heif` 并把 iOS 分支的 heic 去掉；`r2.ts` 补 avif/heic/heif/tif mime。
   - heicCover.js 机制：document 捕获阶段监听 `<img>` error → 判断 URL(解码后) 以 .heic/.heif 结尾 → fetch 原图 → heic2any 转 JPEG → blob URL 回填；失败/超 80MB 则隐藏 img 退回文件类型图标；并发 2，URL→blobURL 会话内缓存；同时导出 `window.heicCoverUrl`。
   - 未做(用户选择暂缓)：psd/psb/ai/tif/raw/cr2/nef/dcm/eps/pdf/视频 等封面需要 Imaginary/libvips 服务（或 Cloudflare Images 绑定，仅 jpg/png/gif/webp/svg/avif/heic），届时需实现「列表注入 fileThumb + cover 转码 + R2 缓存」。
+[Project Knowledge Summary]
+- Date: 2026-12-07
+- Context: Discovered by Agent — 推送远程与凭据约定
+- Category: Workflow
+- Instructions:
+  - git 远程与推送指令：
+    - `origin`  = `https://cnb.cool/minelibs/MinelibsBox.git`（凭据已存在 `/workspace/.git/.git-credentials`，可直接推）
+    - `github` = `https://github.com/zorynith/MinelibsBox.git`（本地 .git 被环境清理后需重新添加：`git remote add github https://github.com/zorynith/MinelibsBox.git`；推送需要 PAT/SSH 凭据，凭据文件里只有 cnb.cool 时 `git push github` 会报 `could not read Username`）
+    - 标准推送流程：`git add -A && git commit -m "<title>" && git push origin HEAD && git push github HEAD:main`
+  - 环境坑：本工作区会周期性清理 gitignore 的产物(`node_modules`、`dist`、`wrangler.jsonc`、`.wrangler`)与部分 git 配置(如 github 远程)，遇到 `vite: 未找到命令` 先 `npm install`，遇到远程缺失先 `git remote add` 再推。
