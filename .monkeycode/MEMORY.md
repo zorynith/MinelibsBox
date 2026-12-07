@@ -562,3 +562,15 @@ Entries discovered by the Agent during task execution should follow this format:
   - 三份 dist(root / dev / orig)**内容本就不同**(dev 未压缩、orig 为 001 原版)，重命名必须三份分别执行，不能只改 root；`static/plugins/__assets__.json` 是构建产物(不入库)，改完 `npm run build` 会自动重建。
   - 冲突已核验：240 个图标名与现有 `.mb-5`~`.mb-50` 边距工具类无交集，图标名里没有纯数字，不会互相覆盖；`text/mb-copy`、`text/mb-list`、`text/mb-win-name` 等剪贴板/拖拽 MIME 只在本应用内部收发，一起改即闭环(上线瞬间旧标签页间拖拽需刷新)。
   - 本地验证技巧：把 `wrangler.jsonc` 的 `STATIC_HOST` 临时改为 `/`，dev 就会用 ASSETS 里的本地静态资源(不再拉线上 Pages)，可验证 CSS/JS 改动；验证完记得改回 `https://static.minelibs.eu.org/`。
+
+[Project Knowledge Summary]
+- Date: 2026-12-07
+- Context: Discovered by Agent while performing 全站 kod-→mb- 改动后的全量回归验证(Playwright 真机页面)
+- Category: Troubleshooting & Debugging / Implementation Details
+- Instructions:
+  - 验证用浏览器：环境无 chromium，可 `apt-get install -y libglib2.0-0 libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2` 后 `npx playwright@1.49.1 install chromium` 即可跑(装在 /tmp 下避免污染 package.json)。
+  - 回归发现并修复的历史缺陷(与本次改名前无关)：所有插件预览页(pdfjs/officeViewer/minder/excalidraw/tuiImage/svgEditor)都会 404 `appHost + "static/style/dist/sdk.css"` 和 `static/images/common/loading-pin3.gif`。根因是模板里 `kodSdkConfig = {api:'@@appHost@@'}` 缺少 `cdn`，sdk.js 由此推导 `STATIC_PATH = kodSdkConfig.cdn || api + "static/"`(001 的静态目录恰在应用根下故可用)；本部署静态在独立域/根，需补 `cdn:'@@staticPath@@'`。已在这 6 个模板补上，实测 4xx 归零。
+  - 主页控制台仍有一条 404：`/app/dist/?v=<HHMMSS>.js`，来源是 003 前端的 seajs 网络探测(`requireAsync("?v="+_ktime)`)，404 属预期探测行为，与 kod-/mb- 无关。
+  - `static/404.html` 引用 `/plugins/client/static/style.css` 会 404，因为 `client` 插件按用户要求未复刻，属已知引用残留。
+  - 改名正确性证据(可复用)：`.mb-svg-font` 的 computed font-family 为 `mb-svg-font`，`mb-cloud-sync-blue` 的 `::before content` 已非 none(修复了此前图标名 mb- 而 CSS 仍是 kod- 的空白图标)；body 的 `mb-lang` 属性随语言切换(ja 时标题为日文)，CSS 中 `[mb-lang]` 规则 4 条、`[kod-lang]` 0 条；`use[href^="#mb-"]` 16 处且无 `#kod-`。
+  - 替换纯净性校验方法：对每个改动文件执行 `git show HEAD~1:file | sed 's/kod-/mb-/g; s/mb-search-history/kod-search-history/g'` 与现文件 diff，应完全一致(可证明只有前缀替换、无夹带改动)。
