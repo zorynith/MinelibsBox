@@ -614,3 +614,12 @@ Entries discovered by the Agent during task execution should follow this format:
   - 前端 `static/app/vender/thumb/coverConvert.js`（原 `vender/heic/heicCover.js` 已并入，pages.ts 引用已改）：统一转换层，`DECODERS` 注册 heic/heif(heic2any)、tif/tiff(UTIF.js)、tga(手写 2/10/3/11)、ppm/pgm/pbm/pnm(手写 P2/P3/P5/P6)、psd/psb(ag-psd bundle)、pdf(pdfjs，复用 `plugins/pdfjs/static/pdfjs/build/{pdf.js,pdf.worker.js}`)、ttf/otf/woff/woff2(FontFace+canvas 样张)。失败统一隐藏 img 退回类型图标；并发 2，按 url 缓存 blob URL，>80MB 跳过。
   - 依赖体积：`vender/thumb/lib/` 共 2.4MB（heic2any 1.35MB + ag-psd.bundle 1MB + UTIF 58KB），均按需懒加载，许可证在同目录 LICENSE-*。
   - 仍未覆盖：eps/ps/ps2/ps3、ai(仅 PDF 兼容型可用 pdfjs 试)、cdr、plt/tst、xps、RAW 全系(cr2/nef/arw/dng…需 libraw ~1.5MB)、dcm、视频(mp4/webm 可用 <video> 截帧)。
+[Project Knowledge Summary]
+- Date: 2026-12-07
+- Context: Discovered by Agent — pdf/psd/tif 封面不生效的根因
+- Category: Implementation Details
+- Instructions:
+  - 根因：`coverConvert.js` 的 `extOf()` 用 `/\.([a-z0-9]{2,5})(?=$|[?#&])/` 直接匹配整个 URL，而封面 URL 是 `index.php?explorer/index/fileOut&path=%2Fa.pdf&etag=..`，先命中 `index.php` 得到 `php` → 无解码器 → 直接放弃（heic 走 `core.pathImage` 的 `?explorer/...` 形式没有 `index.php`，所以只有 heic 生效）。修复：先取 `[?&]path=([^&#]*)` 再解析扩展名，无 path 参数时回退到去掉 query 的 URL。
+  - 本地复现环境的搭法(可复用)：`wrangler.jsonc` 用 example 内容(本地 D1/R2)；因 `0004_size_max_gb_units.sql` 在有 `io_source` 之前 UPDATE 会中断 `d1 migrations apply`，改为逐个 `wrangler d1 execute --local --file=migrations/*.sql` 忽略报错；`seed.sql` 建 admin/admin123；`wrangler r2 object put minelibsbox-files/admin/test.pdf --file=x.pdf --local` 直接放文件(个人空间 key = `{username}/{相对路径}`)；`wrangler dev --port 8787` 后 `POST index.php?user/index/loginSubmit` (name/password) 拿 cookie，列表接口需带 `CSRF_TOKEN` 参数。
+  - 前端自检手法：页面上下文 `window.coverConvertUrl(url)` 返回原 url 说明没匹配到解码器，返回 `blob:` 说明成功；也可造一个 `<img src=fileOutUrl>` 观察 src 是否变 blob。
+  - 注意：模板里脚本 URL 是 `?v=<version>`（当前恒为 `mb`），静态站有缓存，发版后需强刷或等缓存过期才生效。
