@@ -475,4 +475,40 @@ async function serveIndex(c: Context<{ Bindings: Env }>) {
 </html>`);
 }
 
+/**
+ * RAW 相机原始格式查看器（独立顶层页面）。
+ *
+ * libraw-wasm 的 wasm 模块把线性内存声明为 shared，必须用 SharedArrayBuffer
+ * 分配；浏览器只在「跨域隔离」文档中开放 SAB（COOP: same-origin +
+ * COEP: require-corp）。隔离状态无法只对某个 iframe 生效——要求整棵框架树
+ * 都被隔离，而主站把静态资源放在外部域名 STATIC_HOST 上，全站开启 COEP
+ * 会拦掉所有未带 CORP 的跨域资源。因此单独提供本路由，只给它加隔离头。
+ *
+ * 页面本身只依赖同源 /static/ 代理，满足 require-corp。
+ */
+pageRoutes.get("/rawviewer", serveRawViewer);
+pageRoutes.get("/rawviewer/", serveRawViewer);
+
+function serveRawViewer(c: Context<{ Bindings: Env }>) {
+  const html = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <title>RAW Viewer</title>
+  <style>html,body{margin:0;padding:0;height:100%;background:#1b1c1f;overflow:hidden}</style>
+</head>
+<body>
+  <noscript>RAW viewer requires JavaScript.</noscript>
+  <script type="module" src="/static/plugins/rawViewer/static/viewer.js"></script>
+</body>
+</html>`;
+  return c.html(html, 200, {
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cross-Origin-Embedder-Policy": "require-corp",
+    "Cache-Control": "no-store",
+  });
+}
+
 export { pageRoutes };

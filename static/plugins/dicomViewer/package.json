@@ -1,0 +1,38 @@
+{
+	"id":"dicomViewer",
+	"name":"{{LNG['dicomViewer.meta.name']}}",
+	"title":"{{LNG['dicomViewer.meta.title']}}",
+	"version":"1.0",
+	"source":{
+		"className":"font-icon ri-health-book-line bg-cyan-6"
+	},
+	"category":"media,file",
+	"description":"{{LNG['dicomViewer.meta.desc']}}",
+	"keywords":"dicom,dcm,dicomdir,medical,ct,mr",
+	"auther":{
+		"copyright":"dicom-parser",
+		"homePage":"https://github.com/cornerstonejs/dicomParser"
+	},
+	"configItem":{
+		"pluginAuth":{
+			"type":"userSelect",
+			"value":{"all":1},
+			"display":"{{LNG['admin.plugin.auth']}}",
+			"desc":"{{LNG['admin.plugin.authDesc']}}",
+			"require":1
+		},
+		"sep1001":"<hr/>",
+		"fileSort":{
+			"type":"number",
+			"display":"{{LNG['admin.plugin.fileSort']}}",
+			"desc":"{{LNG['admin.plugin.fileSortDesc']}}",
+			"value":94
+		},
+		"fileExt":{
+			"type":"tags",
+			"display":"{{LNG['admin.plugin.fileExt']}}",
+			"desc":"{{LNG['admin.plugin.fileExtDesc']}}",
+			"value":"dcm,dicom,dicomdir"
+		}
+	}
+}

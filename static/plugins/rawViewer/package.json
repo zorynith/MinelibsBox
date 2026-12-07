@@ -1,0 +1,55 @@
+{
+	"id":"rawViewer",
+	"name":"{{LNG['rawViewer.meta.name']}}",
+	"title":"{{LNG['rawViewer.meta.title']}}",
+	"version":"1.0",
+	"source":{
+		"className":"font-icon ri-camera-lens-line bg-blue-6"
+	},
+	"category":"media,file",
+	"description":"{{LNG['rawViewer.meta.desc']}}",
+	"keywords":"raw,cr2,cr3,nef,arw,dng,orf,rw2,raf,pef",
+	"auther":{
+		"copyright":"LibRaw (libraw-wasm)",
+		"homePage":"https://github.com/LibRaw/LibRaw"
+	},
+	"configItem":{
+		"pluginAuth":{
+			"type":"userSelect",
+			"value":{"all":1},
+			"display":"{{LNG['admin.plugin.auth']}}",
+			"desc":"{{LNG['admin.plugin.authDesc']}}",
+			"require":1
+		},
+		"sep1001":"<hr/>",
+		"fileSort":{
+			"type":"number",
+			"display":"{{LNG['admin.plugin.fileSort']}}",
+			"desc":"{{LNG['admin.plugin.fileSortDesc']}}",
+			"value":95
+		},
+		"fileExt":{
+			"type":"tags",
+			"display":"{{LNG['admin.plugin.fileExt']}}",
+			"desc":"{{LNG['admin.plugin.fileExtDesc']}}",
+			"value":"cr2,cr3,crw,nef,nrw,arw,srf,sr2,sr1,dng,orf,rw2,raf,pef,raw,rwl,3fr,erf,mef,mrw,dcr,kdc,fff,x3f,iiq,bay"
+		},
+		"quality":{
+			"type":"radio",
+			"value":"auto",
+			"display":"{{LNG['rawViewer.meta.quality']}}",
+			"desc":"{{LNG['rawViewer.meta.qualityDesc']}}",
+			"info":{
+				"auto":"{{LNG['rawViewer.meta.qualityAuto']}}",
+				"half":"{{LNG['rawViewer.meta.qualityHalf']}}",
+				"full":"{{LNG['rawViewer.meta.qualityFull']}}"
+			}
+		},
+		"autoWb":{
+			"type":"switch",
+			"value":"0",
+			"display":"{{LNG['rawViewer.meta.autoWb']}}",
+			"desc":"{{LNG['rawViewer.meta.autoWbDesc']}}"
+		}
+	}
+}
