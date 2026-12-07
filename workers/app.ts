@@ -111,6 +111,35 @@ app.route("/", pageRoutes);
 // Static file serving: GitHub Pages (STATIC_HOST) hosts ./static content at its root.
 // Legacy /static/* paths (hardcoded in main.js as ./static/...) are proxied to it.
 // Falls back to the ASSETS binding in local dev where STATIC_HOST is unset.
+/**
+ * 需要作为 Worker 脚本加载的插件资源前缀。
+ *
+ * 在 Cross-Origin-Embedder-Policy: require-corp 的文档里, Chrome 对 worker 脚本
+ * 的响应会做 COEP 校验(blockedReason = coep-frame-resource-needs-coep-header),
+ * 缺少 Cross-Origin-Embedder-Policy 响应头时直接 net::ERR_BLOCKED_BY_RESPONSE。
+ * libraw-wasm 在 /rawviewer(隔离页面)内会 new Worker(worker.js) 并另起 pthread
+ * worker(libraw.js), 故这些目录下的资源必须带上该头。
+ */
+const COEP_WORKER_ASSET_PREFIXES = ["plugins/rawViewer/"];
+
+/** 静态资源统一响应头: 缓存策略 + CORP (+ COEP, 仅 worker 脚本目录) */
+function staticAssetHeaders(src: Headers, rel: string): Headers {
+  const headers = new Headers(src);
+  // 插件目录不设 immutable: 插件升级/回退只换文件内容, 其内部资源(pdfjs/officeViewer
+  // 等的 js/css)引用路径不带版本号, 1 年强缓存会让旧文件长期驻留浏览器与边缘节点。
+  const isPlugin = rel.startsWith("plugins/");
+  headers.set(
+    "Cache-Control",
+    isPlugin ? "public, max-age=3600, stale-while-revalidate=86400" : "public, max-age=31536000, immutable"
+  );
+  // 隔离页面里的子资源需要显式声明可被嵌入
+  headers.set("Cross-Origin-Resource-Policy", "cross-origin");
+  if (COEP_WORKER_ASSET_PREFIXES.some((p) => rel.startsWith(p))) {
+    headers.set("Cross-Origin-Embedder-Policy", "require-corp");
+  }
+  return headers;
+}
+
 app.get("/static/*", async (c) => {
   const rel = c.req.path.replace(/^\/static\//, "");
   try {
@@ -118,21 +147,13 @@ app.get("/static/*", async (c) => {
     if (staticHost) {
       const res = await fetch(new URL(rel, staticHost));
       if (res.ok) {
-        const headers = new Headers(res.headers);
-        // 插件目录不设 immutable: 插件升级/回退只换文件内容, 其内部资源(pdfjs/officeViewer
-        // 等的 js/css)引用路径不带版本号, 1 年强缓存会让旧文件长期驻留浏览器与边缘节点。
-        const isPlugin = rel.startsWith("plugins/");
-        headers.set(
-          "Cache-Control",
-          isPlugin ? "public, max-age=3600, stale-while-revalidate=86400" : "public, max-age=31536000, immutable"
-        );
-        return new Response(res.body, { headers });
+        return new Response(res.body, { headers: staticAssetHeaders(res.headers, rel) });
       }
       return c.notFound();
     }
     const obj = await c.env.ASSETS.fetch(new Request(`https://assets.local/${rel}`));
     if (!obj.ok) return c.notFound();
-    return obj;
+    return new Response(obj.body, { headers: staticAssetHeaders(obj.headers, rel) });
   } catch {
     return c.notFound();
   }

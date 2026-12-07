@@ -25,6 +25,7 @@ const ZH = {
 	noIsolation: '当前页面没有跨域隔离（COOP/COEP），SharedArrayBuffer 不可用，RAW 解码会失败。请确认 /rawviewer 的响应头未被反向代理移除。',
 	errEnv: '当前浏览器不支持 WebAssembly 或 Web Worker，无法预览 RAW 文件。',
 	errDecode: '解码失败',
+	errNotRaw: '该文件不是可识别的 RAW 图像（LibRaw 未能解析出像素数据）。',
 	errDecodeHint: '该相机型号或压缩方式可能不被当前 LibRaw 版本支持。',
 	errWorker: '无法加载 libraw 解码模块（wasm），请确认静态资源可访问。',
 	errParam: '缺少文件地址参数，无法打开。'
@@ -45,6 +46,7 @@ const EN = {
 	noIsolation: 'This page is not cross-origin isolated (COOP/COEP), so SharedArrayBuffer is unavailable and RAW decoding will fail. Make sure the /rawviewer response headers are not stripped by a proxy.',
 	errEnv: 'This browser does not support WebAssembly or Web Worker, RAW preview is unavailable.',
 	errDecode: 'Decode failed',
+	errNotRaw: 'This file is not a recognizable RAW image (LibRaw returned no pixel data).',
 	errDecodeHint: 'This camera model or compression may not be supported by the bundled LibRaw build.',
 	errWorker: 'Failed to load the libraw wasm module, please check static asset access.',
 	errParam: 'Missing file URL parameter.'
@@ -438,6 +440,7 @@ function boot(){
 						busy(true, T('rendering'));
 						return state.raw.imageData().then((img) => {
 							if(seq !== state.seq || state.disposed) return;
+							if(!img || !img.data) throw new Error(T('errNotRaw'));
 							draw(img);
 							renderMeta();
 							busy(false);

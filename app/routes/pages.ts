@@ -496,6 +496,7 @@ function serveRawViewer(c: Context<{ Bindings: Env }>) {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
+  <link rel="icon" type="image/png" href="/static/images/icon/fav.png" />
   <title>RAW Viewer</title>
   <style>html,body{margin:0;padding:0;height:100%;background:#1b1c1f;overflow:hidden}</style>
 </head>
