@@ -605,3 +605,12 @@ Entries discovered by the Agent during task execution should follow this format:
     - `github` = `https://github.com/zorynith/MinelibsBox.git`（本地 .git 被环境清理后需重新添加：`git remote add github https://github.com/zorynith/MinelibsBox.git`；推送需要 PAT/SSH 凭据，凭据文件里只有 cnb.cool 时 `git push github` 会报 `could not read Username`）
     - 标准推送流程：`git add -A && git commit -m "<title>" && git push origin HEAD && git push github HEAD:main`
   - 环境坑：本工作区会周期性清理 gitignore 的产物(`node_modules`、`dist`、`wrangler.jsonc`、`.wrangler`)与部分 git 配置(如 github 远程)，遇到 `vite: 未找到命令` 先 `npm install`，遇到远程缺失先 `git remote add` 再推。
+[Project Knowledge Summary]
+- Date: 2026-12-07
+- Context: Discovered by Agent while 补齐第二批封面格式
+- Category: Implementation Details
+- Instructions:
+  - 服务端 `app/lib/file-thumb.ts::applyClientThumbCovers(db, items, appHost)`：按插件配置 `fileThumb` 与 `CLIENT_THUMB_EXTS` 的交集，给列表项注入 `item.fileThumb = ${appHost}index.php?explorer/index/fileOut&path=<enc>&etag=<modifyTime>`；插件 status!=1 时不注入；已有 fileThumb(用户自定义封面) 不覆盖；size<=100 跳过。调用点：`explorer-api.ts` 列表（applyPathInfoCoverBatch 之后）与 pathInfo 详情。
+  - 前端 `static/app/vender/thumb/coverConvert.js`（原 `vender/heic/heicCover.js` 已并入，pages.ts 引用已改）：统一转换层，`DECODERS` 注册 heic/heif(heic2any)、tif/tiff(UTIF.js)、tga(手写 2/10/3/11)、ppm/pgm/pbm/pnm(手写 P2/P3/P5/P6)、psd/psb(ag-psd bundle)、pdf(pdfjs，复用 `plugins/pdfjs/static/pdfjs/build/{pdf.js,pdf.worker.js}`)、ttf/otf/woff/woff2(FontFace+canvas 样张)。失败统一隐藏 img 退回类型图标；并发 2，按 url 缓存 blob URL，>80MB 跳过。
+  - 依赖体积：`vender/thumb/lib/` 共 2.4MB（heic2any 1.35MB + ag-psd.bundle 1MB + UTIF 58KB），均按需懒加载，许可证在同目录 LICENSE-*。
+  - 仍未覆盖：eps/ps/ps2/ps3、ai(仅 PDF 兼容型可用 pdfjs 试)、cdr、plt/tst、xps、RAW 全系(cr2/nef/arw/dng…需 libraw ~1.5MB)、dcm、视频(mp4/webm 可用 <video> 截帧)。

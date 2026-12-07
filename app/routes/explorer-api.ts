@@ -32,6 +32,7 @@ import { BUILTIN_LIGHT_APPS } from "../lib/light-apps-data";
 import { ALL_PLUGINS, loadPluginPackage, defaultPluginConfig, normalizePluginConfig } from "../lib/plugins";
 import { getStaticHost, getAppHost } from "../lib/user-system";
 import { applyPathInfoCover, applyPathInfoCoverBatch } from "../lib/user-view";
+import { applyClientThumbCovers } from "../lib/file-thumb";
 import { applySourceSecret, applySourceSecretBatch, applySourceSecretItem } from "../lib/source-secret";
 import { applyShareInfoBatch, applyHistoryCountBatch } from "../lib/list-extra";
 import { isAdministrator, hasRolePermission, roleAllowsAction } from "../lib/auth-role";
@@ -1839,6 +1840,8 @@ explorerApi.all("/list/path", async (c) => {
     }
     // 001 pathInfoCover: 自定义封面 (user_sourceCover) 注入 fileThumb/fileThumbCover
     await applyPathInfoCoverBatch(c.env.DB, [...folderList, ...fileList], getAppHost(c));
+    // 001 fileThumb 插件: 服务端无解码器, 交由前端 coverConvert.js 转码, 这里只补原文件 URL
+    await applyClientThumbCovers(c.env.DB, fileList, getAppHost(c));
 
     const currentName = dirPath === "/" ? (source.type === "group" || source.type === "io" || source.type === "safe" ? source.displayName : rootName(user)) : dirPath.split("/").filter(Boolean).pop() || rootName(user);
     const current: Record<string, unknown> = {
@@ -2342,6 +2345,7 @@ explorerApi.all("/index/pathInfo", async (c) => {
 
   if (result.length === 0) return c.json({ code: false, data: "路径不存在" });
   await applyPathInfoCoverBatch(c.env.DB, result, getAppHost(c));
+  await applyClientThumbCovers(c.env.DB, result, getAppHost(c));
   // 001 index::fileInfoAddHistory + userShare::shareAppendItem + 文档密级: 详情项同样需要这些字段
   await applyHistoryCountBatch(c.env.DB, result);
   await applyShareInfoBatch(c.env.DB, user.id, result);
