@@ -641,3 +641,15 @@ Entries discovered by the Agent during task execution should follow this format:
   - 封面是否能显示取决于**两层白名单的交集**：`app/lib/file-thumb.ts::CLIENT_THUMB_EXTS`（解码器支持的 16 个）∩ 插件 `fileThumb` 配置（`static/plugins/fileThumb/package.json` 与 DB 里已保存的 config）。2026-12-07 实测发现 `otf,woff,woff2,pgm,pbm,pnm,heif` 解码器支持但配置未列出，列表因此不注入 fileThumb（字体文件没有封面）；已补 package.json 默认值并新增 `migrations/0019_filethumb_font_exts.sql`（`json_type(...)='text'` + `instr(...)='woff2'` 不存在时才追加，幂等）。
   - 全格式封面实测结果（本地探针逐个 `window.coverConvertUrl()` + canvas 数非白像素）：tif/tiff/tga/ppm/pgm/pbm/pnm/psd/psb/pdf/ttf/otf/woff/woff2 全部出图。样本来源：psd 用 `static/plugins/Photopea/static/photopea/images/demo.psd`（真实 346KB PSD），woff/woff2 用 `001/plugins/officeViewer/.../fontawesome-webfont.*`，heic 从线上 `我的图片` 下载真实文件；pgm/pbm/pnm/tga/tif 为手写极小样本；psb/otf 是 psd/ttf 改名（环境无真样本），只能验证扩展名路由 + 解码路径。
   - 校验迁移脚本可用 Node 内置 `node:sqlite`（`DatabaseSync` 内存库）跑一遍，检查追加结果、其它键保留、幂等、无匹配行不报错，比起 wrangler 快得多。
+
+[Project Knowledge Summary]
+- Date: 2026-12-07
+- Context: Discovered by Agent while 排查「HEIC 文件 1-2MB 也不生成封面」
+- Category: Troubleshooting & Debugging / Implementation Details
+- Instructions:
+  - 先分层定位再改代码: 用登录 cookie 直接 `curl 'https://cloud.minelibs.eu.org/index.php?explorer/list/path&path={source:home}/我的图片/'` 看 `fileList[].fileThumb`。存在 → 服务端注入没问题(10MB 上限/扩展名白名单均命中), 问题在前端解码。
+  - 根因: iPhone 新照片 HEIC 的 ftyp 兼容列表含 `tmap`(Apple HDR 增益图/tone-mapped 派生图), `heic2any@0.0.4` 内置的老版 libheif 直接报 `ERR_LIBHEIF format not supported`; 非 HDR 的老 HEIC 正常, 因此表现为「之前能用突然不行」(换机型/开 HDR 后才出现)。判据: `xxd -l 32 x.heic` 能看到 `...mif1tmap`。
+  - 修复: 引入 `static/app/vender/thumb/lib/heic-to.js`(heic-to 1.6.7 IIFE 构建, 3.2MB 内联 wasm, LGPL-3.0), `decodeHeic` 优先 heic-to、失败再回退 heic2any(体积小, 仅兜底); 同时 `loadScript` 失败时 `delete loading[url]`、`convert` 失败时清 `inflight[url]`, 避免一次抖动让本页永久失败。
+  - 静态站(EdgeOne)对同一 URL 的 600s 缓存是**边缘节点各自计算**: 改完脚本后 `curl '...coverConvert.js?v=mb'` 可能已是新版, 但浏览器命中的节点仍旧, 页面照旧执行旧逻辑(典型表现: 修好的代码线上「没生效」)。解法是改 URL: `pages.ts` 里给 coverConvert.js 单独用 `?v=${version}2`, 不要再共用 `?v=mb`。
+  - 验证链路(可复用): Playwright chromium 在 `/root/.cache/ms-playwright/chromium-1148/chrome-linux/chrome`, `--headless=new --remote-debugging-port=<p> --user-data-dir=<tmp>`; 配 `/tmp/tt/cdp2.mjs`(设 cookie→navigate→Runtime.evaluate, awaitPromise) 直接在线上页面调 `window.coverConvertUrl(url)` 比对; 本地复现用 `python3 -m http.server` + `page/photo.heic`(1.35MB HDR 样本) + 手动构造 `.path-ico/.picture/img.lazyload-ready` 验证 DOM 接管。
+  - 体积取舍: heic-to 3.2MB > heic2any 1.35MB, 只在首次遇到 HEIC 时懒加载一次; 若以后要省流量, 可考虑外置 wasm 的 libheif 构建而非内联。
