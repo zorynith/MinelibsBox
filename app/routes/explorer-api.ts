@@ -1156,6 +1156,9 @@ async function listFilesByType(c: AppContext, user: Vars["currentUser"], parsed:
   const typeNames: Record<string, string> = { photo: "我的相册", doc: "文档", image: "图片", music: "音乐", movie: "视频", zip: "压缩包", others: "其他" };
   const typeName = typeNames[typeId] || "文件";
   const totalNum = fileList.length;
+  // 自定义封面 + fileThumb 插件(浏览器端转码): 分类目录与普通目录同样需要注入, 否则 pdf/psd/heic 等无封面
+  await applyPathInfoCoverBatch(c.env.DB, fileList, getAppHost(c));
+  await applyClientThumbCovers(c.env.DB, fileList, getAppHost(c));
   return {
     current: { name: typeName, path: parsed.thisPath, pathDisplay: displayPath(parsed.thisPath), type: "folder", isFolder: true, isWriteable: true, isReadable: true, isTruePath: true },
     folderList: [],
@@ -1397,6 +1400,8 @@ async function listTagSourcesData(c: AppContext, user: Vars["currentUser"], pars
     }
   }
   const totalNum = folderList.length + fileList.length;
+  await applyPathInfoCoverBatch(c.env.DB, [...folderList, ...fileList], getAppHost(c));
+  await applyClientThumbCovers(c.env.DB, fileList, getAppHost(c));
   return {
     current: {
       name: tagInfo?.name ? `个人标签 - ${tagInfo.name}` : "个人标签",
@@ -2098,10 +2103,13 @@ async function listFav(c: AppContext, user: Vars["currentUser"], thisPath: strin
       base.hasChildren = true;
       folderList.push(base);
     } else {
+      base.ext = item.name.includes(".") ? item.name.split(".").pop()!.toLowerCase() : "";
       fileList.push(base);
     }
   }
   const totalNum = folderList.length + fileList.length;
+  await applyPathInfoCoverBatch(c.env.DB, [...folderList, ...fileList], getAppHost(c));
+  await applyClientThumbCovers(c.env.DB, fileList, getAppHost(c));
   return c.json({
     code: true,
     data: {
@@ -2472,6 +2480,7 @@ async function listRecentData(c: AppContext, user: Vars["currentUser"], parsed: 
   }
   const totalNum = folderList.length + fileList.length;
   await applyPathInfoCoverBatch(c.env.DB, [...folderList, ...fileList], getAppHost(c));
+  await applyClientThumbCovers(c.env.DB, fileList, getAppHost(c));
   return {
     current: { name: "最近文档", path: parsed.thisPath, pathDisplay: displayPath(parsed.thisPath), type: "folder", isFolder: true, isWriteable: false, isReadable: true, isTruePath: true },
     folderList,

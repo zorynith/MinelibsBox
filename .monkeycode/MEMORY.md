@@ -623,3 +623,13 @@ Entries discovered by the Agent during task execution should follow this format:
   - 本地复现环境的搭法(可复用)：`wrangler.jsonc` 用 example 内容(本地 D1/R2)；因 `0004_size_max_gb_units.sql` 在有 `io_source` 之前 UPDATE 会中断 `d1 migrations apply`，改为逐个 `wrangler d1 execute --local --file=migrations/*.sql` 忽略报错；`seed.sql` 建 admin/admin123；`wrangler r2 object put minelibsbox-files/admin/test.pdf --file=x.pdf --local` 直接放文件(个人空间 key = `{username}/{相对路径}`)；`wrangler dev --port 8787` 后 `POST index.php?user/index/loginSubmit` (name/password) 拿 cookie，列表接口需带 `CSRF_TOKEN` 参数。
   - 前端自检手法：页面上下文 `window.coverConvertUrl(url)` 返回原 url 说明没匹配到解码器，返回 `blob:` 说明成功；也可造一个 `<img src=fileOutUrl>` 观察 src 是否变 blob。
   - 注意：模板里脚本 URL 是 `?v=<version>`（当前恒为 `mb`），静态站有缓存，发版后需强刷或等缓存过期才生效。
+
+[Project Knowledge Summary]
+- Date: 2026-12-07
+- Context: Discovered by Agent while 排查「pdf 等格式在部分目录看不到封面」
+- Category: Implementation Details / Troubleshooting & Debugging
+- Instructions:
+  - 结论：`fileThumb` 注入只在 `/list/path` 主分支等 3 处调用，**分类目录(`{userFileType:doc|image|music|movie|zip|others|photo}`，`listFilesByType`)、最近文档(`listRecentData`)、个人标签(`listTagSourcesData`)、收藏夹(`listFav`) 四类列表完全没有注入**；实测线上 `{userFileType:doc}` 返回的 9 个 pdf 与 `{userFileType:image}` 的 4 个 heic 全部 `fileThumb` 缺失（普通目录同名文件却有），表现为"这些位置看不到封面"。已在这四处补 `applyPathInfoCoverBatch` + `applyClientThumbCovers`（`listFav` 顺带补 `ext` 字段，否则注入判定取不到扩展名）。
+  - 排查手法（无需本地起服务）：用 curl 登录线上拿 cookie（`kod_session`/`CSRF_TOKEN` 都在 `-c` 的 jar 里，注意 `#HttpOnly_` 前缀行要手工剥掉才能拼 Cookie 头），分别调 `explorer/list/path` 比对 `fileThumb` 有无；再用 headless chrome + CDP（`--remote-debugging-port`，Node 22+ 自带 WebSocket 即可写最小客户端）在页面上下文执行 `window.coverConvertUrl(fileThumbUrl)` 看是否返回 `blob:`，把 blob 画进 canvas 数非白像素即可判断缩略图是否空白。
+  - pdf.js 的 `cMapUrl`/`standardFontDataUrl` **在本部署下不是必需**：`build/` 与 `web/` 同级，pdf.js 默认相对路径 `../web/cmaps/`、`../web/standard_fonts/` 能正确解析（实测加与不加，标准字体 PDF 与非嵌入 CJK 字体 PDF 的渲染像素完全一致）；但静态站在独立域、跨域时 pdf.js 会退化成 blob worker，显式绝对路径可消除对目录布局的隐式依赖（与 `viewer.tpl.html` 的做法保持一致），另补 `wasmUrl`（ICC）与 `isEvalSupported:false`。
+  - 用 python `http.server` 搭静态域会缺失 CORS 头，pdf.js 跨域 fallback 的 `import(pdf.worker.js)` 会报 `Failed to fetch dynamically imported module` 而失败——这是测试环境假象；GitHub Pages 自带 `access-control-allow-origin: *`，实测线上转换成功。

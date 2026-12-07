@@ -324,17 +324,35 @@
 
   // pdf: 渲染第 1 页
   function decodePdf(buf) {
-    var libBase = base.replace(/app\/vender\/thumb\/$/, "plugins/pdfjs/static/pdfjs/build/");
-    return loadScript(libBase + "pdf.js")
+    var pdfBase = base;
+    try {
+      // base 形如 <static>/app/vender/thumb/, 向上三级即静态站根
+      pdfBase = new URL("../../../plugins/pdfjs/static/pdfjs/", base).href;
+    } catch (e) {
+      pdfBase = base.replace(/app\/vender\/thumb\/$/, "plugins/pdfjs/static/pdfjs/");
+    }
+    var buildDir = pdfBase + "build/";
+    var webDir = pdfBase + "web/";
+    return loadScript(buildDir + "pdf.js")
       .then(function () {
         var lib = window.pdfjsLib;
         if (!lib) throw new Error("pdfjs missing");
         try {
-          lib.GlobalWorkerOptions.workerSrc = libBase + "pdf.worker.js";
+          lib.GlobalWorkerOptions.workerSrc = buildDir + "pdf.worker.js";
         } catch (e) {
           /* 老版本无该字段 */
         }
-        return lib.getDocument({ data: new Uint8Array(buf) }).promise;
+        return lib.getDocument({
+          data: new Uint8Array(buf),
+          // 静态资源在独立域, pdf.js 跨域时改用 blob worker, 相对默认值(../web/...)无法解析,
+          // 必须显式给绝对地址: cmaps 决定中日韩 CID 字体能否解码, standard_fonts 决定
+          // 未嵌入的标准 14 字体能否显示, wasm 用于 ICC 色彩转换。
+          cMapUrl: webDir + "cmaps/",
+          cMapPacked: true,
+          standardFontDataUrl: webDir + "standard_fonts/",
+          wasmUrl: webDir + "wasm/",
+          isEvalSupported: false,
+        }).promise;
       })
       .then(function (doc) {
         return doc
