@@ -58,6 +58,8 @@
         resolve();
       };
       s.onerror = function () {
+        // 失败不要缓存: 一次网络抖动不应让本页后续所有同类封面全部失败
+        delete loading[url];
         reject(new Error("load failed: " + url));
       };
       (document.head || document.documentElement).appendChild(s);
@@ -127,10 +129,18 @@
   /* ---------------- 各格式解码器 ---------------- */
 
   // heic / heif
+  // 优先 heic-to(内置 libheif 较新, 支持带 tmap 增益图的 HDR HEIC; iPhone 新机型照片常见),
+  // 失败再退回 heic2any(体积小, 但老版 libheif 对 tmap 会报 ERR_LIBHEIF format not supported)。
   function decodeHeic(buf) {
-    return loadScript(base + "lib/heic2any.min.js")
+    return loadScript(base + "lib/heic-to.js")
       .then(function () {
-        return window.heic2any({ blob: new Blob([buf]), toType: "image/jpeg", quality: 0.85, multiple: false });
+        if (typeof window.HeicTo !== "function") throw new Error("HeicTo missing");
+        return window.HeicTo({ blob: new Blob([buf]), type: "image/jpeg", quality: 0.85 });
+      })
+      .catch(function () {
+        return loadScript(base + "lib/heic2any.min.js").then(function () {
+          return window.heic2any({ blob: new Blob([buf]), toType: "image/jpeg", quality: 0.85, multiple: false });
+        });
       })
       .then(function (out) {
         var blob = out && out.length ? out[0] : out;
@@ -471,6 +481,10 @@
         return objUrl;
       });
     inflight[url] = p;
+    // 失败后移除, 否则同一 URL 在本页内会一直命中失败的 Promise
+    p.catch(function () {
+      delete inflight[url];
+    });
     return p;
   }
 
