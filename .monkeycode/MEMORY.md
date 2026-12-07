@@ -574,3 +574,13 @@ Entries discovered by the Agent during task execution should follow this format:
   - `static/404.html` 引用 `/plugins/client/static/style.css` 会 404，因为 `client` 插件按用户要求未复刻，属已知引用残留。
   - 改名正确性证据(可复用)：`.mb-svg-font` 的 computed font-family 为 `mb-svg-font`，`mb-cloud-sync-blue` 的 `::before content` 已非 none(修复了此前图标名 mb- 而 CSS 仍是 kod- 的空白图标)；body 的 `mb-lang` 属性随语言切换(ja 时标题为日文)，CSS 中 `[mb-lang]` 规则 4 条、`[kod-lang]` 0 条；`use[href^="#mb-"]` 16 处且无 `#kod-`。
   - 替换纯净性校验方法：对每个改动文件执行 `git show HEAD~1:file | sed 's/kod-/mb-/g; s/mb-search-history/kod-search-history/g'` 与现文件 diff，应完全一致(可证明只有前缀替换、无夹带改动)。
+
+[Project Knowledge Summary]
+- Date: 2026-12-07
+- Context: Discovered by Agent while performing 第二批 kod 前缀清理(极易项)
+- Category: Implementation Details
+- Instructions:
+  - 已完成：`app/lib/kod-diff.ts`→`mb-diff.ts`(同步 `app/routes/taggroup-api.ts` 的 import)；`plugins/jPlayer/static/jPlayer/kod.flat/`→`mb.flat/`(仅 `jPlayer/static/page.js` 6 处引用, 目录内无自引用)；officeViewer 的 `mammoth.browser.kod.1.4.20.min.js`/`pptxjs.kod.1.21.1.min.js` 全部改名 `*.mb.*`(weboffice 各 1, jsoffice 各 3 个变体)，引用点只有 `plugin-api.ts` 的 `OFFICE_APP_ASSETS` 2 处 + `jsoffice/template.html` 4 处 + 两个 index.js 的构建注释；localStorage 键 `kod-search-history`→`mb-search-history`(6 份 dist 各 2 处)。
+  - 删除三处无引用文件：`static/images/common/logo-kod-blue.png`、`static/images/icon/kod.ico`、`static/app/vender/ace/kod_change.md`(grep 确认 0 引用)。
+  - 刻意未动(待定)：`vender/tinymce/kod/` 目录(6 份 dist 各 4 处路径, 目录内 4 处 `kod` 是 `kodApi` 全局变量不是路径)、`images/common/logo-kod.png`(6 份 dist 共 10 处, 且图片内容仍是 kod 水印)、`iconfont.eot/.ttf` 内部字体家族名(浏览器按 CSS 家族名匹配, 改无收益)。
+  - 回归验证手法：jPlayer 不打开页面也能测——在页面上下文 `window.requireAsync('/plugins/jPlayer/static/page.js', cb)` 后 `app.init(appStatic, appStaticDefault)` + `app.play([{url:core.path2url(path,true),path,ext:'mp3',name}])`，即可观察 `mb.flat/{template.js,control.js,style.css,images/sound-playing.gif}` 全部 200；office 预览看 `mammoth.browser.mb.*`/`pptxjs.mb.*` 是否 200；搜索历史键实测写入 `minelibs-<hash>-mb-search-history`。

@@ -192,7 +192,7 @@ const OFFICE_APP_MAP: Record<string, string> = {
 /** JS/CSS assets for each officeViewer front-end parser (mirrors weboffice template switch). */
 const OFFICE_APP_ASSETS: Record<string, Array<[string, "css" | "js"]>> = {
   mammothjs: [
-    ["mammothjs/mammoth.browser.kod.1.4.20.min.js", "js"],
+    ["mammothjs/mammoth.browser.mb.1.4.20.min.js", "js"],
     ["mammothjs/index.css", "css"],
     ["mammothjs/index.js", "js"],
   ],
@@ -220,7 +220,7 @@ const OFFICE_APP_ASSETS: Record<string, Array<[string, "css" | "js"]>> = {
     ["pptxjs/js/d3.min.js", "js"],
     ["pptxjs/js/nv.d3.min.js", "js"],
     ["pptxjs/js/dingbat.js", "js"],
-    ["pptxjs/js/pptxjs.kod.1.21.1.min.js", "js"],
+    ["pptxjs/js/pptxjs.mb.1.21.1.min.js", "js"],
     ["pptxjs/js/divs2slides.min.js", "js"],
     ["pptxjs/utils.js", "js"],
     ["pptxjs/index.js", "js"],

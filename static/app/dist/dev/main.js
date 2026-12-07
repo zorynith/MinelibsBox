@@ -74478,7 +74478,7 @@
     init: function n() {
       this.$input = this.$(".search-box .search");
       this.$appendTo = this.$(".header-right");
-      this.storeKey = "kod-search-history";
+      this.storeKey = "mb-search-history";
       this.isShow = false;
       this.initView();
       this.bindEvent();
@@ -74588,7 +74588,7 @@
       }
     },
     dataStore: function h(e) {
-      var t = "kod-search-history";
+      var t = "mb-search-history";
       if (e) {
         return LocalData.setConfig(t, this.listData);
       }

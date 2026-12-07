@@ -424,20 +424,20 @@ define(function(require, exports) {
 		var playerType = getPlayerType(list[0]['ext']);
 		if(playerType == MOVIE){
 			requireAsync([
-				appStatic+'jPlayer/kod.flat/template.js',
+				appStatic+'jPlayer/mb.flat/template.js',
 				appStatic+'jPlayer/jquery.jplayer.min.js',
-				appStatic+'jPlayer/kod.flat/control.js',
-				appStatic+'jPlayer/kod.flat/style.css'
+				appStatic+'jPlayer/mb.flat/control.js',
+				appStatic+'jPlayer/mb.flat/style.css'
 				],function(){
 				movieTemplate = jplayerTemplateMovie;
 				play(list);
 			});
 		}else{
 			requireAsync([
-				appStatic+'jPlayer/kod.flat/template.js',
+				appStatic+'jPlayer/mb.flat/template.js',
 				appStatic+'jPlayer/jquery.jplayer.min.js',
-				appStatic+'jPlayer/kod.flat/control.js',
-				appStatic+'jPlayer/kod.flat/style.css'
+				appStatic+'jPlayer/mb.flat/control.js',
+				appStatic+'jPlayer/mb.flat/style.css'
 				],function(a){
 				musicTemplate = jplayerTemplateMusic;
 				play(list);
