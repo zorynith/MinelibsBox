@@ -14203,7 +14203,7 @@
       });
     },
     loadLib: function d(e) {
-      requireAsync([VENDER_PATH + "markdown/highlight.min", STATIC_PATH + "app/vender/tinymce/kod/content.css", STATIC_PATH_ALL + "app/vender/markdown/katex/katex.min.css"], function () {
+      requireAsync([VENDER_PATH + "markdown/highlight.min", STATIC_PATH + "app/vender/tinymce/mb/content.css", STATIC_PATH_ALL + "app/vender/markdown/katex/katex.min.css"], function () {
         if (e) {
           e();
         }
@@ -16693,8 +16693,8 @@
       return e && e.setContent((t || "") + "");
     },
     loadFile: function d(e) {
-      requireAsync([VENDER_PATH + "tinymce/tinymce.min.js", VENDER_PATH + "tinymce/jquery.tinymce.min.js", VENDER_PATH + "tinymce/kod/style.css"], function () {
-        requireAsync([VENDER_PATH + "tinymce/kod/media.js"], e);
+      requireAsync([VENDER_PATH + "tinymce/tinymce.min.js", VENDER_PATH + "tinymce/jquery.tinymce.min.js", VENDER_PATH + "tinymce/mb/style.css"], function () {
+        requireAsync([VENDER_PATH + "tinymce/mb/media.js"], e);
       });
     },
     bindForm: function u(e) {
@@ -16728,7 +16728,7 @@
       (a = _.extend({
         selector: "." + e,
         theme: "silver",
-        content_css: [VENDER_PATH + "tinymce/kod/content.css", STATIC_PATH_ALL + "app/vender/markdown/katex/katex.min.css"],
+        content_css: [VENDER_PATH + "tinymce/mb/content.css", STATIC_PATH_ALL + "app/vender/markdown/katex/katex.min.css"],
         content_style: "",
         file_browser_callback: function o(e, t, i, n) {
           return false;
