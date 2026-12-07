@@ -585,3 +585,13 @@ Entries discovered by the Agent during task execution should follow this format:
   - 已完成(2026-12-07)：`vender/tinymce/kod/`→`mb/`(`git mv` 保留历史；6 份 dist(main/api/dev×2/orig×2) 各 4 处路径全改 `tinymce/mb/`：style.css、media.js、content.css×2；目录内 4 处 `kod` 是 `kodApi` 全局变量非路径，保留——`window.kodApi` 仍在 dist/api.js 定义，media.js 依赖成立)
   - 刻意未动(待定)：`images/common/logo-kod.png`(6 份 dist 共 10 处, 且图片内容仍是 kod 水印)、`iconfont.eot/.ttf` 内部字体家族名(浏览器按 CSS 家族名匹配, 改无收益)。
   - 回归验证手法：jPlayer 不打开页面也能测——在页面上下文 `window.requireAsync('/plugins/jPlayer/static/page.js', cb)` 后 `app.init(appStatic, appStaticDefault)` + `app.play([{url:core.path2url(path,true),path,ext:'mp3',name}])`，即可观察 `mb.flat/{template.js,control.js,style.css,images/sound-playing.gif}` 全部 200；office 预览看 `mammoth.browser.mb.*`/`pptxjs.mb.*` 是否 200；搜索历史键实测写入 `minelibs-<hash>-mb-search-history`。
+[Project Knowledge Summary]
+- Date: 2026-12-07
+- Context: Discovered by Agent while fixing missing file covers (heic)
+- Category: Implementation Details
+- Instructions:
+  - 根因：`plugins/fileThumb` 的扩展名清单（psd/ai/tif/raw/dcm/heic…）只声明「哪些格式需要封面」，真正转码在服务端 ImageMagick/Imaginary(libvips)/ffmpeg；Worker 无这些二进制，`plugin-api.ts::fileThumbCoverHandler` 对非 web 原生格式一律返回 `convert error!`，且 001 的 `explorer.list.itemParse`（往列表项注入 fileThumb）未复刻 → 列表只能走 `core.pathImage()` 的 `/index/fileOut?type=image&width=250`（服务端忽略 width 直接回原图），浏览器解不了就没有封面。
+  - 前端还有一层门槛：`vendor.js` 的 `imageExt` 只有 png,jpg,jpeg,gif,ico,webp,cur,svg,bmp,apng,avif，heic/tif/tiff 仅 `$.browserIS.ios` 时追加 → 非 iOS 连 `<img>` 都不会创建。
+  - 已做(仅 HEIC 封面)：`static/app/vender/heic/{heic2any.min.js(1.35MB, MIT, 内置 libheif),heicCover.js}`；`pages.ts` 在 `app/dist/main.js` 之前引入 heicCover.js；三份 vendor(`vendor.js`/`orig/`/`dev/`) 的 `imageExt` 追加 `,heic,heif` 并把 iOS 分支的 heic 去掉；`r2.ts` 补 avif/heic/heif/tif mime。
+  - heicCover.js 机制：document 捕获阶段监听 `<img>` error → 判断 URL(解码后) 以 .heic/.heif 结尾 → fetch 原图 → heic2any 转 JPEG → blob URL 回填；失败/超 80MB 则隐藏 img 退回文件类型图标；并发 2，URL→blobURL 会话内缓存；同时导出 `window.heicCoverUrl`。
+  - 未做(用户选择暂缓)：psd/psb/ai/tif/raw/cr2/nef/dcm/eps/pdf/视频 等封面需要 Imaginary/libvips 服务（或 Cloudflare Images 绑定，仅 jpg/png/gif/webp/svg/avif/heic），届时需实现「列表注入 fileThumb + cover 转码 + R2 缓存」。

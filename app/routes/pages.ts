@@ -381,6 +381,7 @@ async function serveIndex(c: Context<{ Bindings: Env }>) {
   <script src="${linkHref("app/vender/es3-profill.js")}"></script>
   <script src="${linkHref("app/vender/lodash.min.js")}"></script>
   <script src="${linkHref("app/dist/vendor.js")}"></script>
+  <script src="${linkHref("app/vender/heic/heicCover.js")}"></script>
   <script src="${linkHref("app/dist/main.js")}"></script>
   <style>
     /* 插件配置弹窗标题图标：.path-ico 基础高度为 18px，会把 22px 的图片图标压成 22x18（变扁）。

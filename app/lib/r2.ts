@@ -158,6 +158,8 @@ export function getFileMimeType(filename: string): string {
     "jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png",
     "gif": "image/gif", "bmp": "image/bmp", "svg": "image/svg+xml",
     "webp": "image/webp", "ico": "image/x-icon",
+    "avif": "image/avif", "heic": "image/heic", "heif": "image/heif",
+    "tif": "image/tiff", "tiff": "image/tiff",
     "mp4": "video/mp4", "webm": "video/webm", "avi": "video/x-msvideo",
     "mp3": "audio/mpeg", "wav": "audio/wav", "ogg": "audio/ogg",
     "pdf": "application/pdf", "json": "application/json",
