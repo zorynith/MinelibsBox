@@ -24,7 +24,7 @@
   var me = document.currentScript;
   if (me && me.src) base = me.src.replace(/coverConvert\.js(?:\?.*)?$/, "");
 
-  var EXT_RE = /\.([a-z0-9]{2,5})(?=$|[?#&])/i;
+  var EXT_RE = /\.([a-z0-9]{2,5})$/i;
   var cache = {};    // 原文件 url -> 缩略图 blob url
   var inflight = {}; // 原文件 url -> Promise
   var loading = {};  // 依赖库 url -> Promise
@@ -34,14 +34,18 @@
   /* ---------------- 基础设施 ---------------- */
 
   function extOf(url) {
-    var s = url;
+    var raw = String(url || "");
+    // 封面 URL 形如 index.php?explorer/index/fileOut&path=%2Fa.pdf&etag=1,
+    // 必须先取 path 参数再判扩展名, 否则会误判成 URL 自身的 .php
+    var m = /[?&]path=([^&#]*)/i.exec(raw);
+    var target = m ? m[1] : raw.replace(/[?#].*$/, "");
     try {
-      s = decodeURIComponent(url);
+      target = decodeURIComponent(target);
     } catch (e) {
       /* 非法转义按原串判断 */
     }
-    var m = EXT_RE.exec(s);
-    return m ? m[1].toLowerCase() : "";
+    var ext = EXT_RE.exec(target.replace(/[?#].*$/, ""));
+    return ext ? ext[1].toLowerCase() : "";
   }
 
   function loadScript(url) {
