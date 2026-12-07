@@ -33,6 +33,14 @@ export const CLIENT_THUMB_EXTS = [
 
 const CLIENT_SET = new Set(CLIENT_THUMB_EXTS);
 
+/**
+ * 列表封面的体积上限。
+ * 封面由浏览器下载原文件后本地转码, 超过该值就不再注入 fileThumb:
+ * 为一个 250px 缩略图拉取几十 MB 大文件不划算(流量/内存/耗时都不可控),
+ * 这类文件直接显示类型图标。
+ */
+export const MAX_CLIENT_THUMB_BYTES = 10 * 1024 * 1024;
+
 /** 解析插件配置里的 tags 扩展名串 (可能带点/空格/大写) */
 function parseExts(value: unknown): string[] {
   if (typeof value !== "string") return [];
@@ -70,6 +78,7 @@ export async function applyClientThumbCovers(
     const ext = String(item.ext || "").toLowerCase();
     if (!exts.has(ext)) continue;
     if (typeof item.size === "number" && item.size <= 100) continue;
+    if (typeof item.size === "number" && item.size > MAX_CLIENT_THUMB_BYTES) continue;
     const query = `path=${encodeURIComponent(String(item.path || ""))}&etag=${item.modifyTime || ""}`;
     item.fileThumb = `${appHost}index.php?explorer/index/fileOut&${query}`;
   }

@@ -322,8 +322,8 @@
     });
   }
 
-  // pdf: 渲染第 1 页
-  function decodePdf(buf) {
+  // pdf: 渲染第 1 页 (直接给 pdf.js URL, 由它按 Range 只取首页需要的分片)
+  function decodePdf(url) {
     var pdfBase = base;
     try {
       // base 形如 <static>/app/vender/thumb/, 向上三级即静态站根
@@ -343,7 +343,14 @@
           /* 老版本无该字段 */
         }
         return lib.getDocument({
-          data: new Uint8Array(buf),
+          // 用 url 而不是整包 data: fileOut 已支持 Range/206, pdf.js 只会取渲染首页
+          // 需要的分片(几十 MB 的 PDF 通常只需几百 KB), 明显省流量和解析时间。
+          url: url,
+          rangeChunkSize: 262144,
+          disableAutoFetch: true,
+          // 必须同时关掉流式: 否则 pdf.js 会先用一个不带 Range 的整包 GET 探测
+          // Accept-Ranges 并把它当作 full stream, 整本文件照样被下载(实测 8.4MB 全下)。
+          disableStream: true,
           // 静态资源在独立域, pdf.js 跨域时改用 blob worker, 相对默认值(../web/...)无法解析,
           // 必须显式给绝对地址: cmaps 决定中日韩 CID 字体能否解码, standard_fonts 决定
           // 未嵌入的标准 14 字体能否显示, wasm 用于 ICC 色彩转换。
@@ -376,6 +383,7 @@
           });
       });
   }
+  decodePdf.useUrl = true;
 
   // ttf/otf/woff/woff2: 用字体自身渲染一个样张
   function decodeFont(buf) {
@@ -436,18 +444,27 @@
     var ext = extOf(url);
     var dec = DECODERS[ext];
     if (!dec) return Promise.reject(new Error("unsupported ext: " + ext));
-    var p = fetch(url, { credentials: "same-origin" })
-      .then(function (res) {
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        return res.blob();
-      })
-      .then(function (blob) {
-        if (!blob || !blob.size) throw new Error("empty file");
-        if (blob.size > MAX_BYTES) throw new Error("file too large");
-        return blob.arrayBuffer().then(function (buf) {
-          return dec(buf);
+    var p;
+    if (dec.useUrl) {
+      // 解码器自带分片加载(pdf.js Range), 不要把整个文件读进内存
+      p = Promise.resolve().then(function () {
+        return dec(url);
+      });
+    } else {
+      p = fetch(url, { credentials: "same-origin" })
+        .then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.blob();
+        })
+        .then(function (blob) {
+          if (!blob || !blob.size) throw new Error("empty file");
+          if (blob.size > MAX_BYTES) throw new Error("file too large");
+          return blob.arrayBuffer().then(function (buf) {
+            return dec(buf);
+          });
         });
-      })
+    }
+    p = p
       .then(canvasToUrl)
       .then(function (objUrl) {
         cache[url] = objUrl;
