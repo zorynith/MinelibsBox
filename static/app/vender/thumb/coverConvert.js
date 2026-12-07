@@ -468,6 +468,18 @@
     }
   }
 
+  /** 退回文件类型图标(与列表自身 loadImage 的失败处理保持一致, 避免残留空白块) */
+  function fallbackIcon(img) {
+    var holder = img.parentNode; // .picture.ico
+    var ico = holder && holder.parentNode; // .path-ico
+    if (ico) {
+      var icon = ico.querySelector(".x-item-icon");
+      if (icon && icon.classList) icon.classList.remove("hidden");
+    }
+    finish(img);
+    if (holder && holder.parentNode) holder.parentNode.removeChild(holder);
+  }
+
   function apply(img, url) {
     convert(url)
       .then(function (objUrl) {
@@ -475,11 +487,13 @@
         img.src = objUrl;
         img.style.visibility = "";
         finish(img);
+        var ico = img.parentNode && img.parentNode.parentNode;
+        if (ico && ico.classList) ico.classList.add("path-ico-image");
       })
       .catch(function () {
         // 无法转换时退回文件类型图标, 避免裂图
         img.style.visibility = "hidden";
-        finish(img);
+        fallbackIcon(img);
       })
       .then(function () {
         running--;
@@ -512,6 +526,48 @@
     },
     true
   );
+
+  /**
+   * 列表缩略图接管。
+   *
+   * 文件列表渲染完成后会给 `img.lazyload-ready[data-original]` 做一次预加载:
+   * 用一个游离的 <img>(不在文档里) 试探原文件, 非图片格式必然 error, 回调里
+   * 直接把封面容器 `.picture` 删除并露出类型图标 —— 那个游离元素不参与文档事件流,
+   * 上面 document 级 error 监听收不到, 真正的 <img> 也从未被赋 src,
+   * 结果是 pdf/psd/tif/heic 这类格式永远只显示图标(先出现一块空白再变图标)。
+   *
+   * 这里在 DOM 插入的微任务阶段抢先摘掉 `lazyload-ready`, 让列表的预加载跳过该元素,
+   * 再由本模块转码后回填 src。预加载是 setTimeout 50ms 的宏任务, 时序上必然晚于这里。
+   */
+  function adopt(img) {
+    if (!img || img.__coverTried) return;
+    if (img.classList && !img.classList.contains("lazyload-ready")) return;
+    var url = img.getAttribute("data-original") || "";
+    if (!url || !DECODERS[extOf(url)]) return;
+    img.__coverTried = true;
+    if (img.classList) img.classList.remove("lazyload-ready");
+    enqueue(img, url);
+  }
+
+  function adoptAll(root) {
+    if (!root || root.nodeType !== 1) return;
+    if (root.tagName === "IMG") {
+      adopt(root);
+      return;
+    }
+    if (!root.querySelectorAll) return;
+    var list = root.querySelectorAll("img.lazyload-ready[data-original]");
+    for (var i = 0; i < list.length; i++) adopt(list[i]);
+  }
+
+  if (window.MutationObserver) {
+    new MutationObserver(function (records) {
+      for (var i = 0; i < records.length; i++) {
+        var added = records[i].addedNodes;
+        for (var j = 0; j < added.length; j++) adoptAll(added[j]);
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  }
 
   // 供其它模块主动取缩略图
   window.coverConvertUrl = function (url) {
