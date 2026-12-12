@@ -670,6 +670,6 @@ Entries discovered by the Agent during task execution should follow this format:
   - 验证：本地 `npm run build` + `wrangler dev --var STATIC_HOST:/`，Playwright 登录后打开 `index.php?plugin/epubReader&path={source:home}/testcover.epub&name=...&ext=epub`，应显示 Foliate 侧栏/封面/目录、`loading` 隐藏；列表 testcover.epub 的 fileThumb 返回 image/png 9855B。移动端 390px 无横向溢出。
   - 封面响应使用 `Cache-Control: private, max-age=86400`，避免公共边缘缓存把私有文件封面缓存给未登录用户；OPF/container 解析同时兼容 `opf:` 命名空间前缀。
   - 移动端进度条与桌面不一致的根因: `style.css` 的 `@media (max-width:768px)` 把 `#progress-slider`/track/thumb 的 appearance 重置为 auto(原生控件)；删除该媒体查询后移动端复用同一套自定义细轨+蓝色圆点样式。
-  - Foliate 水平翻页缓动: 只给 `<foliate-view>` 加 `animated` 不够，paginator 的 `hasAttribute("animated")` 读的是 renderer 自身；必须在创建 `foliate-paginator` 后同时 `renderer.setAttribute("animated","")`。动画为 300ms、ease-out(1-(1-e)^2)，作用于 next/prev/snap。
-  - 开启 `animated` 后拖拽松手会闪回旧页: 官方 touchend 逻辑先 jQuery 120ms 动画到目标页, 回调里 `scrollLeft=a` 重置回起点再 `snap`, 而 animated 让 snap 从起点重新跑 300ms 动画 → 视觉上闪回。修复: 回调不再重置 scrollLeft, 改为 `snap(0,0)` 按已到达的目标位置吸附(避免速度重复计算导致多翻一页)。
-  - 该修复上线后用户仍看到闪回: 静态站对同 URL 的 600s 边缘缓存导致浏览器继续执行旧 index.js；已在 template 给 style.css/page.js/index.js 加 `?v=1.46.2` 强制换 URL。以后改这三个文件必须同步升该版本号。
+  - Foliate 水平翻页缓动: 只给 `<foliate-view>` 加 `animated` 不够，paginator 的 `hasAttribute("animated")` 读的是 renderer 自身；必须在创建 `foliate-paginator` 后同时 `renderer.setAttribute("animated","")`。按钮/键盘 next/prev 为 420ms、ease-out cubic(1-(1-e)^3)，拖拽松手为 jQuery animate 420ms(默认 swing)；作用于 snap/next/prev。
+  - 开启 `animated` 后拖拽松手会闪回旧页: 官方 touchend 逻辑先 jQuery 动画到目标页, 回调里 `scrollLeft=a` 重置回起点再 `snap`, 而 animated 让 snap 从起点重新跑一段动画 → 视觉上闪回。修复: 回调不再重置 scrollLeft, 改为 `snap(0,0)` 按已到达的目标位置吸附(避免速度重复计算导致多翻一页)。
+  - 该修复上线后用户仍看到闪回: 静态站对同 URL 的 600s 边缘缓存导致浏览器继续执行旧 index.js；已在 template 给 style.css/page.js/index.js 加 `?v=1.46.3` 强制换 URL。以后改这三个文件必须同步升该版本号。
