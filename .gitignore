@@ -23,3 +23,6 @@ worker-configuration.d.ts
 
 # safe-delete 回收站垃圾目录
 .Trash-*/
+
+# CodeBuddy attachments
+/.codebuddy/
