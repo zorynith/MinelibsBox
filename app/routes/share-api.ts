@@ -28,6 +28,7 @@ import JSZip from "jszip";
 import { readZipCentralDirectory } from "../lib/zip-central";
 import type { ZipCentralRangeResult } from "../lib/zip-central";
 import { safeZipEntryName, zipDecodeFileName, parseZipInnerPath } from "../lib/zip-path";
+import { applyEpubReaderCovers } from "../lib/file-thumb";
 import { nowSec, toUnix } from "../lib/time";
 import type { ShareRow } from "../lib/share";
 import {
@@ -767,7 +768,9 @@ shareApi.all("/share/get", async (c) => {
   const init = await initShare(c, params);
   if (!init.ok) return init.response;
   await incNumView(c.env.DB, init.share.shareID);
-  return c.json({ code: 1, data: await buildSharePageData(c.env, init.share, init.owner, init.source, init.storage) });
+  const data = await buildSharePageData(c.env, init.share, init.owner, init.source, init.storage);
+  if (data.sourceInfo) await applyEpubReaderCovers(c.env.DB, [data.sourceInfo as Record<string, any>], getAppHost(c));
+  return c.json({ code: 1, data });
 });
 
 // pathList - 目录浏览
@@ -815,6 +818,8 @@ shareApi.all("/share/pathList", async (c) => {
           canEdit,
         })
       );
+
+    await applyEpubReaderCovers(c.env.DB, fileList, getAppHost(c));
 
     const curRel = rel.replace(/\/+$/, "");
     const current = {

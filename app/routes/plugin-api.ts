@@ -18,7 +18,7 @@ import { detectLang, loadLangPack } from "../lib/i18n-lang";
 import { t } from "../lib/i18n";
 import { defaultPluginConfig, loadPluginLang, resolvePluginPackage } from "../lib/plugins";
 import { getFileMimeType, getUserFileKey, keyFromBase } from "../lib/r2";
-import { getShareByHash } from "../lib/share";
+import { getShareByHash, resolveShareStorage } from "../lib/share";
 import { getPluginMeta, getUserById, setPluginConfig, getAllUserOptions, deleteUserOption } from "../lib/db";
 import { AUTO_VIEWER_CAD_FONTS } from "../lib/autoviewer-fonts";
 import { md5, hmacMd5 } from "../lib/mcrypt";
@@ -342,24 +342,60 @@ async function renderEpubReader(c: any, params: { rawPath: string; fileName: str
   return c.body(html, 200, { ...HTML_HEADERS, "Cache-Control": "no-store" });
 }
 
+/** 外链分享文件字节 (封面用): 按分享者真实存储解析, 支持个人/部门/io/发布目录。 */
+async function readShareFileBytesForCover(env: Env, rawPath: string): Promise<ArrayBuffer | null> {
+  const m = rawPath.match(/^\{shareItemLink:([-\w]+)\}/);
+  if (!m) return null;
+  const share = await getShareByHash(env.DB, m[1]);
+  if (!share || share.isLink !== 1) return null;
+  const now = Math.floor(Date.now() / 1000);
+  if (share.timeTo && share.timeTo > 0 && share.timeTo < now) return null;
+  const rel = parseShareLinkRel(share, rawPath);
+  if (rel === null) return null;
+  const owner = (await getUserById(env.DB, share.userID)) as AuthUser | null;
+  if (!owner || (owner.status ?? 1) !== 1) return null;
+  const storage = await resolveShareStorage(env, owner, share);
+  if (!storage) return null;
+  const base = (storage.relPath || "").replace(/\/+$/, "");
+  const full = rel ? (base ? base + "/" + rel : rel) : base;
+  if (!full || full.endsWith("/")) return null;
+
+  if (!storage.source) {
+    const obj = await env.FILES.get(full).catch(() => null);
+    return obj ? await obj.arrayBuffer() : null;
+  }
+  const key = keyFromBase(storage.source.baseKey, full);
+  const s3 = s3ConfigOf(storage.source);
+  if (s3) {
+    const g = await s3.get(key).catch(() => null);
+    return g ? await new Response(g.body).arrayBuffer() : null;
+  }
+  const obj = await env.FILES.get(key).catch(() => null);
+  return obj ? await obj.arrayBuffer() : null;
+}
+
 /** 解析 epub 封面: 复刻 001 epubReaderPlugin::cover 的 cover.jpg / container.xml / opf 查找顺序。 */
 async function epubReaderCoverHandler(c: any): Promise<Response> {
   const rawPath = c.req.query("path") || "";
-  const user = c.get("currentUser") as AuthUser | undefined;
-  if (!user || !rawPath) return c.body("Invalid file path: " + rawPath, 200, { "Content-Type": "text/plain" });
+  if (!rawPath) return c.body("Invalid file path: " + rawPath, 200, { "Content-Type": "text/plain" });
 
-  const src = await resolveFileSource(c.env, user, rawPath);
-  if (!src.ok) return c.body("Invalid file path: " + rawPath, 200, { "Content-Type": "text/plain" });
-
-  const key = keyFromBase(src.source.baseKey, src.relPath);
-  const s3 = s3ConfigOf(src.source);
   let buf: ArrayBuffer | null = null;
-  if (s3) {
-    const g = await s3.get(key).catch(() => null);
-    if (g) buf = await new Response(g.body).arrayBuffer();
+  if (rawPath.startsWith("{shareItemLink:")) {
+    buf = await readShareFileBytesForCover(c.env, rawPath);
   } else {
-    const obj = await c.env.FILES.get(key).catch(() => null);
-    if (obj) buf = await obj.arrayBuffer();
+    const user = c.get("currentUser") as AuthUser | undefined;
+    if (!user) return c.body("Invalid file path: " + rawPath, 200, { "Content-Type": "text/plain" });
+    const src = await resolveFileSource(c.env, user, rawPath);
+    if (!src.ok) return c.body("Invalid file path: " + rawPath, 200, { "Content-Type": "text/plain" });
+    const key = keyFromBase(src.source.baseKey, src.relPath);
+    const s3 = s3ConfigOf(src.source);
+    if (s3) {
+      const g = await s3.get(key).catch(() => null);
+      if (g) buf = await new Response(g.body).arrayBuffer();
+    } else {
+      const obj = await c.env.FILES.get(key).catch(() => null);
+      if (obj) buf = await obj.arrayBuffer();
+    }
   }
   if (!buf) return c.body("Invalid file path: " + rawPath, 200, { "Content-Type": "text/plain" });
 

@@ -109,8 +109,7 @@ export async function applyEpubReaderCovers(
     if (String(item.ext || "").toLowerCase() !== "epub") continue;
     if (typeof item.size === "number" && item.size <= 0) continue;
     const itemPath = String(item.path || "");
-    // 分享路径 ({shareItemLink:...}) 不在本函数解析范围内, 避免注入必然 404 的封面。
-    if (!/^\{(?:source|block:safe|io):/i.test(itemPath)) continue;
+        if (!/^\{(?:source|block:safe|io|shareItemLink):/i.test(itemPath)) continue;
     const etag = `${item.size || 0}_${item.modifyTime || ""}`;
     item.fileThumb =
       `${appHost}index.php?plugin/epubReader/cover` +
