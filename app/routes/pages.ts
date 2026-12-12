@@ -38,7 +38,7 @@ async function serveIndex(c: Context<{ Bindings: Env }>) {
   // Static files are hosted on GitHub Pages (STATIC_HOST) in production;
   // without STATIC_HOST we fall back to "/" (ASSETS binding serves ./static at root).
   const staticPath = getStaticHost(c);
-  const version = "mb";
+  const version = "mb2";
 
   // 真实用户数（授权卡「已用用户数」）
   let userCount = 0;
