@@ -292,14 +292,6 @@ body{--_margin:50px !important;--_max-inline-size: 760px !important;}
 	right:inherit;width:var(--process-value);
 }
 
-@media screen and (max-width:768px){
-	#progress-slider,
-	#progress-slider::-webkit-slider-runnable-track,
-	#progress-slider::-webkit-slider-thumb{
-		appearance: auto;-webkit-appearance: auto;-moz-appearance: auto;
-	}
-}
-
 
 #progress-slider::-webkit-slider-runnable-track{
 	cursor: pointer;height: 16px;box-sizing: border-box;
