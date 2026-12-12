@@ -672,3 +672,4 @@ Entries discovered by the Agent during task execution should follow this format:
   - 移动端进度条与桌面不一致的根因: `style.css` 的 `@media (max-width:768px)` 把 `#progress-slider`/track/thumb 的 appearance 重置为 auto(原生控件)；删除该媒体查询后移动端复用同一套自定义细轨+蓝色圆点样式。
   - Foliate 水平翻页缓动: 只给 `<foliate-view>` 加 `animated` 不够，paginator 的 `hasAttribute("animated")` 读的是 renderer 自身；必须在创建 `foliate-paginator` 后同时 `renderer.setAttribute("animated","")`。动画为 300ms、ease-out(1-(1-e)^2)，作用于 next/prev/snap。
   - 开启 `animated` 后拖拽松手会闪回旧页: 官方 touchend 逻辑先 jQuery 120ms 动画到目标页, 回调里 `scrollLeft=a` 重置回起点再 `snap`, 而 animated 让 snap 从起点重新跑 300ms 动画 → 视觉上闪回。修复: 回调不再重置 scrollLeft, 改为 `snap(0,0)` 按已到达的目标位置吸附(避免速度重复计算导致多翻一页)。
+  - 该修复上线后用户仍看到闪回: 静态站对同 URL 的 600s 边缘缓存导致浏览器继续执行旧 index.js；已在 template 给 style.css/page.js/index.js 加 `?v=1.46.2` 强制换 URL。以后改这三个文件必须同步升该版本号。

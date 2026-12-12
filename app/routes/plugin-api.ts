@@ -339,7 +339,7 @@ async function renderEpubReader(c: any, params: { rawPath: string; fileName: str
     ["@@theme@@", jsDoubleEscape(theme)],
     ["@@lang@@", jsDoubleEscape(lang)],
   ]);
-  return c.body(html, 200, HTML_HEADERS);
+  return c.body(html, 200, { ...HTML_HEADERS, "Cache-Control": "no-store" });
 }
 
 /** 解析 epub 封面: 复刻 001 epubReaderPlugin::cover 的 cover.jpg / container.xml / opf 查找顺序。 */
