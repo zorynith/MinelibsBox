@@ -361,7 +361,9 @@ async function readShareFileBytesForCover(env: Env, rawPath: string): Promise<Ar
   if (!full || full.endsWith("/")) return null;
 
   if (!storage.source) {
-    const obj = await env.FILES.get(full).catch(() => null);
+    // 个人空间分享 storage.source 为 null 且 relPath 不含用户名; 发布临时目录已是完整 key。
+    const objKey = full.startsWith("__publish__/") ? full : getUserFileKey(owner.username, full);
+    const obj = await env.FILES.get(objKey).catch(() => null);
     return obj ? await obj.arrayBuffer() : null;
   }
   const key = keyFromBase(storage.source.baseKey, full);

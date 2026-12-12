@@ -674,3 +674,4 @@ Entries discovered by the Agent during task execution should follow this format:
   - 开启 `animated` 后拖拽松手会闪回旧页: 官方 touchend 逻辑先 jQuery 动画到目标页, 回调里 `scrollLeft=a` 重置回起点再 `snap`, 而 animated 让 snap 从起点重新跑一段动画 → 视觉上闪回。修复: 回调不再重置 scrollLeft, 改为 `snap(0,0)` 按已到达的目标位置吸附(避免速度重复计算导致多翻一页)。
   - 该修复上线后用户仍看到闪回: 静态站对同 URL 的 600s 边缘缓存导致浏览器继续执行旧 index.js；已在 template 给 style.css/page.js/index.js 加 `?v=1.46.5` 强制换 URL。以后改这三个文件必须同步升该版本号。
   - EPUB 文件类型图标改为 `static/images/file_icon/icon_file/epub.svg`（用户提供），旧 `epub.png` 已删除；`static/style/dist/main.css` 的 `.x-item-icon.x-epub` 指向新 SVG，epubReader `main.js` 不再覆盖 `.x-epub`（仅 mobi/azw/azw3/cbz/fb2/fbz/kf8 继续用插件 icon.png）。pages.ts 全局静态版本 `mb→mb2`，避免旧 main.css 缓存继续请求已删除的 epub.png。
+  - 分享封面另一个坑: `resolveShareStorage` 对个人空间分享返回 source=null 且 relPath 是 `/`/`/file.epub`（不含用户名），不能把拼接后的 full 直接当 R2 key；个人空间需 `getUserFileKey(owner.username, full)`，只有发布目录 (`__publish__/`) 才是完整 key。否则 cover 返回 Invalid file path，前端先闪一下图片再回退默认图标。
