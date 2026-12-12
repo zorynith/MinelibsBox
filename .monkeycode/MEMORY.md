@@ -666,5 +666,6 @@ Entries discovered by the Agent during task execution should follow this format:
   - 官方 app.php 的 `explorer.list.itemParse` 仍存在：列表 epub 项会带 `fileThumb=...?plugin/epubReader/cover&path=..&size=800&etag=<size>_<modifyTime>&actionToken=...`。demo 实测（demo/demo 登录，个人空间路径是 `{source:26}/`）上传 epub 后列表立即出现该字段。
   - worker 已补 `epubReaderCoverHandler`（JSZip 解析 container.xml→opf→cover-image/id=cover/meta cover/cover.jpg 兜底）与 `applyEpubReaderCovers`（在 `applyClientThumbCovers` 开头调用，独立于 fileThumb 开关）；登录态无需 actionToken，分享路径暂不注入封面。封面无 ImageMagick 缩放，直接回原图（等价 001 无缩略图组件时的回退）。
   - 图标改为 `static/images/icon.png`（用户提供，160px 红底开卷），package.json `source.icon` 与 main.js 的 `x-epub/x-mobi/...` 文件图标都指它；旧 icon.svg 及自写的 epub.min.js/jszip.min.js 已删除。
-  - 插件名走官方结构 `name:{{LNG['epubReader.meta.title']}}`，zh-CN `epubReader.meta.title` 改为「阅读」；en 保持官方 "Epub Reader"。
+  - 插件名走官方结构 `name:{{LNG['epubReader.meta.title']}}`，zh-CN 与 en 的 `epubReader.meta.title` 都改为「阅读」；未单独提供语言包的语种由 loadPluginLang 回退 en，因此全部语言显示「阅读」。
   - 验证：本地 `npm run build` + `wrangler dev --var STATIC_HOST:/`，Playwright 登录后打开 `index.php?plugin/epubReader&path={source:home}/testcover.epub&name=...&ext=epub`，应显示 Foliate 侧栏/封面/目录、`loading` 隐藏；列表 testcover.epub 的 fileThumb 返回 image/png 9855B。移动端 390px 无横向溢出。
+  - 封面响应使用 `Cache-Control: private, max-age=86400`，避免公共边缘缓存把私有文件封面缓存给未登录用户；OPF/container 解析同时兼容 `opf:` 命名空间前缀。

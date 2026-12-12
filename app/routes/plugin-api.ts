@@ -368,13 +368,13 @@ async function epubReaderCoverHandler(c: any): Promise<Response> {
   return new Response(cover.data, {
     headers: {
       "Content-Type": cover.type,
-      "Cache-Control": "public, max-age=86400",
+      "Cache-Control": "private, max-age=86400",
     },
   });
 }
 
 function epubAttr(tag: string, name: string): string {
-  const m = tag.match(new RegExp(name + "\\s*=\\s*[\"']([^\"']*)", "i"));
+  const m = tag.match(new RegExp("(?:^|\\s)" + name + "\\s*=\\s*[\"']([^\"']*)", "i"));
   return m ? m[1] : "";
 }
 
@@ -411,7 +411,7 @@ async function extractEpubCover(buf: ArrayBuffer): Promise<{ data: ArrayBuffer; 
 
   const container = await epubZipFile(zip, "META-INF/container.xml")?.async("string");
   if (container) {
-    const rootfile = container.match(/<rootfile\b[^>]*>/i);
+    const rootfile = container.match(/<(?:\w+:)?rootfile\b[^>]*>/i);
     if (rootfile) opfPath = epubAttr(rootfile[0], "full-path");
   }
   if (!opfPath) {
@@ -424,14 +424,14 @@ async function extractEpubCover(buf: ArrayBuffer): Promise<{ data: ArrayBuffer; 
     if (opf) {
       const baseDir = opfPath.includes("/") ? opfPath.slice(0, opfPath.lastIndexOf("/")) : "";
       const items: Array<Record<string, string>> = [];
-      for (const tag of opf.match(/<item\b[^>]*>/gi) || []) {
+      for (const tag of opf.match(/<(?:\w+:)?item\b[^>]*>/gi) || []) {
         items.push({
           id: epubAttr(tag, "id"),
           href: epubAttr(tag, "href"),
           properties: epubAttr(tag, "properties"),
         });
       }
-      const metaCover = (opf.match(/<meta\b[^>]*name\s*=\s*["']cover["'][^>]*>/i) || [])[0] || "";
+      const metaCover = (opf.match(/<(?:\w+:)?meta\b[^>]*name\s*=\s*["']cover["'][^>]*>/i) || [])[0] || "";
       const metaCoverID = metaCover ? epubAttr(metaCover, "content") : "";
 
       const push = (href: string) => {
