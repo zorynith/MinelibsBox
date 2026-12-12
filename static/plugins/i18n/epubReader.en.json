@@ -1,7 +1,4 @@
 {
-	"epubReader.meta.name": "EPUB Reader",
-	"epubReader.meta.title": "Read EPUB e-books online",
-	"epubReader.meta.desc": "Parse and read epub e-books with table of contents, page turning and progress",
-	"epubReader.tips.toc": "Contents",
-	"epubReader.tips.loadError": "Failed to load the e-book, please make sure it is a valid EPUB file"
+	"epubReader.meta.title": "Epub Reader",
+	"epubReader.meta.desc": "Epub Reader is a small reading software, which supports epub format e-books; can support the directory preview, chapter switching and other powerful features!"
 }

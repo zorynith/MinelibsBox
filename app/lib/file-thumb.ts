@@ -59,6 +59,9 @@ export async function applyClientThumbCovers(
   items: Array<Record<string, any> | null | undefined>,
   appHost: string
 ): Promise<void> {
+  // 001 epubReader 独立挂 itemParse, 不受 fileThumb 插件开关影响。
+  await applyEpubReaderCovers(db, items, appHost);
+
   let exts: Set<string> = CLIENT_SET;
   try {
     const metas = await getPluginMetaAll(db);
@@ -81,5 +84,36 @@ export async function applyClientThumbCovers(
     if (typeof item.size === "number" && item.size > MAX_CLIENT_THUMB_BYTES) continue;
     const query = `path=${encodeURIComponent(String(item.path || ""))}&etag=${item.modifyTime || ""}`;
     item.fileThumb = `${appHost}index.php?explorer/index/fileOut&${query}`;
+  }
+}
+
+/**
+ * 001 epubReaderPlugin::itemParse: epub 文件列表封面指向插件 cover 接口。
+ * 与 fileThumb 插件相互独立(001 两个插件各自挂 itemParse)。
+ */
+export async function applyEpubReaderCovers(
+  db: D1Database,
+  items: Array<Record<string, any> | null | undefined>,
+  appHost: string
+): Promise<void> {
+  try {
+    const metas = await getPluginMetaAll(db);
+    const meta = metas.get("epubReader");
+    if (meta && meta.status !== 1) return;
+  } catch {
+    /* 读配置失败时按启用处理 */
+  }
+
+  for (const item of items) {
+    if (!item || item.fileThumb || item.type !== "file") continue;
+    if (String(item.ext || "").toLowerCase() !== "epub") continue;
+    if (typeof item.size === "number" && item.size <= 0) continue;
+    const itemPath = String(item.path || "");
+    // 分享路径 ({shareItemLink:...}) 不在本函数解析范围内, 避免注入必然 404 的封面。
+    if (!/^\{(?:source|block:safe|io):/i.test(itemPath)) continue;
+    const etag = `${item.size || 0}_${item.modifyTime || ""}`;
+    item.fileThumb =
+      `${appHost}index.php?plugin/epubReader/cover` +
+      `&path=${encodeURIComponent(itemPath)}&size=800&etag=${encodeURIComponent(etag)}`;
   }
 }

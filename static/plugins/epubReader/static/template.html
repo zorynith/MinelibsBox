@@ -1,143 +1,90 @@
 <!DOCTYPE html>
-<html>
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>@@titleHtml@@</title>
-<style>
-	html,body{margin:0;height:100%;overflow:hidden;}
-	.epubReader-box{display:flex;flex-direction:column;height:100%;background:#fff;overflow:hidden;}
-	.epubReader-bar{flex:0 0 40px;display:flex;align-items:center;gap:8px;padding:0 10px;
-		border-bottom:1px solid #eee;font-size:13px;color:#666;}
-	.epubReader-bar a{cursor:pointer;padding:2px 8px;border-radius:4px;user-select:none;}
-	.epubReader-bar a:hover{background:#f2f2f2;}
-	.epubReader-title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#333;}
-	.epubReader-body{flex:1 1 auto;display:flex;min-height:0;overflow:hidden;}
-	.epubReader-toc{flex:0 0 220px;overflow-y:auto;overflow-x:hidden;border-right:1px solid #eee;padding:8px;
-		font-size:13px;display:none;}
-	.epubReader-toc.open{display:block;}
-	.epubReader-toc a{display:block;padding:4px 6px;color:#444;border-radius:3px;text-decoration:none;}
-	.epubReader-toc a:hover{background:#f5f5f5;}
-	.epubReader-view{flex:1 1 auto;min-width:0;min-height:0;position:relative;overflow:hidden;}
-</style>
+	<meta charset="utf-8">
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+	<meta http-equiv="Cache-Control" content="no-transform" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, shrink-to-fit=no" />
+	<meta name="renderer" content="webkit">
+	<meta name="format-detection" content="telephone=no" />
+	<meta name="format-detection" content="email=no" />
+	<title>@@titleHtml@@</title>
 </head>
 <body>
-<div class="epubReader-box">
-	<div class="epubReader-bar">
-		<a class="epubReader-prev">&#8249;</a>
-		<span class="epubReader-title">@@fileNameHtml@@</span>
-		<span class="epubReader-percent"></span>
-		<a class="epubReader-toc-btn">@@lngTocHtml@@</a>
-		<a class="epubReader-next">&#8250;</a>
-	</div>
-	<div class="epubReader-body">
-		<div class="epubReader-toc"></div>
-		<div class="epubReader-view"></div>
-	</div>
+
+<input type="file" id="file-input" hidden>
+<div id="drop-target" class="filter"><button id="file-button">choose a file</button></div>
+<div id="dimming-overlay" aria-hidden="true"></div>
+<div id="side-bar">
+    <div id="side-bar-header">
+        <img id="side-bar-cover">
+        <div>
+            <h1 id="side-bar-title"></h1>
+            <p id="side-bar-author"></p>
+        </div>
+    </div>
+    <div id="toc-view"></div>
 </div>
-<script src="@@pluginHost@@static/lib/jszip.min.js"></script>
-<script src="@@pluginHost@@static/lib/epub.min.js"></script>
-<script>
-(function(){
-	var fileUrl = '@@fileUrlJs@@';
-	var lngLoadError = '@@lngLoadErrorJs@@';
+<div id="header-bar" class="toolbar">
+    <button id="side-bar-button" aria-label="Show sidebar">
+        <svg class="icon" width="24" height="24" aria-hidden="true">
+            <path d="M 4 6 h 16 M 4 12 h 16 M 4 18 h 16"/>
+        </svg>
+    </button>
+    <div id="menu-button" class="menu-container">
+        <button aria-label="Show settings" aria-haspopup="true">
+            <svg class="icon" width="24" height="24" aria-hidden="true">
+                <path d="M5 12.7a7 7 0 0 1 0-1.4l-1.8-2 2-3.5 2.7.5a7 7 0 0 1 1.2-.7L10 3h4l.9 2.6 1.2.7 2.7-.5 2 3.4-1.8 2a7 7 0 0 1 0 1.5l1.8 2-2 3.5-2.7-.5a7 7 0 0 1-1.2.7L14 21h-4l-.9-2.6a7 7 0 0 1-1.2-.7l-2.7.5-2-3.4 1.8-2Z"/>
+                <circle cx="12" cy="12" r="3"/>
+            </svg>
+        </button>
+    </div>
+</div>
+<div id="nav-bar" class="toolbar">
+    <button id="left-button" aria-label="Go left">
+        <svg class="icon" width="24" height="24" aria-hidden="true">
+            <path d="M 15 6 L 9 12 L 15 18"/>
+        </svg>
+    </button>
+    <input id="progress-slider" type="range" min="0" max="1" step="any" list="tick-marks">
+    <datalist id="tick-marks"></datalist>
+    <button id="right-button" aria-label="Go right">
+        <svg class="icon" width="24" height="24" aria-hidden="true">
+            <path d="M 9 6 L 15 12 L 9 18"/>
+        </svg>
+    </button>
+</div>
 
-	var $title = document.querySelector('.epubReader-title');
-	var $percent = document.querySelector('.epubReader-percent');
-	var $toc = document.querySelector('.epubReader-toc');
-	var $tocBtn = document.querySelector('.epubReader-toc-btn');
-	var view = document.querySelector('.epubReader-view');
 
-	var escapeHtml = function(str){
-		return String(str == null ? '' : str)
-			.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-			.replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-	};
-	var tips = function(text){
-		view.innerHTML = '<div style="padding:20px;color:#999;">'
-			+ escapeHtml(text || lngLoadError) + '</div>';
-	};
-
-	var rendition = null;
-	var book = null;
-	if(typeof window.ePub !== 'function'){ tips(); return; }
-
-	// epub.js 按容器实际像素宽高分栏; 容器尺寸变化(展开/关闭目录、窗口缩放)后
-	// 必须调 rendition.resize() 重新分页, 否则仍按旧宽度分栏, 翻页偏移量与可视区
-	// 不一致, 表现为内容错位。epub.js 只在 window resize 时自动重排, 目录展开
-	// 并不触发 window resize, 因此这里用 ResizeObserver 显式处理。
-	var lastSize = { width:0, height:0 };
-	var resizeTimer = null;
-	var measure = function(){
-		var rect = view.getBoundingClientRect();
-		return { width:Math.floor(rect.width), height:Math.floor(rect.height) };
-	};
-	var applySize = function(){
-		if(!rendition){ return; }
-		var size = measure();
-		if(size.width < 40 || size.height < 40){ return; }
-		if(size.width === lastSize.width && size.height === lastSize.height){ return; }
-		lastSize = size;
-		try{ rendition.resize(size.width,size.height); }catch(e){}
-	};
-	var scheduleSize = function(){
-		clearTimeout(resizeTimer);
-		resizeTimer = setTimeout(applySize,120);
-	};
-
-	try{
-		book = window.ePub(fileUrl);
-	}catch(e){ tips(); return; }
-
-	var startSize = measure();
-	try{
-		rendition = book.renderTo(view,{
-			width:Math.max(1,startSize.width),
-			height:Math.max(1,startSize.height),
-			flow:'paginated',
-			spread:'none'
-		});
-	}catch(e){ tips(); return; }
-	lastSize = startSize;
-
-	rendition.display().catch(function(){ tips(); });
-
-	if(window.ResizeObserver){
-		new ResizeObserver(scheduleSize).observe(view);
+<div class="loading"><div class="img"><div class="text">@@lngLoadingHtml@@</div></div></div>
+<style>
+	#drop-target{display:none;}
+	.loading{background:#fff;position: absolute;top:0;left:0;right:0;bottom:0;z-index:9999;}
+	.loading .img{
+		position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+		width:64px;height:64px;text-align: center;border-radius: 6px;
+		background: #fff url("@@staticPath@@images/common/loading-pin3.gif") no-repeat 50% 40%;
+		background-size: 24px;box-shadow: 0 4px 20px #00000010;
 	}
-	window.addEventListener('resize',scheduleSize);
+	.loading .text{white-space:nowrap;font-size:10px;position:absolute;bottom:5px;left:4px;right:4px;text-align:center;opacity:0.5;}
+	#loader img{width: 24px;height: 24px;margin-top: 11px;}
+</style>
 
-	rendition.on('relocated',function(location){
-		var percent = location && location.start && location.start.percentage;
-		$percent.textContent = percent ? Math.round(percent * 100) + '%' : '';
-	});
-
-	document.querySelector('.epubReader-prev').addEventListener('click',function(){ rendition.prev(); });
-	document.querySelector('.epubReader-next').addEventListener('click',function(){ rendition.next(); });
-	$tocBtn.addEventListener('click',function(){ $toc.classList.toggle('open'); });
-
-	book.loaded.navigation.then(function(nav){
-		var html = '';
-		(nav.toc || []).forEach(function(item){
-			var pad = item.level ? (item.level - 1) * 12 : 0;
-			html += '<a href="javascript:;" data-href="' + escapeHtml(item.href) + '"'
-				+ ' style="padding-left:' + (6 + pad) + 'px;">'
-				+ escapeHtml(item.label) + '</a>';
-		});
-		$toc.innerHTML = html;
-		Array.prototype.forEach.call($toc.querySelectorAll('a'),function(link){
-			link.addEventListener('click',function(){
-				rendition.display(this.getAttribute('data-href'));
-			});
-		});
-		if(!html){ $tocBtn.style.display = 'none'; }
-	}).catch(function(){});
-
-	book.ready.then(function(){
-		var meta = book.packaging && book.packaging.metadata;
-		if(meta && meta.title){ $title.textContent = meta.title; }
-	}).catch(function(){});
-})();
+<script type="text/javascript"> 
+	var kodSdkConfig = {api:'@@appHost@@',pluginApi:"@@pluginApi@@",cdn:'@@staticPath@@'};
+	var kodTheme   = "@@theme@@";
+	var appOptions = {
+		filePath:"@@fileUrlJs@@",
+		appStatic:"@@pluginHost@@static/foliate/",
+		lang:'@@lang@@',
+		theme:"@@theme@@", // dark-mode/auto/light-mode
+	};
 </script>
+
+<script src="@@staticPath@@app/dist/sdk.js"></script>
+<link rel="stylesheet" href="@@pluginHost@@static/app/style.css">
+<script src="@@pluginHost@@static/app/page.js"></script>
+<script src="@@pluginHost@@static/app/index.js"></script>
+<!-- <script src="/kod/doc/js/ebook/dev/reader.js?v=<?php echo time();?>" type="module"></script> -->
+<!-- <script src="/kod/doc/js/ebook/dist/index.js?v=<?php echo time();?>"></script> -->
 </body>
-</html>

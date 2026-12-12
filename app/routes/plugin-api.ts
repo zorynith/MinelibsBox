@@ -10,6 +10,7 @@
  * file URL, file name and the correct static asset base paths.
  */
 import { Hono } from "hono";
+import JSZip from "jszip";
 import { authRequired } from "../lib/auth";
 import type { AuthUser } from "../lib/auth";
 import { getAppHost, getStaticHost } from "../lib/user-system";
@@ -301,27 +302,185 @@ async function renderPdfjs(c: any, params: { rawPath: string; fileName: string; 
   return c.body(html, 200, { "Content-Type": "text/html; charset=utf-8" });
 }
 
+/** 转义为双引号 JS 字符串字面量内容。 */
+function jsDoubleEscape(s: string): string {
+  return JSON.stringify(s).slice(1, -1);
+}
+
 /** 001 epubReader: 服务端渲染阅读页, 由 core.openFile 以 iframe(弹窗)或新窗口打开。 */
-async function renderEpubReader(c: any, params: { rawPath: string; fileName: string; staticPath: string; lang: string }) {
-  const { rawPath, fileName, staticPath, lang } = params;
+async function renderEpubReader(c: any, params: { rawPath: string; fileName: string; appHost: string; staticPath: string; lang: string }) {
+  const { rawPath, fileName, appHost, staticPath, lang } = params;
   const tpl = await loadTemplate(c.env.ASSETS, "plugins/epubReader/static/template.html");
   if (!tpl) return c.json({ code: false, data: "epubReader template not found" });
 
   const lng = await loadPluginLang(c.env.ASSETS, "epubReader", lang);
-  const title = lng["epubReader.meta.name"] || "EPUB 阅读器";
-  const lngToc = lng["epubReader.tips.toc"] || "目录";
-  const lngLoadError = lng["epubReader.tips.loadError"] || "电子书加载失败，请确认文件格式为有效的 EPUB";
+  const global = await loadLangPack(c.env.ASSETS, lang);
+  const title = lng["epubReader.meta.title"] || "阅读";
+  const lngLoading = global?.["explorer.wordLoading"] || "加载中...";
+
+  let theme = "auto";
+  const curUser = c.get("currentUser") as AuthUser | undefined;
+  if (curUser) {
+    const opts = await getAllUserOptions(c.env.DB, Number(curUser.id));
+    if (opts.theme) theme = opts.theme;
+  }
+
   const pluginHost = `${staticPath}plugins/epubReader/`;
+  const pluginApi = `${appHost}index.php?plugin/epubReader`;
 
   const html = replaceAll(tpl, [
-    ["@@titleHtml@@", htmlEscape(title)],
-    ["@@fileNameHtml@@", htmlEscape(fileName)],
-    ["@@fileUrlJs@@", jsEscape(fileOutRel(rawPath))],
-    ["@@lngLoadErrorJs@@", jsEscape(lngLoadError)],
-    ["@@lngTocHtml@@", htmlEscape(lngToc)],
+    ["@@titleHtml@@", htmlEscape(fileName || title)],
+    ["@@lngLoadingHtml@@", htmlEscape(lngLoading)],
+    ["@@fileUrlJs@@", jsDoubleEscape(fileOutUrl(appHost, rawPath))],
     ["@@pluginHost@@", pluginHost],
+    ["@@pluginApi@@", pluginApi],
+    ["@@staticPath@@", staticPath],
+    ["@@appHost@@", appHost],
+    ["@@theme@@", jsDoubleEscape(theme)],
+    ["@@lang@@", jsDoubleEscape(lang)],
   ]);
   return c.body(html, 200, HTML_HEADERS);
+}
+
+/** 解析 epub 封面: 复刻 001 epubReaderPlugin::cover 的 cover.jpg / container.xml / opf 查找顺序。 */
+async function epubReaderCoverHandler(c: any): Promise<Response> {
+  const rawPath = c.req.query("path") || "";
+  const user = c.get("currentUser") as AuthUser | undefined;
+  if (!user || !rawPath) return c.body("Invalid file path: " + rawPath, 200, { "Content-Type": "text/plain" });
+
+  const src = await resolveFileSource(c.env, user, rawPath);
+  if (!src.ok) return c.body("Invalid file path: " + rawPath, 200, { "Content-Type": "text/plain" });
+
+  const key = keyFromBase(src.source.baseKey, src.relPath);
+  const s3 = s3ConfigOf(src.source);
+  let buf: ArrayBuffer | null = null;
+  if (s3) {
+    const g = await s3.get(key).catch(() => null);
+    if (g) buf = await new Response(g.body).arrayBuffer();
+  } else {
+    const obj = await c.env.FILES.get(key).catch(() => null);
+    if (obj) buf = await obj.arrayBuffer();
+  }
+  if (!buf) return c.body("Invalid file path: " + rawPath, 200, { "Content-Type": "text/plain" });
+
+  const cover = await extractEpubCover(buf).catch(() => null);
+  if (!cover) return c.body("not found!", 200, { "Content-Type": "text/plain" });
+  return new Response(cover.data, {
+    headers: {
+      "Content-Type": cover.type,
+      "Cache-Control": "public, max-age=86400",
+    },
+  });
+}
+
+function epubAttr(tag: string, name: string): string {
+  const m = tag.match(new RegExp(name + "\\s*=\\s*[\"']([^\"']*)", "i"));
+  return m ? m[1] : "";
+}
+
+function epubJoinPath(baseDir: string, href: string): string {
+  let hrefDecoded = href;
+  try {
+    hrefDecoded = decodeURIComponent(href);
+  } catch {
+    hrefDecoded = href;
+  }
+  const parts = (baseDir ? baseDir + "/" : "") + hrefDecoded;
+  const out: string[] = [];
+  for (const part of parts.split("/")) {
+    if (!part || part === ".") continue;
+    if (part === "..") out.pop();
+    else out.push(part);
+  }
+  return out.join("/");
+}
+
+function epubZipFile(zip: JSZip, path: string): JSZip.JSZipObject | null {
+  const direct = zip.file(path);
+  if (direct) return direct;
+  const lower = path.toLowerCase();
+  const hit = Object.keys(zip.files).find((k) => k.toLowerCase() === lower);
+  return hit ? zip.file(hit) : null;
+}
+
+async function extractEpubCover(buf: ArrayBuffer): Promise<{ data: ArrayBuffer; type: string } | null> {
+  const zip = await JSZip.loadAsync(buf);
+
+  const candidates: string[] = [];
+  let opfPath = "";
+
+  const container = await epubZipFile(zip, "META-INF/container.xml")?.async("string");
+  if (container) {
+    const rootfile = container.match(/<rootfile\b[^>]*>/i);
+    if (rootfile) opfPath = epubAttr(rootfile[0], "full-path");
+  }
+  if (!opfPath) {
+    const hit = Object.keys(zip.files).find((k) => /\.opf$/i.test(k));
+    if (hit) opfPath = hit;
+  }
+
+  if (opfPath) {
+    const opf = await epubZipFile(zip, opfPath)?.async("string");
+    if (opf) {
+      const baseDir = opfPath.includes("/") ? opfPath.slice(0, opfPath.lastIndexOf("/")) : "";
+      const items: Array<Record<string, string>> = [];
+      for (const tag of opf.match(/<item\b[^>]*>/gi) || []) {
+        items.push({
+          id: epubAttr(tag, "id"),
+          href: epubAttr(tag, "href"),
+          properties: epubAttr(tag, "properties"),
+        });
+      }
+      const metaCover = (opf.match(/<meta\b[^>]*name\s*=\s*["']cover["'][^>]*>/i) || [])[0] || "";
+      const metaCoverID = metaCover ? epubAttr(metaCover, "content") : "";
+
+      const push = (href: string) => {
+        if (!href) return;
+        const p = epubJoinPath(baseDir, href);
+        if (p && !candidates.includes(p)) candidates.push(p);
+      };
+      for (const item of items) {
+        if (/\bcover-image\b/i.test(item.properties)) push(item.href);
+      }
+      if (metaCoverID) {
+        const item = items.find((x) => x.id === metaCoverID);
+        if (item) push(item.href);
+      }
+      for (const item of items) {
+        if (item.id.toLowerCase() === "cover") push(item.href);
+      }
+      for (const item of items) {
+        if (/cover\.(jpe?g|png|gif|webp|bmp|svg)$/i.test(item.href)) push(item.href);
+      }
+      for (const rel of ["images/cover.jpg", "cover.jpg", "OEBPS/images/cover.jpg", "OEBPS/Images/cover.jpg"]) {
+        const p = epubJoinPath(baseDir, rel);
+        if (!candidates.includes(p)) candidates.push(p);
+      }
+    }
+  }
+  for (const rel of ["images/cover.jpg", "cover.jpg", "OEBPS/images/cover.jpg", "OEBPS/Images/cover.jpg"]) {
+    if (!candidates.includes(rel)) candidates.push(rel);
+  }
+
+  const mimeOf = (name: string): string => {
+    const ext = (name.split(".").pop() || "").toLowerCase();
+    if (ext === "jpg" || ext === "jpeg") return "image/jpeg";
+    if (ext === "png") return "image/png";
+    if (ext === "gif") return "image/gif";
+    if (ext === "webp") return "image/webp";
+    if (ext === "bmp") return "image/bmp";
+    if (ext === "svg") return "image/svg+xml";
+    return getFileMimeType(name) || "application/octet-stream";
+  };
+
+  for (const path of candidates) {
+    const file = epubZipFile(zip, path);
+    if (!file || file.dir) continue;
+    const data = await file.async("arraybuffer");
+    if (data.byteLength < 100) continue;
+    return { data, type: mimeOf(file.name) };
+  }
+  return null;
 }
 
 /** 001 officeViewer::allowExt: 各打开方式支持的文件格式来自 config[type+'FileExt'] */
@@ -1926,7 +2085,8 @@ async function pluginHandler(c: any) {
   }
 
   if (name === "epubReader") {
-    return renderEpubReader(c, { rawPath, fileName, staticPath, lang });
+    if (act === "cover") return epubReaderCoverHandler(c);
+    return renderEpubReader(c, { rawPath, fileName, appHost, staticPath, lang });
   }
 
   if (name === "officeViewer") {

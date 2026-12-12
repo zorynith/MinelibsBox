@@ -1,14 +1,18 @@
 {
 	"id":"epubReader",
-	"name":"{{LNG['epubReader.meta.name']}}",
-	"title":"{{LNG['epubReader.meta.title']}}",
+	"name":"{{LNG['epubReader.meta.title']}}",
+	"title":"",
 	"version":"1.46",
 	"source":{
-		"className":"font-icon ri-book-open-line bg-orange-6"
+		"icon":"{{pluginHost}}static/images/icon.png",
+		"screenshoot":[
+			"{{pluginHost}}static/images/screenshot1.png",
+			"{{pluginHost}}static/images/screenshot2.png"
+		]
 	},
 	"category":"tools,file",
 	"description":"{{LNG['epubReader.meta.desc']}}",
-	"keywords":"epub,ebook",
+	"keywords":"",
 	"auther":{
 		"copyright":"kodcloud.",
 		"homePage":"http://www.kodcloud.com"
