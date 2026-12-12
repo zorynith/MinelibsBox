@@ -653,3 +653,18 @@ Entries discovered by the Agent during task execution should follow this format:
   - 静态站(EdgeOne)对同一 URL 的 600s 缓存是**边缘节点各自计算**: 改完脚本后 `curl '...coverConvert.js?v=mb'` 可能已是新版, 但浏览器命中的节点仍旧, 页面照旧执行旧逻辑(典型表现: 修好的代码线上「没生效」)。解法是改 URL: `pages.ts` 里给 coverConvert.js 单独用 `?v=${version}2`, 不要再共用 `?v=mb`。
   - 验证链路(可复用): Playwright chromium 在 `/root/.cache/ms-playwright/chromium-1148/chrome-linux/chrome`, `--headless=new --remote-debugging-port=<p> --user-data-dir=<tmp>`; 配 `/tmp/tt/cdp2.mjs`(设 cookie→navigate→Runtime.evaluate, awaitPromise) 直接在线上页面调 `window.coverConvertUrl(url)` 比对; 本地复现用 `python3 -m http.server` + `page/photo.heic`(1.35MB HDR 样本) + 手动构造 `.path-ico/.picture/img.lazyload-ready` 验证 DOM 接管。
   - 体积取舍: heic-to 3.2MB > heic2any 1.35MB, 只在首次遇到 HEIC 时懒加载一次; 若以后要省流量, 可考虑外置 wasm 的 libheif 构建而非内联。
+
+[Project Knowledge Summary]
+- Date: 2026-12-12
+- Context: Discovered by Agent while 按官方 1.46 补齐 epubReader（图标/名称/阅读器 UI/封面）
+- Category: Implementation Details / Troubleshooting & Debugging
+- Instructions:
+  - 官方 demo 的插件目录列表 403，但**已知文件名可直接 GET**；`php/template.html`、`static/app/{style.css,page.js,index.js}`、`static/images/{icon.svg,screenshot1.png,screenshot2.png}` 均可从 `http://demo.kodcloud.com/plugins/epubReader/...` 下载；`i18n/*.php` 会被执行返回空，需用镜像或运行时语言包取值。
+  - 1.46 与旧镜像 (v1.36) 是两套实现：1.36 用 static/epub + static/app/page.js（epub.js reader.min.js），1.46 改为 **static/app/{index.js(328KB, 内置 Foliate),page.js,style.css} + php/template.html**；当前 worker 原先是自写的精简 epub.js 模板，已整体替换为 1.46 结构。
+  - 1.46 模板占位符：fileName/APP_HOST/pluginHost/pluginApi/fileUrl/STATIC_PATH/I18n::getType()/userOption theme；worker 侧用 `@@...@@` 替换。`kodSdkConfig` 必须补 `cdn:'@@staticPath@@'`，否则 sdk.css 404（与其它插件页同一坑）。
+  - `filePath` 必须传**绝对 URL** (`fileOutUrl(appHost,rawPath)`)，Foliate 内部 `new URL()` 不接受根相对路径；传 `fileOutRel` 会报 Invalid URL 且 loading 不消失。
+  - 官方 app.php 的 `explorer.list.itemParse` 仍存在：列表 epub 项会带 `fileThumb=...?plugin/epubReader/cover&path=..&size=800&etag=<size>_<modifyTime>&actionToken=...`。demo 实测（demo/demo 登录，个人空间路径是 `{source:26}/`）上传 epub 后列表立即出现该字段。
+  - worker 已补 `epubReaderCoverHandler`（JSZip 解析 container.xml→opf→cover-image/id=cover/meta cover/cover.jpg 兜底）与 `applyEpubReaderCovers`（在 `applyClientThumbCovers` 开头调用，独立于 fileThumb 开关）；登录态无需 actionToken，分享路径暂不注入封面。封面无 ImageMagick 缩放，直接回原图（等价 001 无缩略图组件时的回退）。
+  - 图标改为 `static/images/icon.png`（用户提供，160px 红底开卷），package.json `source.icon` 与 main.js 的 `x-epub/x-mobi/...` 文件图标都指它；旧 icon.svg 及自写的 epub.min.js/jszip.min.js 已删除。
+  - 插件名走官方结构 `name:{{LNG['epubReader.meta.title']}}`，zh-CN `epubReader.meta.title` 改为「阅读」；en 保持官方 "Epub Reader"。
+  - 验证：本地 `npm run build` + `wrangler dev --var STATIC_HOST:/`，Playwright 登录后打开 `index.php?plugin/epubReader&path={source:home}/testcover.epub&name=...&ext=epub`，应显示 Foliate 侧栏/封面/目录、`loading` 隐藏；列表 testcover.epub 的 fileThumb 返回 image/png 9855B。移动端 390px 无横向溢出。
