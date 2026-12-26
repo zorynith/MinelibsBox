@@ -44,6 +44,7 @@ import { checkAllowPassword, folderPasswordNeed, folderPasswordChildNeed, parent
 import { t } from "../lib/i18n";
 import { nowSec, toUnix } from "../lib/time";
 import { safeZipEntryName, zipDecodeFileName, parseZipInnerPath } from "../lib/zip-path";
+import { decodeBytesToUtf8, encodeUtf8ToBytes } from "../lib/charset";
 
 export { nowSec, toUnix };
 
@@ -4225,7 +4226,7 @@ async function editorFileGetHandler(c: AppContext) {
     const r = await readZipInnerEntry(c, user, zipInner.zipPath, zipInner.indexArray);
     if (!r) return c.json({ code: false, data: "common.pathNotExists" });
     const name = zipInner.name || r.name;
-    const content = new TextDecoder().decode(r.content);
+    const { content, charset } = decodeBytesToUtf8(new Uint8Array(r.content), params.charset);
     return c.json({
       code: true,
       data: {
@@ -4234,7 +4235,7 @@ async function editorFileGetHandler(c: AppContext) {
         pathDisplay: name,
         ext: name.includes(".") ? name.split(".").pop()!.toLowerCase() : "",
         size: r.content.byteLength,
-        charset: "utf-8",
+        charset,
         base64: "0",
         pageInfo: { page: 1, pageNum: 1, pageTotal: 1 },
         content,
@@ -4254,7 +4255,7 @@ async function editorFileGetHandler(c: AppContext) {
   if (!bytes) return c.json({ code: false, data: "common.pathNotExists" });
 
   const name = path.split("/").filter(Boolean).pop() || path;
-  const content = new TextDecoder().decode(bytes);
+  const { content, charset } = decodeBytesToUtf8(bytes, params.charset);
   return c.json({
     code: true,
     data: {
@@ -4263,7 +4264,7 @@ async function editorFileGetHandler(c: AppContext) {
       pathDisplay: displayPath(path),
       ext: name.includes(".") ? name.split(".").pop()!.toLowerCase() : "",
       size: bytes.byteLength,
-      charset: "utf-8",
+      charset,
       base64: "0",
       pageInfo: { page: 1, pageNum: 1, pageTotal: 1 },
       content,
@@ -4299,7 +4300,12 @@ explorerApi.all("/editor/fileSave", async (c) => {
   if (!editAuth.ok) return c.json({ code: false, data: editAuth.error });
   // 001 IO::setContent: 保存前把旧内容写入历史版本
   await saveFileHistory(c, src.source, src.relPath, path, user.id);
-  const okWrite = await writeObject(c, src.source, src.relPath, content, "text/plain; charset=utf-8");
+  // 001 editor/fileSave: $charset = $charsetSave ? $charsetSave : $charset; 再转回目标编码写入
+  const saveCharset = typeof params.charsetSave === "string" && params.charsetSave
+    ? params.charsetSave
+    : (typeof params.charset === "string" ? params.charset : "");
+  const saveBytes = encodeUtf8ToBytes(content, saveCharset);
+  const okWrite = await writeObject(c, src.source, src.relPath, saveBytes, "text/plain; charset=utf-8");
   if (!okWrite) return c.json({ code: false, data: "保存失败" });
   await addAuditLog(c.env.DB, "editorSave", user.id, path, null, null, null);
   invalidateSpaceUsageByBase(src.source.baseKey);

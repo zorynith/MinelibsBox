@@ -12,7 +12,9 @@
     "typecheck": "npm run cf-typegen && tsc -b"
   },
   "dependencies": {
+    "buffer": "^6.0.3",
     "hono": "^4.8.5",
+    "iconv-lite": "^0.7.3",
     "jszip": "^3.10.1"
   },
   "devDependencies": {
