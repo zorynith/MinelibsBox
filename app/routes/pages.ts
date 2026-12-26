@@ -96,7 +96,7 @@ async function serveIndex(c: Context<{ Bindings: Env }>) {
     }
     .bg-black .loading-body div,.dark-mode .loading-body div{
       width:36px;height:36px;
-      background-image:url("${linkHref("images/common/loading-pin3-dark.gif")}");
+      background-image:url("${linkHref("images/common/loading.webp")}");
     }
   </style>
 
