@@ -1062,7 +1062,7 @@ async function renderAdminer(c: any, appHost: string, staticPath: string): Promi
 <script>(function(){var t=${JSON.stringify(theme)};var d=t==="dark-mode"||(t==="auto"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(d)document.documentElement.className+=" dark-mode";})();</script>
 <link rel="stylesheet" href="${pluginHost}adminer/adminer.css?v=${adminerVer}">
 <link rel="stylesheet" href="${staticPath}style/lib/font-icon/style.css">
-<link rel="stylesheet" href="${staticPath}style/dist/loading.css?v=2">
+<link rel="stylesheet" href="${staticPath}style/dist/loading.css?v=3">
 <style>
 .toggle-menu{position:fixed;left:272px;top:50%;bottom:auto;margin-top:0;transform:translateY(-50%);width:30px;height:42px;line-height:42px;text-align:center;color:#fff;background:rgba(63,87,111,0.6);border-radius:0 5px 5px 0;box-shadow:2px 0 8px rgba(0,0,0,0.1);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);cursor:pointer;z-index:100;opacity:0;transition:left .2s,opacity .2s,background .2s;}
 .toggle-menu:hover,.toggle-menu.toggle-visible{opacity:1;background:rgba(75,106,135,0.85);}
