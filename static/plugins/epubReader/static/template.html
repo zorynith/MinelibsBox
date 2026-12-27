@@ -84,6 +84,10 @@
 <script src="@@staticPath@@app/dist/sdk.js"></script>
 <link rel="stylesheet" href="@@pluginHost@@static/app/style.css?v=1.46.6">
 <script src="@@pluginHost@@static/app/page.js?v=1.46.6"></script>
+<script>
+if(!Object.groupBy){Object.groupBy=function(e,t){var n=Object.create(null),r=0;for(var o of e){var a=t(o,r++);Object.prototype.hasOwnProperty.call(n,a)?n[a].push(o):n[a]=[o]}return n}};
+if(!Map.groupBy){Map.groupBy=function(e,t){var n=new Map,r=0;for(var o of e){var a=t(o,r++),i=n.get(a);i?i.push(o):n.set(a,[o])}return n}};
+</script>
 <script src="@@pluginHost@@static/app/index.js?v=1.46.6"></script>
 <!-- <script src="/kod/doc/js/ebook/dev/reader.js?v=<?php echo time();?>" type="module"></script> -->
 <!-- <script src="/kod/doc/js/ebook/dist/index.js?v=<?php echo time();?>"></script> -->
