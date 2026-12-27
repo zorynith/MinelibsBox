@@ -1046,6 +1046,12 @@ async function renderAdminer(c: any, appHost: string, staticPath: string): Promi
   // 缓存版本号取插件版本: /static/* 响应是 immutable + 1 年缓存, 固定写死的 ?v=18 会让
   // 升级/回退后的 adminer.css 永远命中旧缓存(浏览器与边缘节点都不会重新拉取)。
   const adminerVer = (await loadPluginPackage(c.env.ASSETS, "adminer").catch(() => null))?.version || "0";
+  // loading 亮/暗色与主程序一致: 读取用户主题设置, auto 时按系统 prefers-color-scheme 决定
+  let theme = "auto";
+  try {
+    const row = await c.env.DB.prepare("SELECT value FROM user_option WHERE userID=? AND type='' AND key='theme'").bind(currentAdmin(c)!.id).first();
+    if (row && row.value) theme = String(row.value);
+  } catch {}
 
   const html = `<!doctype html>
 <html lang="en">
@@ -1053,9 +1059,10 @@ async function renderAdminer(c: any, appHost: string, staticPath: string): Promi
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Adminer</title>
+<script>(function(){var t=${JSON.stringify(theme)};var d=t==="dark-mode"||(t==="auto"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(d)document.documentElement.className+=" dark-mode";})();</script>
 <link rel="stylesheet" href="${pluginHost}adminer/adminer.css?v=${adminerVer}">
 <link rel="stylesheet" href="${staticPath}style/lib/font-icon/style.css">
-<link rel="stylesheet" href="${staticPath}style/dist/loading.css?v=1">
+<link rel="stylesheet" href="${staticPath}style/dist/loading.css?v=2">
 <style>
 .toggle-menu{position:fixed;left:272px;top:50%;bottom:auto;margin-top:0;transform:translateY(-50%);width:30px;height:42px;line-height:42px;text-align:center;color:#fff;background:rgba(63,87,111,0.6);border-radius:0 5px 5px 0;box-shadow:2px 0 8px rgba(0,0,0,0.1);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);cursor:pointer;z-index:100;opacity:0;transition:left .2s,opacity .2s,background .2s;}
 .toggle-menu:hover,.toggle-menu.toggle-visible{opacity:1;background:rgba(75,106,135,0.85);}
@@ -1086,7 +1093,6 @@ body #menu #dbNav .links a:hover{background:rgba(255,255,255,0.2);}
 #menu #tables{list-style:none;padding:0 !important;position:static !important;top:auto !important;bottom:auto !important;left:auto !important;right:auto !important;margin:0 !important;flex:1 1 auto;overflow-y:auto !important;width:100%;}
 #tabs{margin:10px 0 14px;}
 #adminerLoading{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9998;pointer-events:auto;}
-#adminerLoading .loading-mask{opacity:.45 !important;}
 .row-actions{white-space:nowrap;}
 .row-actions a{display:block;white-space:nowrap;line-height:1.9;}
 #page input[type=button]{margin:0 5px 6px 0;padding:5px 11px;border:1px solid #d0cdc4;border-radius:3px;background:#fff;color:#2c3e50;cursor:pointer;vertical-align:middle;}
@@ -1162,6 +1168,7 @@ function loadingStart(){
       box.appendChild(el);
     }
     el.querySelector('.loading-msg-title').textContent = t('loading');
+    el.querySelector('.loading-mask').style.opacity = '.45';
     el.style.display = 'block';
   }, 120);
 }
