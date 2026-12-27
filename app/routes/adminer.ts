@@ -1087,8 +1087,6 @@ body #menu #dbNav .links a:hover{background:rgba(255,255,255,0.2);}
 #tabs{margin:10px 0 14px;}
 #adminerLoading{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9998;pointer-events:auto;}
 #adminerLoading .loading-mask{opacity:.45 !important;}
-#adminerLoading .loading-msg-content{left:50%;top:50%;margin:0;transform:translate(-50%,-50%);width:100px;padding-bottom:10px;background:rgba(255,255,255,0.8);box-shadow:2px 4px 10px rgba(0,0,0,0.07);}
-#adminerLoading .loading-msg-box{margin:25px auto 6px auto;font-size:30px;}
 .row-actions{white-space:nowrap;}
 .row-actions a{display:block;white-space:nowrap;line-height:1.9;}
 #page input[type=button]{margin:0 5px 6px 0;padding:5px 11px;border:1px solid #d0cdc4;border-radius:3px;background:#fff;color:#2c3e50;cursor:pointer;vertical-align:middle;}
