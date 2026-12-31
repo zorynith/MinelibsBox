@@ -134,6 +134,7 @@ define(function(require, exports) {
 		player.jPlayer("play");
 		jPlayerBindControl($playerBox);
 		$playerBox.find('audio').attr('autoplay','autoplay').removeAttr('muted');
+		window.postMessage({type:'kodApp.videoLoadReady'},'*');
 		// plaryer.mute(false);//取消静音;兼容android;
 		if(window.kodApp && kodApp.mediaAutoPlay === false){player.jPlayer("pause");}
 		if(window.kodApp && kodApp.videoLoadSmall && isMovie){
@@ -375,7 +376,7 @@ define(function(require, exports) {
 				$.each(playList,function(i,val){
 					html += 
 					'<li class="item ripple-item">\
-						<span class="name">'+val.title+'</span>\
+						<span class="name">'+htmlEncode(val.title)+'</span>\
 						<div class="action-right">\
 							<span class="download"><i class="font-icon ri-download-fill-2"></i></span>\
 							<span class="remove"><i class="font-icon ri-close-line"></i></span>\
@@ -391,7 +392,7 @@ define(function(require, exports) {
 				player.find(".jPlayer-container").children().remove();
 				return;
 			}
-			$playBox.find('.item-title').html(playList[playCurrent].title);			
+			$playBox.find('.item-title').html(htmlEncode(playList[playCurrent].title));			
 			$playBox.find('.item').removeClass('this');
 			$playBox.find('.item:eq('+playCurrent+')').addClass('this');
 			colorful($playBox.find('.player-bg'));
