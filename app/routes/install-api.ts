@@ -193,8 +193,8 @@ export async function renderInstallPage(c: Context<{ Bindings: Env }>): Promise<
 	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 	<link head-type='kod' href="${staticPath}images/icon/fav.png" rel="icon" type="image/x-icon">
 	<title>${lng("common.copyright.name")}-${lng("common.install")}</title>
-	<link href="${staticPath}style/lib/main.css?v=mb5" rel='stylesheet'>
-	<link href="${staticPath}style/dist/main.css?v=mb5" rel='stylesheet'>
+	<link href="${staticPath}style/lib/main.css?v=mb6" rel='stylesheet'>
+	<link href="${staticPath}style/dist/main.css?v=mb6" rel='stylesheet'>
 	<link href="${installPath}static/index.css" rel='stylesheet'>
 </head>
 
