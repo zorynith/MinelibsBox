@@ -1,58 +1,56 @@
-kodReady.push(function() {
-    Events.bind('explorer.kodApp.before', function(appList) {
-        appList.push({
-            name: "drawio",
-            title: "{{LNG['drawio.meta.name']}}",
-            icon: '{{pluginHost}}static/images/icon.png',
-            ext: "{{config.fileExt}}",
-            sort: "{{config.fileSort}}",
-            callback: function() {
-                core.openFile('{{pluginApi}}', "{{config.openWith}}", _.toArray(arguments));
-            }
-        });
-    });
+kodReady.push(function(){
+	Events.bind('explorer.kodApp.before',function(appList){
+		appList.push({
+			name:'{{package.id}}',
+			title:'{{package.name}}',
+			ext:"{{config.fileExt}}",
+			sort:"{{config.fileSort}}",
+			icon:'{{pluginHost}}static/images/icon.png',
+			appFileEdit:true,appFileView:true,
+			callback:function(){
+				core.openFile('{{pluginApi}}',"{{config.openWith}}",_.toArray(arguments));
+			}
+		});
+		kodApp.appSupportSet('aceEditor','drawio,pos,vsd,vsdx,vdx,graphml');
+	});
+	Events.bind('explorer.lightApp.load',function(listData){
+		listData['{{package.id}}'] = {
+			name:"{{package.name}}",
+			desc:"{{package.description}}",
+			category:"{{package.category}}",
+			appUrl:'{{pluginApi}}',
+			openWith:"{{config.openWith}}",
+			icon:'{{pluginHost}}static/images/icon.png'
+		}
+	});
 
-    function inArray(arr, val) {
-        return arr.some(function(v) {
-            return val === v;
-        })
-    }
-    // 菜单：新建图表
-    var newDrawMenu = {
-        'newDraw': {
-            name: "{{LNG['drawio.file.name']}}",
-            className: "newDraw",
-            icon: "{{pluginHost}}static/images/drawio.png",
-            callback: function() {
-                //kodApp.pathAction.newFile('drawio');
-                if(typeof(kodApp.root.pathAction)=="undefined"){ 
-                    kodApp.pathAction.newFile('drawio');
-                } else {
-                    kodApp.root.pathAction.newFile('drawio');
-                }
-                //window.kodApp.root.pathAction.newFile('drawio');
-                //alert(kodApp.root.pathAction.makeParamItem().name);
-            }
-        }
-    }
-    function menuLoad(menu, menuType) {
-        if (menu.extendNewDraw) return;
-        $.contextMenu.menuAdd(newDrawMenu, menu, false, '.new-file-docx');
-        menu.extendNewDraw = true;
-    }
-    // 文件夹空白右键菜单
-    Events.bind('rightMenu.beforeShow@.menu-path-body', menuLoad);
-    // 桌面右键菜单
-    Events.bind('rightMenu.beforeShow@.menu-desktop', menuLoad);
-    // 本地路径目录空白右键菜单
-    Events.bind('rightMenu.beforeShow@.menu-path-guest-body', menuLoad);
-    // 工具栏“新建更多”菜单
-    Events.bind('rightMenu.beforeShow@.menu-toolbar-new-file-others', menuLoad);
-
-    // 文件列表图标: 001 drawio 插件通过 $.addStyle 注入 .x-item-icon.x-drawio,
-    // 否则 drawio/xml 文件图标会回退为默认白纸 icon。
-    // 文件图标使用 drawio.png(文档图标), 而非 icon.png(插件应用图标)。
-    $.addStyle("\
-    .x-item-icon.x-drawio{background-image:url('{{pluginHost}}static/images/drawio.png');}\
-    ");
+		
+	// 新建处理;
+	Events.bind('rightMenu.newFileAdd',function(menuList){
+		menuList.push({type:'drawio',name:'{{package.name}}',createOpen:1,appName:'{{package.id}}'});
+	});
+	Router.mapIframe({page:'{{package.id}}',title:'{{package.name}}',url:'{{pluginApi}}',ignoreLogin:1});
+	Events.bind('main.menu.loadBefore',function(listData){ //添加到左侧菜单栏
+		listData['{{package.id}}'] = {
+			name:"{{package.menu}}",
+			url:'{{pluginApi}}',
+			target:'{{config.openWith}}',
+			subMenu:'{{config.menuSubMenu}}',
+			menuAdd:'{{config.menuAdd}}',
+			icon:'{{pluginHost}}static/images/icon.png'
+			// icon:'ri-organization-chart bg-yellow-6'
+		}
+	});
+	
+	Events.bind('aceEditor.fileOpenModeInit',function(modeList){
+		var xml = 'drawio,vsd,vsdx,vdx,graphml'
+		modeList.xml = modeList.xml ? modeList.xml + ','+xml:xml;
+		modeList.json = modeList.json ? modeList.json + ',pos':'pos';
+	});
+	$.addStyle("\
+	.x-item-icon.x-pos{background-image:url('{{staticPath}}images/file_icon/icon_app/on.png');}\
+	.x-item-icon.x-xmind{background-image:url('{{pluginHost}}static/images/xmind.png');}\
+	.x-item-icon.x-graphml{background-image:url('{{pluginHost}}static/images/graphml.png');}\
+	.x-item-icon.x-drawio{background-image:url('{{pluginHost}}static/images/icon.png');}\
+	");
 });

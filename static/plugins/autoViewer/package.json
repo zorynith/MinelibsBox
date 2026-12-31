@@ -2,7 +2,7 @@
 	"id":"autoViewer",
 	"name":"{{LNG['autoViewer.meta.name']}}",
 	"title":"{{LNG['autoViewer.meta.title']}}",
-	"version":"1.11",
+	"version":"1.13",
 	"source":{
 		"icon":"{{pluginHost}}static/images/icon.svg",
 		"screenshoot":[
@@ -12,7 +12,7 @@
 			"{{pluginHost}}static/images/desc/4.png",
 		]
 	},
-	"category":"tools,file",
+	"category":"tools,company,file",
 	"description":"{{LNG['autoViewer.meta.desc']}}",
 	"keywords":"3d,cad,dwg,dxf,autoViewer",
 	"auther":{

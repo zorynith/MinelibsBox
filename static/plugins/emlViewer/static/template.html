@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>@@fileNameHtml@@</title>
+	<link rel="stylesheet" href="@@staticPath@@style/dist/sdk.css?v=mb8" type="text/css">
+</head>
+<body>
+<div class="emlViewer-box">
+	<div class="emlViewer-head"></div>
+	<div class="emlViewer-files" style="display:none;"></div>
+	<div class="emlViewer-body"></div>
+</div>
+<script>
+var kodSdkConfig={api:'@@appHost@@',pluginApi:'@@pluginApi@@'};
+</script>
+<script src="@@staticPath@@app/dist/vendor.js" type="text/javascript" charset="utf-8"></script>
+<script src="@@staticPath@@app/dist/sdk.js?v=mb8" type="text/javascript" charset="utf-8"></script>
+<script>
+LNG.set(@@lngJson@@);
+var FILE_INFO={url:'@@fileUrlJs@@',name:'@@fileNameJs@@',path:'@@filePathJs@@',ext:'@@extJs@@'};
+requireAsync('@@pluginHost@@static/page.js',function(play){
+	play.renderMail($('.emlViewer-box'),FILE_INFO);
+});
+</script>
+</body>
+</html>

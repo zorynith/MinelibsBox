@@ -2,7 +2,7 @@
 	"id":"fileThumb",
 	"name":"{{LNG['fileThumb.meta.name']}}",
 	"title":"{{LNG['fileThumb.meta.title']}}",
-	"version":"2.23",
+	"version":"2.28",
 	"category":"file,media",
 	"source":{
 		"icon":"{{pluginHost}}static/icon.png"
@@ -17,7 +17,7 @@
 		"formStyle":{
 			"loadFile":"{{pluginHost}}static/check.js",
 			"tabs":{
-				"{{LNG['admin.setting.base']}}":"pluginAuth,pluginSaveKeepOpen,coverType,imagickBin,ffmpegBin,imgnryDesc,imgnryHost,imgnryMore,imgnryApiKey,imgnryUrlKey,imgnryOpen,imgnryDesc2",
+				"{{LNG['admin.setting.base']}}":"pluginAuth,pluginSaveKeepOpen,coverType,imagickBin,ffmpegBin,imgnryDesc,imgnryHost,imgnryMore,imgnryApiKey,imgnryUrlKey,imgnryConc,imgnryOpen,imgnryDesc2",
 				"{{LNG['fileThumb.video.title']}}":"videoConvertDesc,videoConvert,videoConvertLimit,videoConvertLimitTo,videoConvertTask,videoConvertType,sep003,videoPlayType",
 				"{{LNG['admin.setting.others']}}":",sep001,thumbSizeLimit,fileSort,fileExt,fileThumb,sep002,debug"
 			}
@@ -41,7 +41,7 @@
 			},
 			"switchItem":{
 				"imgick":"imagickBin,ffmpegBin",
-				"imgnry":"imgnryDesc,imgnryHost,imgnryMore,imgnryApiKey,imgnryUrlKey,imgnryOpen,imgnryDesc2"
+				"imgnry":"imgnryDesc,imgnryHost,imgnryMore,imgnryApiKey,imgnryUrlKey,imgnryConc,imgnryOpen,imgnryDesc2"
 			}
 		},
 
@@ -90,7 +90,7 @@
                 }
             },
             "switchItem":{
-                "more":"imgnryApiKey,imgnryUrlKey"
+                "more":"imgnryApiKey,imgnryUrlKey,imgnryConc"
             },
         },
 		"imgnryApiKey":{
@@ -106,6 +106,12 @@
 			"display":"{{LNG['fileThumb.config.igryUrlKey']}}",
 			"desc":"{{LNG['fileThumb.config.igryUrlKeyDesc']}}",
 			"attr":{"placeholder":"{{LNG['fileThumb.config.igryNotMust']}}"}
+		},
+		"imgnryConc":{
+			"type":"input",
+			"value":10,
+			"display":"{{LNG['fileThumb.config.igryConc']}}",
+			"desc":"{{LNG['fileThumb.config.igryConcDesc']}}",
 		},
 		"imgnryDesc2":{
 			"type":"html",
@@ -140,8 +146,7 @@
 			"display":"{{LNG['fileThumb.Config.fileThumbExt']}}",
 			"value":"psd,psb,ps,ps2,ps3,tif,tiff,tga,tst,plt,ai,jpe,dds,crw,3fr,fff,ppm,mef,mos,mdc,iiq,eps,
 			,pdf,xps,heic,avif,webp,ttf,raw,rw2,dcm,erf,cr2,raf,kdc,dcr,dng,mrw,nrw,nef,orf,pef,x3f,srf,arw,sr2,
-			,3gp,avi,mp4,m4v,mov,mpg,mpeg,mpe,mts,m2ts,wmv,ogv,webm,vob,flv,f4v,mkv,rmvb,rm,
-			,otf,woff,woff2,pgm,pbm,pnm,heif"
+			,3gp,avi,mp4,m4v,mov,mpg,mpeg,mpe,mts,m2ts,wmv,ogv,webm,vob,flv,f4v,mkv,rmvb,rm"
 		},
 
 		"sep002":"<hr/>",
@@ -165,7 +170,7 @@
 		},
 		"videoConvertLimit":{
 			"type":"number",
-			"value":"50","titleRight":"MB",
+			"value":"10","titleRight":"MB",
 			"display":"{{LNG['fileThumb.config.videoSizeLimit']}}",
 			"desc":"{{LNG['fileThumb.config.videoSizeLimitDesc']}}"
 		},
@@ -183,7 +188,7 @@
 		},
 		"videoConvertType":{
 			"type":"tags",
-			"value":"3gp,avi,mp4,m4v,mov,mpg,mpeg,mpe,mts,m2ts,wmv,ogv,webm,vob,flv,f4v,mkv,rmvb,rm",
+			"value":"3gp,avi,mp4,m4v,mov,mpg,mpeg,mpe,mts,m2ts,ts,asf,3g2,divx,ogm,wmv,ogv,webm,vob,flv,f4v,mkv,rmvb,rm",
 			"display":"{{LNG['fileThumb.config.videoTypeLimit']}}",
 			"desc":"{{LNG['fileThumb.config.videoTypeLimitDesc']}}"
 		},

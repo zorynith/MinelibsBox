@@ -256,5 +256,6 @@ define(function(require, exports){
 		});
 		renderMail(dialog.DOM.wrap, fileInfo);
 	};
+	playReady.renderMail = renderMail;
 	return playReady;
 });

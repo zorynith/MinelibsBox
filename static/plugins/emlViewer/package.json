@@ -1,14 +1,14 @@
 {
 	"id":"emlViewer",
 	"name":"{{LNG['emlViewer.meta.name']}}",
-	"title":"{{LNG['emlViewer.meta.title']}}",
+	"title":"{{LNG['emlViewer.meta.name']}}",
 	"version":"1.26",
 	"source":{
 		"className":"font-icon ri-mail-open-line bg-blue-7"
 	},
 	"category":"file",
-	"description":"{{LNG['emlViewer.meta.desc']}}",
-	"keywords":"eml,mail",
+	"description":"eml Viewer",
+	"keywords":"",
 	"auther":{
 		"copyright":"kodcloud.",
 		"homePage":"http://www.kodcloud.com"
@@ -21,18 +21,27 @@
 			"desc":"{{LNG['admin.plugin.authDesc']}}",
 			"require":1
 		},
-		"step001":"<hr/>",
+		"sep1001":"<hr/>",
+		"openWith":{
+			"type":"radio",
+			"value":"window",
+			"display":"{{LNG['admin.plugin.openWith']}}",
+			"info":{
+				"dialog":"{{LNG['admin.plugin.openWithDilog']}}",
+				"window":"{{LNG['admin.plugin.openWithWindow']}}"
+			}
+		},
 		"fileSort":{
 			"type":"number",
 			"display":"{{LNG['admin.plugin.fileSort']}}",
 			"desc":"{{LNG['admin.plugin.fileSortDesc']}}",
-			"value":220
+			"value":1000,
 		},
 		"fileExt":{
 			"type":"tags",
 			"display":"{{LNG['admin.plugin.fileExt']}}",
 			"desc":"{{LNG['admin.plugin.fileExtDesc']}}",
-			"value":"eml"
+			"value":"eml,mht,msg,mhtml,emlx"
 		}
 	}
 }

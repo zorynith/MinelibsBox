@@ -636,6 +636,34 @@ async function renderOfficeViewer(c: any, params: { rawPath: string; fileName: s
   return c.body(html, 200, { "Content-Type": "text/html; charset=utf-8" });
 }
 
+/** emlViewer: Worker 渲染页, 由 core.openFile('{{pluginApi}}', ...) 以 iframe/弹窗打开。 */
+async function renderEmlViewer(c: any, params: { rawPath: string; fileName: string; ext: string; appHost: string; staticPath: string; lang: string }) {
+  const { rawPath, fileName, ext, appHost, staticPath, lang } = params;
+  const tpl = await loadTemplate(c.env.ASSETS, "plugins/emlViewer/static/template.html");
+  if (!tpl) return c.json({ code: false, data: "emlViewer template not found" });
+
+  const lng = await loadPluginLang(c.env.ASSETS, "emlViewer", lang);
+  const global = await loadLangPack(c.env.ASSETS, lang);
+  const title = lng["emlViewer.meta.title"] || "EML 邮件在线预览";
+  const lngAll = JSON.stringify({ ...global, ...lng }).replace(/</g, "\\u003c");
+  const pluginHost = `${staticPath}plugins/emlViewer/`;
+  const pluginApi = `${appHost}index.php?plugin/emlViewer/`;
+
+  const html = replaceAll(tpl, [
+    ["@@fileNameHtml@@", htmlEscape(fileName || title)],
+    ["@@lngJson@@", lngAll],
+    ["@@fileUrlJs@@", jsEscape(fileOutRel(rawPath))],
+    ["@@fileNameJs@@", jsEscape(fileName)],
+    ["@@filePathJs@@", jsEscape(rawPath)],
+    ["@@extJs@@", jsEscape(ext)],
+    ["@@pluginHost@@", pluginHost],
+    ["@@pluginApi@@", pluginApi],
+    ["@@staticPath@@", staticPath],
+    ["@@appHost@@", appHost],
+  ]);
+  return c.body(html, 200, HTML_HEADERS);
+}
+
 async function renderSimpleClock(c: any, params: { staticPath: string }) {
   const { staticPath } = params;
   const tpl = await loadTemplate(c.env.ASSETS, "plugins/simpleClock/static/page.html");
@@ -1176,7 +1204,7 @@ if(localStorage.getItem('auto-viewer-theme') === 'light'){document.body.classLis
 <script src="${staticPath}app/dist/vendor.js" type="text/javascript" charset="utf-8"></script>
 <script src="${staticPath}app/dist/sdk.js?v=mb8" type="text/javascript" charset="utf-8"></script>
 <script type="importmap">{"imports":{"three":"${pluginHost}dev/threejs/export.js","three/addons/":"${pluginHost}dev/threejs/","three/examples/jsm/":"${pluginHost}dev/threejs/","fflate":"${pluginHost}dev/threejs/libs/fflate.module.js"}}</script>
-<script type="module">import ${JSON.stringify(pluginStatic + "index.js?v=1.11")};</script>
+<script type="module">import ${JSON.stringify(pluginStatic + "index.js?v=1.13")};</script>
 </body></html>`;
   return c.body(html, 200, HTML_HEADERS);
 }
@@ -2120,6 +2148,10 @@ async function pluginHandler(c: any) {
 
   if (name === "webodf") {
     return renderWebodf(c, { rawPath, fileName, ext, appHost, staticPath, lang });
+  }
+
+  if (name === "emlViewer") {
+    return renderEmlViewer(c, { rawPath, fileName, ext, appHost, staticPath, lang });
   }
 
   if (name === "epubReader") {

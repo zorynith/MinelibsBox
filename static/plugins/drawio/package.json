@@ -1,75 +1,98 @@
 {
-	"id": "drawio",
-	"name": "{{LNG['drawio.meta.name']}}",
-	"title": "{{LNG['drawio.meta.title']}}",
-	"version": "2.1",
-	"category": "file",
-	"source": {
-		"icon": "{{pluginHost}}static/images/icon.png",
-		"screenshoot": [
-			"{{pluginHost}}static/images/screenshot1.png",
-			"{{pluginHost}}static/images/screenshot2.png",
-			"{{pluginHost}}static/images/screenshot3.png"
+	"id":"drawio",
+	"name":"{{LNG['drawio.meta.name']}}",
+	"title":"{{LNG['drawio.meta.title']}}",
+	"menu":"{{LNG['drawio.menu']}}",
+	"version":"1.32",
+	"source":{
+		"icon":"{{pluginHost}}static/images/icon.png",
+		"screenshoot":[
+			"{{pluginHost}}static/images/desc1.png",
+			"{{pluginHost}}static/images/desc2.png",
+			"{{pluginHost}}static/images/desc3.png"
 		]
 	},
-	"description": "{{LNG['drawio.meta.desc']}}",
-	"auther": {
-		"copyright": "zhtengw",
-		"homePage": "https://github.com/zhtengw/kodexplorer-plugins"
+	"category":"tools,file",
+	"description":"{{LNG['drawio.meta.desc']}}",
+	"keywords":"drawio,{{LNG['drawio.menu']}}",
+	"auther":{
+		"copyright":"draw.io",
+		"homePage":"http://draw.io",
 	},
-	"configItem": {
-		"pluginAuth": {
-			"type": "userSelect",
-			"value": {
-				"all": 1
+	"configItem":{
+		"formStyle":{
+			"className":"form-box-title-left",
+			"tabs":{
+				"{{LNG['admin.setting.base']}}":"sep001,pluginAuth,openWith,sep1001,menuAdd,menuSubMenu,sep1002,fileSort,fileExt"
+			}
+		},
+		"pluginAuth":{
+			"type":"userSelect",
+			"value":{"all":1},
+			"display":"{{LNG['admin.plugin.auth']}}",
+			"desc":"{{LNG['admin.plugin.authDesc']}}",
+			"require":1
+		},
+		"openWith":{
+			"type":"segment",
+			"value":"inline",
+			"display":"{{LNG['admin.plugin.openWith']}}",
+			"info":{
+				"inline":"<i class='font-icon ri-layout-left-line-2'></i>{{LNG['explorer.app.openInline']}}",
+				"dialog":"<i class='font-icon ri-picture-in-picture-fill'></i>{{LNG['explorer.app.openDialog']}}",
+				"_blank":"<i class='font-icon ri-external-link-fill'></i>{{LNG['explorer.app.openWindow']}}"
+			}
+		},
+		"sep1001":"<hr/>",
+		"menuAdd":{
+			"type":"switch",
+			"value":1,
+			"display":"{{LNG['admin.plugin.menuAdd']}}",
+			"desc":"{{LNG['admin.plugin.menuAddDesc']}}",
+			"switchItem":{"0":"","1":"menuSubMenu"}
+		},
+		"menuSubMenu":{
+			"type":"switch",
+			"value":0,
+			"display":"{{LNG['admin.setting.subMenu']}}",
+			"desc":"{{LNG['admin.plugin.menuSubMenuDesc']}}"
+		},
+		"sep1002":"<hr/>",
+		"fileExt":{
+			"type":"tags",
+			"display":"{{LNG['admin.plugin.fileExt']}}",
+			"desc":"{{LNG['admin.plugin.fileExtDesc']}}",
+			"value":"drawio,vsd,vsdx,vdx,graphml,dio"
+		},
+		"fileSort":{
+			"type":"number",
+			"display":"{{LNG['admin.plugin.fileSort']}}",
+			"desc":"{{LNG['admin.plugin.fileSortDesc']}}",
+			"value":100
+		},
+		
+		"sep1003":"<h4>{{LNG['drawio.config.settingMore']}}</h4>",		
+		"iconSearch":{
+			"type":"segment",
+			"display":"{{LNG['drawio.config.iconSearch']}}",
+			"info":{
+				"alifont"  :"Ali icon",
+				"iconsapi" :"icons Api"
 			},
-			"display": "{{LNG['admin.plugin.auth']}}",
-			"desc": "{{LNG['admin.plugin.authDesc']}}",
-			"require": 1
+			"desc":"<div>{{LNG['drawio.config.iconSearch.desc']}}</div>",
+			"switchItem":{"iconsapi":"staticSearchProxy"},
+			"value":"alifont"
 		},
-		"sep001": "<hr/>",
-		"openWith": {
-			"type": "radio",
-			"value": "dialog",
-			"display": "{{LNG['admin.plugin.openWith']}}",
-			"info": {
-				"dialog": "{{LNG['admin.plugin.openWithDilog']}}",
-				"window": "{{LNG['admin.plugin.openWithWindow']}}"
+		"staticSearchProxy":{
+			"type":"segment",
+			"display":"{{LNG['drawio.config.staticSearchProxy']}}",
+			"value":"no",
+			"info":{
+				"no"   :"{{LNG['drawio.config.staticSearchProxy.no']}}",
+				"yes"  :"{{LNG['drawio.config.staticSearchProxy.yes']}}"				
 			}
-		},
-		"fileExt": {
-			"type": "tags",
-			"display": "{{LNG['admin.plugin.fileExt']}}",
-			"desc": "{{LNG['admin.plugin.fileExtDesc']}}",
-			"value": "xml,drawio"
-		},
-		"fileSort": {
-			"type": "number",
-			"display": "{{LNG['admin.plugin.fileSort']}}",
-			"desc": "{{LNG['admin.plugin.fileSortDesc']}}",
-			"value": 10
-		},
-		"theme": {
-			"type": "select",
-			"value": "kennedy",
-			"display": "{{LNG['drawio.Config.Theme']}}",
-			"info": {
-				"kennedy": "Kennedy",
-				"minimal": "Minimal",
-				"atlas": "Atlas",
-				"dark": "Dark"
-			}
-		},
-		"autoSave": {
-			"type": "switch",
-			"value": 1,
-			"display": "{{LNG['explorer.editor.autoSave']}}"
-		},
-		"serverAddr": {
-			"type": "input",
-			"value": "https://www.draw.io",
-			"display": "{{LNG['drawio.Config.serverAddr']}}",
-			"desc": "{{LNG['drawio.Config.serverAddrDesc']}}"
 		}
 	}
 }
+
+
