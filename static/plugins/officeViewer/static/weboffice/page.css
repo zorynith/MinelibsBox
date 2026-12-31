@@ -169,7 +169,13 @@ body.weboffice-page.loaded .wb-alert span {
 .loading-msg .loading-msg-content {
     position: absolute;
     width: 100px;
-    padding-bottom: 10px;
+    height: 100px;
+    padding: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     cursor: progress;
     left: 50%;
     top: 50%;
@@ -180,11 +186,15 @@ body.weboffice-page.loaded .wb-alert span {
 }
 .loading-msg .loading-msg-content .loading-msg-box {
     font-size: 30px;
-    margin: 25px auto 6px auto
+    line-height: 1;
+    margin: 0 0 4px
 }
 .loading-msg .loading-msg-content .loading-msg-box img {
-    max-height: 32px;
-    max-width: 32px;
+    display: block;
+    width: 52px;
+    height: 52px;
+    max-height: 52px;
+    max-width: 52px;
     opacity: .8;
     border-radius: 4px
 }

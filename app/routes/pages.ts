@@ -90,12 +90,11 @@ async function serveIndex(c: Context<{ Bindings: Env }>) {
   <style>
     .bg-black{background:#333;}
     .loading-body div{
-      position:fixed;margin:auto;left:0;top:0;right:0;bottom:0;max-width:64px;
-      max-height:64px;width:64px;border-radius:4px;opacity:0.8;background-size: contain;
-      background-image:url("${linkHref("images/common/loading-page.gif")}");
+      position:fixed;margin:auto;left:0;top:0;right:0;bottom:0;max-width:52px;
+      max-height:52px;width:52px;height:52px;border-radius:4px;opacity:0.8;background-size:contain;
+      background-image:url("${linkHref("images/common/loading.webp")}");
     }
     .bg-black .loading-body div,.dark-mode .loading-body div{
-      width:58px;height:58px;
       background-image:url("${linkHref("images/common/loading.webp")}");
     }
   </style>

@@ -1159,7 +1159,7 @@ async function renderAutoViewer(c: any, params: { rawPath: string; fileName: str
 <meta name="mobile-web-app-capable" content="yes">
 <title>${title}</title>
 <link rel="icon" href="${pluginStatic}images/icon.svg" sizes="any" type="image/svg+xml">
-<link rel="stylesheet" href="${staticPath}style/dist/sdk.css" type="text/css">
+<link rel="stylesheet" href="${staticPath}style/dist/sdk.css?v=mb3" type="text/css">
 <link rel="stylesheet" href="${pluginStatic}index.css" type="text/css">
 <link rel="stylesheet" href="${pluginStatic}iconfont/index.css" type="text/css">
 </head><body viewer-type="cad">
