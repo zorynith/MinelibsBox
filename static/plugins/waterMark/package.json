@@ -2,18 +2,25 @@
 	"id":"waterMark",
 	"name":"{{LNG['waterMark.meta.name']}}",
 	"title":"{{LNG['waterMark.meta.title']}}",
-	"version":"1.0",
-	"source":{
-		"className":"font-icon ri-water-flash-line bg-blue-6"
-	},
+	"version":"1.61",
 	"category":"company,file,safe",
-	"description":"{{LNG['waterMark.meta.desc']}}",
-	"keywords":"watermark",
+	"source":{
+		"icon":"{{pluginHost}}static/images/icon.png",
+	},
+	"description":"{{LNG['waterMark.meta.title']}}",
 	"auther":{
-		"copyright":"kodcloud.",
-		"homePage":"http://www.kodcloud.com"
+		"copyright":"kodcloud",
+		"homePage":"http://kodcloud.com"
 	},
 	"configItem":{
+		"formStyle":{
+			"className":"form-box-title-left",
+			"tabs":{
+				"{{LNG['waterMark.meta.tab1']}}":"pluginAuth,markType,step0,align,offsetTop,offsetBottom,offsetLeft,offsetRight,step000,text1,text1font,text1color,text1size,step001,text2,text2font,text2color,text2size,step002,textOpacity,textCircle,image,imageOpacity,step009,test",
+				"{{LNG['waterMark.meta.tab2']}}":"fileEncodeTips,fileEncodeAllow,fileEncodeAllowBigFile",
+			}
+		},
+		
 		"pluginAuth":{
 			"type":"userSelect",
 			"value":{"all":1},
@@ -21,51 +28,205 @@
 			"desc":"{{LNG['admin.plugin.authDesc']}}",
 			"require":1
 		},
-		"enable":{
-			"type":"switch",
-			"display":"{{LNG['waterMark.meta.enable']}}",
-			"desc":"{{LNG['waterMark.meta.enableDesc']}}",
-			"value":"1"
+
+		"markType":{
+			"type":"segment",
+			"value":"none",
+			"display":"{{LNG['waterMark.meta.markType']}}",
+			"info":{
+				"none"  :"<i class='font-icon ri-spam-line-3'></i>{{LNG['waterMark.meta.markTypeNo']}}",
+				"image" :"<i class='font-icon ri-image-line'></i>{{LNG['waterMark.meta.markTypeImg']}}",
+				"text"  :"<i class='font-icon ri-font-size-2'></i>{{LNG['waterMark.meta.markTypeTxt']}}"
+			},
+			"switchItem":{
+				"none":"",
+				"image":"image,imageOpacity,imageCircle,step0,",
+				"text":"step0,step000,step001,step002,
+				offsetLeft,offsetTop,offsetRight,offsetBottom,align,
+				text1,text1font,text1color,text1size,
+				text2,text2font,text2color,text2size,textOpacity,textCircle"
+			},
+			"desc":"<div class='pt-5'>{{LNG['waterMark.meta.markTypeDesc']}}</div>"
 		},
-		"text":{
-			"type":"text",
-			"display":"{{LNG['waterMark.meta.text']}}",
-			"desc":"{{LNG['waterMark.meta.textDesc']}}",
-			"value":"{user} {date}"
+		"step0":"<hr/>",
+
+		"align":{
+			"type":"segment",
+			"value":"center",
+			"display":"{{LNG['waterMark.meta.align']}}",
+			"info":{
+				"left":"<i class='font-icon ri-align-left'></i>{{LNG['waterMark.meta.alignLt']}}",
+				"center":"<i class='font-icon ri-align-center'></i>{{LNG['waterMark.meta.alignCt']}}",
+				"right":"<i class='font-icon ri-align-right'></i>{{LNG['waterMark.meta.alignRt']}}",
+			}
 		},
-		"fontSize":{
+
+		"offsetTop":{
 			"type":"number",
-			"display":"{{LNG['waterMark.meta.fontSize']}}",
-			"desc":"",
-			"value":18,
-			"info":{"from":10,"to":48,"step":1}
+			"value":"30",
+			"display":"{{LNG['waterMark.meta.offset']}}",
+			"attr":{"style":"width:30px;"},
+			"className":"inline",
+			"titleLeft":"{{LNG['waterMark.meta.up']}}"
 		},
-		"opacity":{
+		"offsetBottom":{
 			"type":"number",
+			"value":"30",
+			"attr":{"style":"width:30px;"},
+			"className":"inline",
+			"titleLeft":"{{LNG['waterMark.meta.down']}}"
+		},
+		"offsetLeft":{
+			"type":"number",
+			"value":"40",
+			"attr":{"style":"width:30px;"},
+			"className":"inline",
+			"titleLeft":"{{LNG['waterMark.meta.left']}}"
+		},
+		"offsetRight":{
+			"type":"number",
+			"value":"40",
+			"attr":{"style":"width:30px;"},
+			"className":"inline",
+			"titleLeft":"{{LNG['waterMark.meta.right']}}"
+		},
+		"step000":"<hr/>",
+
+		"text1":{
+			"type":"input",
+			"value":"{{LNG['waterMark.meta.text1.value']}}",
+			"attr":{"placeholder":"{{LNG['waterMark.meta.text1.display']}}"},
+			"display":"{{LNG['waterMark.meta.text1.display']}}",
+			"desc":"{{LNG['waterMark.meta.text1.desc']}}"
+		},
+		"text1font":{
+			"display":"{{LNG['waterMark.meta.font.name']}}",
+			"type":"fileSelect",
+			"attr":{"placeholder":"{{LNG['waterMark.meta.font.type']}}"},
+			"value":"{{pluginPath}}static/font/ShiShangZhongHei.ttf",
+			"info":{
+				"single":true,
+				"type":"file",
+				"makeUrl":false,
+				"valueKey":"path",
+				"allowExt":"ttc,ttf",
+				"pathOpen":"{{pluginPath}}static/font/"
+			}
+		},
+		"text1color":{
+			"type":"color",
+			"display":"{{LNG['waterMark.meta.font.style']}}",
+			"value":"#0099ff",
+			"className":"inline",
+			"attr":{"style":"width:100px;","placeholder":"{{LNG['waterMark.meta.font.color']}}"},
+			// "titleLeft":"颜色"
+		},
+		"text1size":{
+			"type":"number",
+			"value":"30",
+			"attr":{"style":"width:100px;","placeholder":"{{LNG['waterMark.meta.font.size']}}"},
+			"className":"inline",
+			"titleLeft":"大小",
+			"titleRight":"px"
+		},
+		"step001":"<hr/>",
+
+		"text2":{
+			"type":"input",
+			"value":"{userLoginTime} - {userNickName}",
+			"attr":{"placeholder":"{{LNG['waterMark.meta.text2.display']}}"},
+			"display":"{{LNG['waterMark.meta.text2.display']}}",
+			"desc":"{{LNG['waterMark.meta.text2.desc']}}"
+		},
+		"text2font":{
+			"type":"fileSelect",
+			"display":"{{LNG['waterMark.meta.font.name']}}",
+			"attr":{"placeholder":"{{LNG['waterMark.meta.font.type']}}"},
+			"value":"{{pluginPath}}static/font/HuaWenXiHei.ttf",
+			"info":{
+				"single":true,
+				"type":"file",
+				"makeUrl":false,
+				"valueKey":"path",
+				"allowExt":"ttc,ttf",
+				"pathOpen":"{{pluginPath}}static/font/"
+			},
+		},
+		"text2color":{
+			"type":"color",
+			"display":"{{LNG['waterMark.meta.font.style']}}",
+			"value":"#777",
+			"className":"inline",
+			"attr":{"style":"width:100px;","placeholder":"{{LNG['waterMark.meta.font.color']}}"},
+			// "titleLeft":"颜色"
+		},
+		"text2size":{
+			"type":"number",
+			"value":"13",
+			"attr":{"style":"width:100px;","placeholder":"{{LNG['waterMark.meta.font.size']}}"},
+			"className":"inline",
+			"titleLeft":"大小",
+			"titleRight":"px"
+		},
+		"step002":"<hr/>",
+		"textOpacity":{
+			"type":"slider",
+			"value":"0.5",
 			"display":"{{LNG['waterMark.meta.opacity']}}",
-			"desc":"{{LNG['waterMark.meta.opacityDesc']}}",
-			"value":12,
-			"info":{"from":2,"to":50,"step":1}
+			"info":{"from":0,"to":1,"step":0.01},
 		},
-		"rotate":{
-			"type":"number",
-			"display":"{{LNG['waterMark.meta.rotate']}}",
-			"desc":"",
-			"value":-22,
-			"info":{"from":-90,"to":90,"step":1}
+		"textCircle":{
+			"type":"slider",
+			"value":"30",
+			"display":"{{LNG['waterMark.meta.circle']}}",
+			"info":{"from":0,"to":360,"step":1}
 		},
-		"gap":{
-			"type":"number",
-			"display":"{{LNG['waterMark.meta.gap']}}",
-			"desc":"",
-			"value":180,
-			"info":{"from":100,"to":600,"step":10}
+
+		"image":{
+			"type":"fileSelect",
+			"value":"{{pluginHost}}static/images/kod.png",
+			"display":"{{LNG['waterMark.meta.image']}}",
+			"info":{
+				"single":true,"type":"file","makeUrl":true,"valueKey":"downloadPath",
+				"allowExt":"png,jpg,bmp,gif,jpeg,ico,svg",
+				"pathOpen":"{{pluginPath}}static/"
+			}
 		},
-		"color":{
-			"type":"text",
-			"display":"{{LNG['waterMark.meta.color']}}",
-			"desc":"",
-			"value":"#000000"
-		}
+		"imageOpacity":{
+			"type":"slider",
+			"value":"0.2",
+			"display":"{{LNG['waterMark.meta.opacity']}}",
+			"info":{"from":0,"to":1,"step":0.01},
+		},
+		// "imageCircle":{
+		// 	"type":"slider",
+		// 	"value":"30",
+		// 	"display":"{{LNG['waterMark.meta.circle']}}",
+		// 	"info":{"from":0,"to":360,"step":1},
+		// },
+
+		"step009":"<hr/>",
+		"test":{
+			"display":"",
+			"desc":"<span class='pl-5 pt-10'>{{LNG['waterMark.meta.testCheck']}}:
+			<a href='{{pluginApi}}test' target='_blank'>{{LNG['waterMark.meta.testPage']}}</a> | 
+			<a href='{{pluginApi}}image' target='_blank'>{{LNG['waterMark.meta.testTxt']}}</a> | 
+			<a href='{{pluginApi}}imageUrl' target='_blank'>{{LNG['waterMark.meta.testImg']}}</a></span>"
+		},
+		
+		"fileEncodeAllow":{
+			"display":"{{LNG['waterMark.meta.encodeAllow']}}",
+			"desc":"{{LNG['waterMark.meta.encodeAllowDesc']}}",
+			"type":"switch","value":"0",
+			"switchItem":{"1":"fileEncodeBigFile"},
+		},
+		"fileEncodeAllowBigFile":{
+			"display":"{{LNG['waterMark.meta.encodeBigFile']}}",
+			"desc":"{{LNG['waterMark.meta.encodeBigFileDesc']}}",
+			"type":"switch","value":"0",
+		},
+		"fileEncodeTips":{
+			"value":"<hr/><div class='info-alert info-alert-blue p-10 align-left can-select can-right-menu'>{{LNG['waterMark.meta.encodeTips']}}</div>"
+		},
 	}
 }

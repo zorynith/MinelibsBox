@@ -45,7 +45,7 @@
 		},
 		"menuSubMenu":{
 			"type":"switch",
-			"value":1,
+			"value":0,
 			"display":"{{LNG['admin.setting.subMenu']}}",
 			"desc":"{{LNG['admin.plugin.menuSubMenuDesc']}}"
 		},

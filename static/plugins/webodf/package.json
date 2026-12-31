@@ -12,7 +12,7 @@
 	"keywords":"",
 	"auther":{
 		"copyright":"kodcloud.",
-		"homePage":"http://www.kodcloud.com"
+		"homePage":"http://www.kodcloud.com",
 	},
 	"configItem":{
 		"pluginAuth":{
@@ -24,14 +24,24 @@
 		},
 		"openWith":{
 			"type":"radio",
-			"value":"dialog"
+			"value":"dialog",
+			"display":"{{LNG['admin.plugin.openWith']}}",
+			"info":{
+				"dialog":"{{LNG['admin.plugin.openWithDilog']}}",
+				"window":"{{LNG['admin.plugin.openWithWindow']}}"
+			}
 		},
+		"sep1001":"<hr/>",
 		"fileExt":{
 			"type":"tags",
+			"display":"{{LNG['admin.plugin.fileExt']}}",
+			"desc":"{{LNG['admin.plugin.fileExtDesc']}}",
 			"value":"odf,odt,ods,odp"
 		},
 		"fileSort":{
 			"type":"number",
+			"display":"{{LNG['admin.plugin.fileSort']}}",
+			"desc":"{{LNG['admin.plugin.fileSortDesc']}}",
 			"value":5000
 		}
 	}

@@ -542,7 +542,12 @@ export async function renderPluginsJs(
     // 文件打开方式 ext 全部失效(图片/视频/Office 等 app 匹配不到文件)
     const config = { ...defaultPluginConfig(pkg), ...(meta ? meta.config : {}) };
     // webdav 特有变量 (001 webdavPlugin::echoJs $assign)
-    const extraVars = name === "webdav" ? await webdavEchoVars(db, config, currentUser, isRoot) : undefined;
+    const extraVars =
+      name === "webdav"
+        ? await webdavEchoVars(db, config, currentUser, isRoot)
+        : name === "waterMark"
+          ? { "{{options}}": encodeURIComponent(JSON.stringify(config)) }
+          : undefined;
     body += "\n" + renderPluginJs(tpl, pkg, normalizePluginConfig(config), langArr, ctx, extraVars);
   }
   return body;

@@ -10,7 +10,7 @@
 	"description":"{{LNG['simpleClock.meta.desc']}}",
 	"auther":{
 		"copyright":"kodcloud.",
-		"homePage":"http://www.kodcloud.com"
+		"homePage":"http://www.kodcloud.com",
 	},
 	"configItem":{
 		"pluginAuth":{

@@ -10,7 +10,7 @@
 	"description":"some configs",
 	"auther":{
 		"copyright":"kodcloud.",
-		"homePage":"http://www.kodcloud.com"
+		"homePage":"http://www.kodcloud.com",
 	},
 	"configItem":{}
 }

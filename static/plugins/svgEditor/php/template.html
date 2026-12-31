@@ -1,0 +1,33 @@
+<!doctype html>
+<head>
+	<meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1, user-scalable=no" />
+	<meta charset="utf-8">
+	<?php $this->link();?>
+	<!-- <?php $this->link('static/sdk/theme_white.css');?> -->
+	<title><?php echo $fileName;?></title>
+</head>
+<body>
+	<div class="load-content">
+		<div class="app-icon">
+			<img src="<?php $this->url('static/images/icon.png');?>" />
+			<div class="app-name"><?php echo LNG('svgEditor.meta.name');?></div>
+			<div class="load-status">
+				<div class="progress-text alert"><?php echo LNG('explorer.loading');?></div>
+				<div class="progress-slider progress progress-striped active hidden">
+					<div class="progress-bar progress-bar-success" role="progressbar" style="width:0%;"></div>	
+					<div class="content">
+						<span class="left"></span>
+						<span class="right"></span>
+						<div class="clear"></div>
+					</div>
+				</div>
+				<div class="progress-loading hidden">
+					<div class="moveCircleRight"><i class="ri-loader-line"></i></div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div id="MyViewerDiv"></div>
+	<?php $this->link('static/page.js');?>
+</body>
+
