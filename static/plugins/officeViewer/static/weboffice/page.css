@@ -196,7 +196,9 @@ body.weboffice-page.loaded .wb-alert span {
     max-height: 52px;
     max-width: 52px;
     opacity: .8;
-    border-radius: 4px
+    border-radius: 4px;
+    position: relative;
+    top: 2px
 }
 .loading-msg .loading-msg-content .loading-msg-box .loader {
     display: none
