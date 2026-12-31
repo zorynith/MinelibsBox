@@ -7,9 +7,11 @@ ClassBase.define({
 		this.allowSrcdoc 	= true;	// 是否启用srcdoc方式加载;
 		
 		if(window.kodHasNetWork){// 有网络时,使用cdn上的代理iframe实现跨域 (静态资源缓存/iframe子内容支持)
-			// this.allowSameOrgin = true;
-			// this.allowSrcdoc 	= false;
-			this.iframeUrlBase  = $.parseUrl().protocol + '://static.kodcloud.com/update/plugins/app/htmlEditor/static/';
+			this.allowSameOrgin = true;
+			this.allowSrcdoc 	= false;
+			// 001 使用官方 CDN 上的同一份资源; 本部署改用自有静态域
+			// (静态域与应用域不同源, 同样满足跨域代理页需求), 不依赖 kodcloud 服务。
+			this.iframeUrlBase  = (G.kod.staticPath || (G.kod.APP_HOST + 'static/')) + 'plugins/htmlEditor/static/';
 			this.iframeProxy 	=  this.iframeUrlBase+'iframe-proxy.html';
 		}
 		if($.browserIS.ios){// ios webview中不支持;Safari支持;
