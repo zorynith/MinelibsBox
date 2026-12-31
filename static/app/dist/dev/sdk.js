@@ -524,7 +524,7 @@
       if ($.dialog) {
         $.dialog.defaults.path = kodApi.STATIC_PATH + "app/vender/artDialog-icon/";
       }
-      return requireAsync([kodApi.STATIC_PATH + "style/dist/sdk.css?v=mb6"], e);
+      return requireAsync([kodApi.STATIC_PATH + "style/dist/sdk.css?v=mb7"], e);
     })();
   },
   "705": function (e, t, a) {
