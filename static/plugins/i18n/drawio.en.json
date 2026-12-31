@@ -7,5 +7,12 @@
 	"drawio.share.url": "URL for sharing",
 	"drawio.Config.Theme": "Theme",
 	"drawio.Config.serverAddr": "draw.io address",
-	"drawio.Config.serverAddrDesc": "\n\t    <div class='can-select pt-10'>\n\t    Because of the large size of draw.io, official address is used by default: <br/>\n\t    <div class='grey-8'>    https://www.draw.io</div><br/>\n\t    But there are two methods to use this plugin locally:<br/>\n\t    1. Download draw.war from <a href='https://github.com/jgraph/drawio/releases' target='_blank'>Release页面</a>, change its extension to zip and decompress to 'plugins/drawio/static/'. The draw.io address should set to be<span class='grey-8'>empty</span>. This method is simple but some function written with Servlet will run abnormally.<br/>\n\t    2. Deploy Tomcat evironment and draw.io locally, then fill the blank by your address and port. You can <a href='https://github.com/jgraph/docker-drawio/blob/master/README.md' target='_blank'>use Docker</a>for quick deployment。Then you get fully functional draw.io.<br/>\n\t    </div>"
+	"drawio.Config.serverAddrDesc": "\n\t    <div class='can-select pt-10'>\n\t    Because of the large size of draw.io, official address is used by default: <br/>\n\t    <div class='grey-8'>    https://www.draw.io</div><br/>\n\t    But there are two methods to use this plugin locally:<br/>\n\t    1. Download draw.war from <a href='https://github.com/jgraph/drawio/releases' target='_blank'>Release页面</a>, change its extension to zip and decompress to 'plugins/drawio/static/'. The draw.io address should set to be<span class='grey-8'>empty</span>. This method is simple but some function written with Servlet will run abnormally.<br/>\n\t    2. Deploy Tomcat evironment and draw.io locally, then fill the blank by your address and port. You can <a href='https://github.com/jgraph/docker-drawio/blob/master/README.md' target='_blank'>use Docker</a>for quick deployment。Then you get fully functional draw.io.<br/>\n\t    </div>",
+	"drawio.menu": "Diagrams",
+	"drawio.config.settingMore": "More Settings",
+	"drawio.config.iconSearch": "Icon Search",
+	"drawio.config.iconSearch.desc": "Choose the icon search service used in draw.io: Ali icon or icons Api. The static search proxy can be enabled when using icons Api.",
+	"drawio.config.staticSearchProxy": "Static Search Proxy",
+	"drawio.config.staticSearchProxy.no": "Off",
+	"drawio.config.staticSearchProxy.yes": "On"
 }
