@@ -102548,7 +102548,11 @@
       e.delegate(".menu-show-parent .menu-show-toggle", "click touchend", function (e) {
         var t = $(this).parent(".menu-show-parent");
         setTimeout(function () {
-          t.addClass(n);
+          if (t.hasClass(n)) {
+            t.removeClass(n);
+          } else {
+            t.addClass(n);
+          }
         }, 50);
       });
       e.delegate(".menu-show-parent .menu-show-mask", "click", function () {
