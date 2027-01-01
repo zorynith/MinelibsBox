@@ -18,6 +18,8 @@ export interface UssConfig {
   domain?: string;
   /** 表单 API 密钥(预留, REST 方式上传无需) */
   token?: string;
+  /** API 端点覆盖 (scheme://host, 覆盖 api.upyun.com; 自部署/测试用, 默认走官方域名) */
+  apiHost?: string;
 }
 
 /** 逐段 url 编码但保留 `/` (仅用于请求 URL, 签名用原始 uri) */
@@ -49,7 +51,8 @@ export class UssClient implements IoClient {
   ): Promise<Response> {
     const date = new Date().toUTCString();
     const auth = await ussSign(this.cfg, rawUri, method, date);
-    return fetch(`https://api.upyun.com${urlPath(rawUri)}`, {
+    const base = this.cfg.apiHost ? this.cfg.apiHost.replace(/\/+$/, "") : "https://api.upyun.com";
+    return fetch(`${base}${urlPath(rawUri)}`, {
       method,
       body: opts?.body,
       headers: {

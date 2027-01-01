@@ -34,6 +34,8 @@ export interface QiniuConfig {
   domain?: string;
   /** 区域: z0/z1/z2/na0/as0 (001 前端 region select 取值) */
   region?: string;
+  /** API 端点覆盖 (scheme://host, 覆盖 RS/RSF/上传的真实七牛域名; 自部署/测试用, 默认走官方域名) */
+  apiHost?: string;
 }
 
 /** region(001 取值) → 七牛区域名 */
@@ -128,7 +130,8 @@ export class QiniuClient implements IoClient {
     let data = `${method} ${pathAndQuery}\nHost: ${host}\nContent-Type: ${ct}\nX-Qiniu-Date: ${date}\n\n`;
     if (body) data += body;
     const sig = await qboxSign(this.cfg.secret, data);
-    return fetch(`https://${host}${pathAndQuery}`, {
+    const base = this.cfg.apiHost ? this.cfg.apiHost.replace(/\/+$/, "") : `https://${host}`;
+    return fetch(`${base}${pathAndQuery}`, {
       method,
       body,
       headers: { Authorization: `Qiniu ${this.cfg.accessKey}:${sig}`, "X-Qiniu-Date": date, "Content-Type": ct },
@@ -147,7 +150,8 @@ export class QiniuClient implements IoClient {
     const ct = "application/x-www-form-urlencoded";
     const data = `GET ${pathQuery}\nHost: ${host}\nContent-Type: ${ct}\nX-Qiniu-Date: ${date}\n\n`;
     const sig = await qboxSign(this.cfg.secret, data);
-    const res = await fetch(`https://${host}${pathQuery}`, {
+    const base = this.cfg.apiHost ? this.cfg.apiHost.replace(/\/+$/, "") : `https://${host}`;
+    const res = await fetch(`${base}${pathQuery}`, {
       headers: { Authorization: `Qiniu ${this.cfg.accessKey}:${sig}`, "X-Qiniu-Date": date, "Content-Type": ct },
     });
     if (!res.ok) throw new Error("qiniu list failed: " + res.status);
@@ -229,7 +233,8 @@ export class QiniuClient implements IoClient {
     fd.append("token", token);
     fd.append("file", new Blob([body as BlobPart], { type: contentType || "application/octet-stream" }), "file");
     const host = UPLOAD_HOSTS[String(this.cfg.region || "z0")] || "upload.qiniup.com";
-    const res = await fetch(`https://${host}/`, { method: "POST", body: fd });
+    const base = this.cfg.apiHost ? this.cfg.apiHost.replace(/\/+$/, "") : `https://${host}`;
+    const res = await fetch(`${base}/`, { method: "POST", body: fd });
     return { ok: res.ok, status: res.status };
   }
 

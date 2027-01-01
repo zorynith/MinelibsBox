@@ -81,6 +81,7 @@ export function ioClientFromConfig(driver: string, config: Record<string, unknow
       bucket: String(config.bucket || ""),
       domain: String(config.domain || ""),
       region: String(config.region || ""),
+      apiHost: String(config.apiHost || "") || undefined,
     };
     if (!q.accessKey || !q.secret || !q.bucket) return null;
     return new QiniuClient(q);
@@ -92,6 +93,7 @@ export function ioClientFromConfig(driver: string, config: Record<string, unknow
       userpass: String(config.userpass || ""),
       domain: String(config.domain || ""),
       token: String(config.token || ""),
+      apiHost: String(config.apiHost || "") || undefined,
     };
     if (!u.bucket || !u.username || !u.userpass) return null;
     return new UssClient(u);
