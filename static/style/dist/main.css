@@ -61,3 +61,11 @@ body .x-item-icon.x-log{background-image:url("../../images/file_icon/icon_file/l
 .dialog-simple.music-player-dialog .jPlayer-music .player-bg{border-radius:12px !important}
 .dplayer-dialog .Dplayer,
 .dialog-simple.movie-player-dialog .jPlayer-movie{overflow:hidden !important}
+
+/* 播放器视频层本身也应用圆角，避免硬件合成层覆盖父容器圆角 */
+.dplayer-dialog .Dplayer .dplayer-video-wrap,
+.dplayer-dialog .Dplayer .dplayer-video-wrap video,
+.dplayer-dialog .Dplayer video,
+.dialog-simple.movie-player-dialog .jPlayer-movie .playerScreen,
+.dialog-simple.movie-player-dialog .jPlayer-movie .jPlayer-container,
+.dialog-simple.movie-player-dialog .jPlayer-movie video{border-radius:12px !important;overflow:hidden !important}

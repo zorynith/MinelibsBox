@@ -43,3 +43,5 @@
 .dplayer-controller .dplayer-bar-wrap.on-draging .dplayer-bar-time{top: inherit;bottom:11px;}
 .dplayer-controller .dplayer-bar-wrap.on-draging .dplayer-bar-preview{top: inherit !important;bottom:11px;}
 .dplayer-controller .dplayer-bar-wrap.on-draging .dplayer-bar{position: absolute;bottom:5px;}
+.Dplayer .dplayer-video-wrap{overflow:hidden;border-radius:12px;}
+.Dplayer .dplayer-video-wrap video{border-radius:12px;}

@@ -685,3 +685,5 @@
 .hide-play-list .aui-main{height:155px !important;}
 .hide-play-list .jPlayer-music{min-height:inherit;}
 .hide-play-list .jPlayer-music .play-list{display:none;}
+/* video layer radius */
+.jPlayer-movie .playerScreen,.jPlayer-movie video{border-radius:12px;}
