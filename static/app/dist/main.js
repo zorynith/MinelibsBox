@@ -102556,20 +102556,10 @@
     bindEvent: function a() {
       var e = $(document);
       var n = "menu-show-open";
-      var menuToggleTs = 0;
       e.delegate(".menu-show-parent .menu-show-toggle", "click touchend", function (e) {
-        var now = Date.now();
-        if (e.type == "click" && now - menuToggleTs < 500) {
-          return;
-        }
-        menuToggleTs = now;
         var t = $(this).parent(".menu-show-parent");
         setTimeout(function () {
-          if (t.hasClass(n)) {
-            t.removeClass(n);
-          } else {
-            t.addClass(n);
-          }
+          t.addClass(n);
         }, 50);
       });
       e.delegate(".menu-show-parent .menu-show-mask", "click", function () {
