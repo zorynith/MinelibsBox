@@ -12,6 +12,8 @@ import { authRequired, isAdmin } from "../lib/auth";
 import type { AuthUser } from "../lib/auth";
 import { getTimezone } from "../lib/timezone";
 import { ok, fail, allParams } from "../lib/http";
+import { scanBucketUsed } from "../lib/r2";
+import { getDefaultIoSource } from "../lib/db";
 
 type Vars = { currentUser: AuthUser };
 const adminServerApi = new Hono<{ Bindings: Env; Variables: Vars }>();
@@ -36,8 +38,21 @@ function nowStr(tz = "Asia/Shanghai"): string {
   }
 }
 
-// Worker 环境无操作系统信息(/proc 不可读), upTime 恒为 N/A
+// Worker 环境无操作系统信息(/proc 不可读);
+// upTime 以当前 isolate (模块加载) 时刻为基准, 真实反映本轮运行时长。
+const ISOLATE_BOOT_AT = Date.now();
 const UPTIME_UNAVAILABLE = "N/A";
+
+function isolateUpTime(): string {
+  const ms = Date.now() - ISOLATE_BOOT_AT;
+  const s = Math.floor(ms / 1000);
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (d > 0) return `${d}天${h}小时`;
+  if (h > 0) return `${h}小时${m}分`;
+  return `${m}分${s % 60}秒`;
+}
 
 // ============ admin/server/srvGet ============
 
@@ -52,16 +67,35 @@ export async function srvGetData(c: any): Promise<Record<string, unknown>> {
   return data;
 }
 
-/** CPU/内存/磁盘/存储状态 (001 adminServer::getSrvState) */
+/** CPU/内存/磁盘/存储状态 (001 adminServer::getSrvState)
+ *  Workers 限制: /proc 不可读, CPU 无法采样;
+ *  真实数据: 默认存储(R2 用量/配额)、服务器(D1 数据库实际页数×页大小)、运行时长(isolate)。 */
 export async function srvStateData(c: any): Promise<Record<string, unknown>> {
   const tz = (await getTimezone(c.env, c.env.DB).catch(() => "")) || "Asia/Shanghai";
-  // Workers 无法读取 /proc, CPU 无法采样; 内存以 128MB 隔离上限作为总量占位
+
+  // 默认存储: R2 实际用量 + 系统 io 配额 (GB → 字节)
+  let defStore: Record<string, unknown> = { sizeTotal: 0, sizeUse: 0 };
+  try {
+    const used = await scanBucketUsed(c.env.FILES);
+    const io = await getDefaultIoSource(c.env.DB);
+    const sizeMax = io ? Math.round(parseInt(String(io.size_max ?? "0"), 10) * 1024 * 1024 * 1024) : 0;
+    defStore = { sizeTotal: sizeMax, sizeUse: used.size };
+  } catch { /* 保持 0 */ }
+
+  // 服务器(D1 数据库): 实际占用 = D1Response.meta.size_after (官方支持的数据库大小)
+  let dbStore: Record<string, unknown> = { sizeTotal: 0, sizeUse: 0 };
+  try {
+    const res = await c.env.DB.prepare("SELECT 1").run();
+    const sizeAfter = Number((res.meta as Record<string, unknown> | undefined)?.size_after ?? 0);
+    dbStore = { sizeTotal: 5 * 1024 * 1024 * 1024, sizeUse: sizeAfter };
+  } catch { /* 保持 0 */ }
+
   return {
     cpu: 0,
     memory: { sizeTotal: 128 * 1024 * 1024, sizeUse: 0 },
-    server: { sizeTotal: 0, sizeUse: 0 },
-    default: { sizeTotal: 0, sizeUse: 0 },
-    time: { time: nowStr(tz), upTime: UPTIME_UNAVAILABLE },
+    server: dbStore,
+    default: defStore,
+    time: { time: nowStr(tz), upTime: isolateUpTime() },
   };
 }
 
@@ -86,6 +120,7 @@ export async function serverBaseInfo(c: any): Promise<Record<string, unknown>> {
   const url = new URL(req.url);
   const host = req.headers.get("host") || url.host || "";
   const serverSoftware = req.headers.get("cf-ray") ? "Cloudflare Workers" : "Workers (local dev)";
+  const cf: Record<string, unknown> = (req as any).cf || {};
   const tz = (await getTimezone(c.env, c.env.DB).catch(() => "")) || "Asia/Shanghai";
   const clientIp =
     req.headers.get("cf-connecting-ip") ||
@@ -98,11 +133,14 @@ export async function serverBaseInfo(c: any): Promise<Record<string, unknown>> {
       name: host,
       ip: clientIp,
       time: nowStr(tz),
-      upTime: UPTIME_UNAVAILABLE,
+      upTime: isolateUpTime(),
       softWare: serverSoftware,
       phpVersion: "workerd",
       system: "Cloudflare Workers",
       webPath: "/",
+      colo: String(cf.colo ?? ""),
+      country: String(cf.country ?? ""),
+      city: String(cf.city ?? ""),
     },
     php_info: {
       detail: "srvPinfo",
@@ -124,6 +162,10 @@ export async function serverBaseInfo(c: any): Promise<Record<string, unknown>> {
       ip: clientIp,
       ua: req.headers.get("user-agent") || "",
       language: req.headers.get("accept-language") || "",
+      country: String(cf.country ?? ""),
+      city: String(cf.city ?? ""),
+      latitude: String(cf.latitude ?? ""),
+      longitude: String(cf.longitude ?? ""),
     },
   };
   return data;

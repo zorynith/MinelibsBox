@@ -270,3 +270,118 @@ export async function s3Copy(s3: S3Config, srcKey: string, dstKey: string): Prom
 export function isS3Configured(cfg: Record<string, unknown>): boolean {
   return !!cfg && !!cfg.endpoint && !!cfg.bucket && !!cfg.accessKey && !!cfg.secret;
 }
+
+// ============ 前端直传签名支持 (001 IO::uploadLink / uploadMultiAuth 等价) ============
+
+export interface S3SignedHeaders {
+  Authorization: string;
+  date: string;
+  "x-amz-content-sha256"?: string;
+}
+
+async function signRequest(
+  s3: S3Config,
+  method: string,
+  canonicalUri: string,
+  query: Record<string, string>,
+  payloadHash: string,
+): Promise<{ Authorization: string; amzDate: string }> {
+  const amzDate = new Date().toISOString().replace(/[:-]|\.\d{3}/g, "");
+  const dateStamp = amzDate.slice(0, 8);
+  const region = s3.region || "us-east-1";
+  const scope = dateStamp + "/" + region + "/s3/aws4_request";
+
+  const queryKeys = Object.keys(query).sort();
+  const canonicalQuery = queryKeys.map((k) => uriEncode(k) + "=" + uriEncode(query[k])).join("&");
+
+  const canonicalHeaders = "host:" + s3.endpoint + "\n" + "x-amz-content-sha256:" + payloadHash + "\n" + "x-amz-date:" + amzDate + "\n";
+  const signedHeaders = "host;x-amz-content-sha256;x-amz-date";
+
+  const canonicalRequest = [method, canonicalUri, canonicalQuery, canonicalHeaders, signedHeaders, payloadHash].join("\n");
+  const stringToSign = `AWS4-HMAC-SHA256\n${amzDate}\n${scope}\n${await sha256Hex(canonicalRequest)}`;
+  const kDate = await hmac(enc.encode("AWS4" + s3.secret), dateStamp);
+  const kRegion = await hmac(kDate, region);
+  const kService = await hmac(kRegion, "s3");
+  const kSigning = await hmac(kService, "aws4_request");
+  const signature = toHex(await hmac(kSigning, stringToSign));
+  const Authorization = `AWS4-HMAC-SHA256 Credential=${s3.accessKey}/${scope}, SignedHeaders=${signedHeaders}, Signature=${signature}`;
+  return { Authorization, amzDate };
+}
+
+/** 前端直传分片/完成所需请求头 (SigV4 header 签名) */
+export async function s3SignedHeaders(
+  s3: S3Config,
+  method: string,
+  key: string,
+  query: Record<string, string> = {},
+  payloadHash = EMPTY_SHA256,
+): Promise<S3SignedHeaders> {
+  const r = await signRequest(s3, method, uriPath("/" + s3.bucket + "/" + key), query, payloadHash);
+  return { Authorization: r.Authorization, date: r.amzDate, "x-amz-content-sha256": payloadHash };
+}
+
+/** 预签名 PUT URL (query 签名, 单文件直传), 默认 1 小时有效 */
+export async function s3PresignPut(s3: S3Config, key: string, expiresSec = 3600): Promise<string> {
+  const amzDate = new Date().toISOString().replace(/[:-]|\.\d{3}/g, "");
+  const dateStamp = amzDate.slice(0, 8);
+  const region = s3.region || "us-east-1";
+  const scope = dateStamp + "/" + region + "/s3/aws4_request";
+  const canonicalUri = uriPath("/" + s3.bucket + "/" + key);
+  const query: Record<string, string> = {
+    "X-Amz-Algorithm": "AWS4-HMAC-SHA256",
+    "X-Amz-Credential": s3.accessKey + "/" + scope,
+    "X-Amz-Date": amzDate,
+    "X-Amz-Expires": String(Math.max(60, expiresSec)),
+    "X-Amz-SignedHeaders": "host",
+  };
+  const queryKeys = Object.keys(query).sort();
+  const canonicalQuery = queryKeys.map((k) => uriEncode(k) + "=" + uriEncode(query[k])).join("&");
+  const canonicalHeaders = "host:" + s3.endpoint + "\n";
+  const canonicalRequest = ["PUT", canonicalUri, canonicalQuery, canonicalHeaders, "host", EMPTY_SHA256].join("\n");
+  const stringToSign = `AWS4-HMAC-SHA256\n${amzDate}\n${scope}\n${await sha256Hex(canonicalRequest)}`;
+  const kDate = await hmac(enc.encode("AWS4" + s3.secret), dateStamp);
+  const kRegion = await hmac(kDate, region);
+  const kService = await hmac(kRegion, "s3");
+  const kSigning = await hmac(kService, "aws4_request");
+  const signature = toHex(await hmac(kSigning, stringToSign));
+  return s3.scheme + "://" + s3.endpoint + canonicalUri + "?" + canonicalQuery + "&X-Amz-Signature=" + signature;
+}
+
+/** 发起分片上传 (CreateMultipartUpload), 返回 uploadId */
+export async function s3CreateMultipart(s3: S3Config, key: string): Promise<string> {
+  const resp = await signedFetch(s3, { method: "POST", canonicalUri: uriPath("/" + s3.bucket + "/" + key), query: { uploads: "" }, payloadHash: EMPTY_SHA256 });
+  if (!resp.ok) throw new Error("S3 createMultipart failed: " + resp.status);
+  const xml = await resp.text();
+  const m = xml.match(/<UploadId>([\s\S]*?)<\/UploadId>/);
+  if (!m) throw new Error("S3 createMultipart: no UploadId");
+  return xmlUnescape(m[1]);
+}
+
+/** ListParts: 返回已完成分片列表 [{PartNumber, ETag}] */
+export async function s3ListParts(s3: S3Config, key: string, uploadId: string): Promise<Array<{ PartNumber: number; ETag: string }>> {
+  const out: Array<{ PartNumber: number; ETag: string }> = [];
+  let partNumberMarker = "";
+  for (let round = 0; round < 100; round++) {
+    const q: Record<string, string> = { uploadId };
+    if (partNumberMarker) q["part-number-marker"] = partNumberMarker;
+    const resp = await signedFetch(s3, { method: "GET", canonicalUri: uriPath("/" + s3.bucket + "/" + key), query: q, payloadHash: EMPTY_SHA256 });
+    if (!resp.ok) throw new Error("S3 listParts failed: " + resp.status);
+    const xml = await resp.text();
+    for (const m of xml.matchAll(/<Part>[\s\S]*?<\/Part>/g)) {
+      const seg = m[0];
+      const pn = /<PartNumber>(\d+)<\/PartNumber>/.exec(seg);
+      const etag = /<ETag>([\s\S]*?)<\/ETag>/.exec(seg);
+      if (pn && etag) out.push({ PartNumber: Number(pn[1]), ETag: xmlUnescape(etag[1]) });
+    }
+    if (!/<IsTruncated>true<\/IsTruncated>/.test(xml)) break;
+    const nm = xml.match(/<NextPartNumberMarker>(\d+)<\/NextPartNumberMarker>/);
+    if (!nm) break;
+    partNumberMarker = nm[1];
+  }
+  return out;
+}
+
+/** 对象访问 URL (不带签名, 前端分片/完成直传基址) */
+export function s3ObjectUrl(s3: S3Config, key: string): string {
+  return s3.scheme + "://" + s3.endpoint + uriPath("/" + s3.bucket + "/" + key);
+}

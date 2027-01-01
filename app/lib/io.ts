@@ -105,6 +105,10 @@ export function ioClientFromConfig(driver: string, config: Record<string, unknow
  * ftp 与未知驱动返回 null (resolveIoSource 已对 ftp 拦截)。
  */
 export function ioClientOf(source: SourceRef): IoClient | null {
+  // 部门空间绑定外部存储 (001 group ioDriver): 类型仍为 group, 读写走绑定的 io
+  if (source.ioMounted) {
+    return ioClientFromConfig(source.ioMounted.driver, source.ioMounted.ioConfig || {});
+  }
   if (source.type !== "io") return null;
   if (parseInt(String(source.system ?? "0"), 10) === 1) return null;
   return ioClientFromConfig(String(source.driver || ""), source.ioConfig || {});

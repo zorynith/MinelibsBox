@@ -172,6 +172,31 @@ export function getFileMimeType(filename: string): string {
   return mimeTypes[ext] || "application/octet-stream";
 }
 
+// 桶用量统计缓存 (后台低频, 60s 有效)
+const bucketUseCache = new Map<string, { size: number; fileNum: number; ts: number }>();
+
+/** 统计 R2 桶已用空间与文件数 (排除隐藏/临时对象), 60s 缓存。 */
+export async function scanBucketUsed(bucket: R2Bucket): Promise<{ size: number; fileNum: number }> {
+  const hit = bucketUseCache.get("ALL");
+  if (hit && Date.now() - hit.ts < 60_000) return hit;
+  let size = 0, fileNum = 0, cursor: string | undefined;
+  try {
+    do {
+      const listed = await bucket.list({ cursor, limit: 1000 });
+      for (const o of listed.objects) {
+        const name = o.key.split("/").pop() || "";
+        if (!name || name.startsWith(".")) continue;
+        if (o.key.includes("/.upload_tmp/")) continue;
+        size += o.size;
+        fileNum++;
+      }
+      cursor = listed.truncated ? listed.cursor : undefined;
+    } while (cursor);
+  } catch { /* R2 不可用时按 0 */ }
+  bucketUseCache.set("ALL", { size, fileNum, ts: Date.now() });
+  return { size, fileNum };
+}
+
 /**
  * 清空 R2 临时产物 (001 adminSetting::clearCache 等价):
  * - .upload_tmp/: 分片上传临时分片 (上传中断/取消残留)

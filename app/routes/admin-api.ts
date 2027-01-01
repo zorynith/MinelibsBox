@@ -8,7 +8,7 @@ import { getUserByUsername, getUserOption, userSearch, setSetting, getSetting, a
 import { parseKodPassword } from "../lib/mcrypt";
 import { t } from "../lib/i18n";
 import { userDefaultInit } from "../lib/user-init";
-import { deleteDirectory, purgeTempFiles } from "../lib/r2";
+import { deleteDirectory, purgeTempFiles, scanBucketUsed } from "../lib/r2";
 import { BACKUP_TABLES, runDbBackup, runFileBackup, restoreFileBackup, runSystemRecycleClear, syncBackupTasks, syncRecycleTask } from "../lib/backup";
 import { ioClientFromConfig } from "../lib/io";
 import { loadPluginPackage, loadPluginLang, buildPluginAppList, defaultPluginConfig, resolvePluginPackage, normalizePluginConfig, resolveLngRaw } from "../lib/plugins";
@@ -497,28 +497,8 @@ function isTrue(v: unknown): number {
   return v === 1 || v === true || String(v) === "1" ? 1 : 0;
 }
 
-// 默认存储(R2)已用空间统计缓存 (后台低频, 60s 有效)
-const storageUseCache = new Map<string, { size: number; fileNum: number; ts: number }>();
-async function r2TotalUsed(bucket: R2Bucket): Promise<{ size: number; fileNum: number }> {
-  const hit = storageUseCache.get("ALL");
-  if (hit && Date.now() - hit.ts < 60_000) return hit;
-  let size = 0, fileNum = 0, cursor: string | undefined;
-  try {
-    do {
-      const listed = await bucket.list({ cursor, limit: 1000 });
-      for (const o of listed.objects) {
-        const name = o.key.split("/").pop() || "";
-        if (!name || name.startsWith(".")) continue;
-        if (o.key.includes("/.upload_tmp/")) continue;
-        size += o.size;
-        fileNum++;
-      }
-      cursor = listed.truncated ? listed.cursor : undefined;
-    } while (cursor);
-  } catch { /* R2 不可用时按 0 */ }
-  storageUseCache.set("ALL", { size, fileNum, ts: Date.now() });
-  return { size, fileNum };
-}
+// 默认存储(R2)已用空间统计: 实现迁移至 lib/r2.ts (scanBucketUsed), 此处保留别名
+const r2TotalUsed = scanBucketUsed;
 
 /**
  * 存储列表 - admin/storage/get (001 storage get + parseData)

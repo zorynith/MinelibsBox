@@ -17,6 +17,9 @@ export interface SourceRef {
   baseKey: string;
   targetID: number;
   displayName: string;
+  /** 部门空间绑定外部存储 (001 group ioDriver): 类型仍为 group (权限/面包屑语义不变),
+   *  读写经该外部 io 客户端而非 R2 */
+  ioMounted?: { driver: string; ioConfig: Record<string, unknown>; ioId: number };
   ioDriver?: number;
   authShowType?: string;
   authShowGroup?: string;
@@ -161,6 +164,34 @@ export async function resolveFileSource(env: Env, user: AuthUser, raw: string): 
       .first()
       .catch(() => null);
     if (!member) return { ok: false, error: "common.noPermission" };
+  }
+
+  // 001 group ioDriver: 部门空间绑定外部存储 (io_source), 文件落到该存储而非 R2
+  const ioDriverId = parseInt(String((group as any).io_driver ?? "0"), 10) || 0;
+  if (ioDriverId > 0) {
+    const ioRow = await env.DB.prepare("SELECT * FROM io_source WHERE id = ?")
+      .bind(ioDriverId).first<any>().catch(() => null);
+    if (ioRow && parseInt(String(ioRow.status ?? "0"), 10) === 1 && parseInt(String(ioRow.system ?? "0"), 10) !== 1) {
+      let ioConfig: Record<string, unknown> = {};
+      try { ioConfig = JSON.parse(String(ioRow.config || "{}")); } catch { ioConfig = {}; }
+      const base = String(ioConfig.basePath || "").replace(/^\/+|\/+$/g, "");
+      return {
+        ok: true,
+        source: {
+          sourceId: String(groupID),
+          type: "group",
+          baseKey: base ? base + "/" : "",
+          targetID: groupID,
+          displayName: (group as any).name || "部门空间",
+          ioMounted: { driver: String(ioRow.driver || ""), ioConfig, ioId: ioDriverId },
+          ioDriver: ioDriverId,
+          driver: String(ioRow.driver || ""),
+          ioConfig,
+          system: 0,
+        },
+        relPath,
+      };
+    }
   }
 
   return {

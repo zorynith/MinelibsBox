@@ -45,6 +45,7 @@ import { t } from "../lib/i18n";
 import { nowSec, toUnix } from "../lib/time";
 import { safeZipEntryName, zipDecodeFileName, parseZipInnerPath } from "../lib/zip-path";
 import { decodeBytesToUtf8, encodeUtf8ToBytes } from "../lib/charset";
+import { buildS3Config, s3PresignPut, s3CreateMultipart, s3ListParts, s3SignedHeaders, s3ObjectUrl } from "../lib/s3";
 
 export { nowSec, toUnix };
 
@@ -686,6 +687,10 @@ const SIZE_CACHE_TTL_MS = 10_000;
 
 /** 计算 source 空间已用大小 (R2 前缀扫描, 带短期缓存)。 */
 async function sourceUsedSize(env: Env, source: SourceRef): Promise<number> {
+  // 部门空间绑定外部存储: 用量统计走 io 客户端
+  if (source.ioMounted) {
+    return ioSpaceUsed(ioClientOf(source), source.baseKey);
+  }
   const key = source.baseKey;
   const hit = sizeCache.get(key);
   if (hit && Date.now() - hit.ts < SIZE_CACHE_TTL_MS) return hit.size;
@@ -5091,6 +5096,8 @@ explorerApi.post("/upload/fileUpload", async (c) => {
   let checkType = "", fileInfo = "";
   let fullPath = "", fileSave = "", repeatParam = "";
   let checkHashSimple = "", checkHashMd5 = "";
+  let authorizeParam = "", paramMoreRaw = "";
+  let paramMoreFlat: Record<string, string> = {};
   let file: File | null = null;
 
   const isMultipart = contentType.includes("multipart/form-data");
@@ -5112,6 +5119,12 @@ explorerApi.post("/upload/fileUpload", async (c) => {
     repeatParam = q.repeatType || q.fileRepeat || "";
     checkHashSimple = q.checkHashSimple || "";
     checkHashMd5 = q.checkHashMd5 || "";
+    authorizeParam = q.authorize || "";
+    paramMoreRaw = q.paramMore || "";
+    for (const [k, v] of Object.entries(q)) {
+      const m = /^paramMore\[(.+?)\]$/.exec(k);
+      if (m) paramMoreFlat[m[1]] = String(v);
+    }
     if (name) {
       const buf = await c.req.arrayBuffer();
       file = new File([buf], name, { type: q.type || "application/octet-stream" });
@@ -5133,6 +5146,12 @@ explorerApi.post("/upload/fileUpload", async (c) => {
     repeatParam = str("repeatType") || str("fileRepeat");
     checkHashSimple = str("checkHashSimple");
     checkHashMd5 = str("checkHashMd5");
+    authorizeParam = str("authorize");
+    paramMoreRaw = str("paramMore");
+    for (const [k, v] of Object.entries(body)) {
+      const m = /^paramMore\[(.+?)\]$/.exec(k);
+      if (m && typeof v === "string") paramMoreFlat[m[1]] = v;
+    }
     file = body["file"] instanceof File ? (body["file"] as File) : null;
   }
   // 对齐 001 逻辑: 分片大小不小于文件大小时视为不分片, 避免小文件触发 R2 multipart 最小 5MiB 限制
@@ -5146,14 +5165,52 @@ explorerApi.post("/upload/fileUpload", async (c) => {
     }
   }
 
-  // 上传预检(秒传/断点续传): 001 explorer/upload::fileUploadCheckExist
+  // 001 authorizeCheck: 前端 S3 兼容驱动直传签名请求 (分片签名 / 完成签名)
+  if (authorizeParam === "1") {
+    const aSrc = await resolveFileSource(c.env, user, path || "/").catch(() => null);
+    const aCfg = aSrc && aSrc.ok && !externalIoOf(aSrc.source) ? null : (aSrc && aSrc.ok ? buildS3Config(aSrc.source.ioConfig || {}) : null);
+    if (!aSrc || !aSrc.ok || !aCfg) return c.json({ code: false, data: "explorer.error" });
+    const pm: Record<string, string> = paramMoreRaw
+      ? (() => { try { const o = JSON.parse(paramMoreRaw); return o && typeof o === "object" ? o : {}; } catch { return {}; } })()
+      : paramMoreFlat;
+    const key = String(pm.key || "");
+    // 只允许对本 io baseKey 前缀内的对象签名
+    if (!key || !key.startsWith(aSrc.source.baseKey)) return c.json({ code: false, data: "explorer.error" });
+    if (pm.partNumber && pm.uploadId) {
+      // UploadPart: 返回前端 PUT 分片所需的签名头
+      const data = await s3SignedHeaders(aCfg, "PUT", key, { partNumber: String(pm.partNumber), uploadId: String(pm.uploadId) }, "UNSIGNED-PAYLOAD");
+      return c.json({ code: true, data });
+    }
+    if (pm.uploadId) {
+      // 完成: ListParts + CompleteMultipartUpload 的签名头 (前端拼 XML POST)
+      const [xmlList, headers] = await Promise.all([
+        s3ListParts(aCfg, key, String(pm.uploadId)),
+        s3SignedHeaders(aCfg, "POST", key, { uploadId: String(pm.uploadId) }, "UNSIGNED-PAYLOAD"),
+      ]);
+      return c.json({ code: true, data: { ...headers, xmlList } });
+    }
+    return c.json({ code: false, data: "explorer.error" });
+  }
+
+  // 上传预检(秒传/断点续传/直传授权): 001 explorer/upload::fileUploadCheckExist
   // 1) checkChunkArray: 已上传分片的 hashSimple 表, 前端同 hash 分片直接跳过 (断点续传)
   // 2) checkFileHash: 已存在相同 md5 文件的 hash, 前端比对一致后发起 checkType=matchMd5 秒传
+  // 3) S3 兼容驱动直传: 返回 presigned 上传凭证 (uploadLinkInfo), 大文件绕过 Worker 中转
   if (checkType) {
     let checkChunkArray: Record<string, string> = {};
     let checkFileHash: { hashSimple: string | null; hashMd5: string | null } = { hashSimple: null, hashMd5: null };
     let hashRec: { hashSimple: string; path: string; size: number } | null = null;
     const preSrc = await resolveFileSource(c.env, user, path).catch(() => null);
+    if (preSrc && preSrc.ok) {
+      // 001 auth/space: 预检同样需要上传权限与配额校验 (直传成功后后端不再经手文件)
+      const upAuth = await requireSourceAuth(c.env, user, preSrc.source, AUTH_UPLOAD, undefined, undefined, preSrc.relPath);
+      if (!upAuth.ok) return c.json({ code: false, data: upAuth.error });
+      const quota = await checkSpaceQuota(c.env, preSrc.source, size || 0, normDirPath(preSrc.relPath));
+      if (!quota.ok) return c.json({ code: false, data: quota.error });
+    }
+    let uploadLinkInfo: any = false;
+    let uploadToKod = true;
+    let kodDriverType = "Local";
     if (preSrc && preSrc.ok && !externalIoOf(preSrc.source)) {
       const destDir = normDirPath(preSrc.relPath);
       const destName = uploadPathAllowReplace(name || "");
@@ -5165,6 +5222,37 @@ explorerApi.post("/upload/fileUpload", async (c) => {
       if (checkHashMd5) {
         hashRec = await findFileHash(c.env, user.id, checkHashMd5);
         if (hashRec) checkFileHash = { hashSimple: hashRec.hashSimple || null, hashMd5: checkHashMd5 };
+      }
+    } else if (preSrc && preSrc.ok) {
+      // S3 兼容驱动直传授权 (001 IO::uploadLink): 仅 s3/minio 驱动 (前端 x-amz-date 分支)
+      const driverLower = String(preSrc.source.driver || "").toLowerCase();
+      const aCfg = buildS3Config(preSrc.source.ioConfig || {});
+      if (["s3", "minio"].includes(driverLower) && aCfg && size > 0) {
+        const destDir = normDirPath(preSrc.relPath);
+        let destName = uploadPathAllowReplace(name || "");
+        if (fullPath) {
+          const fp2 = uploadPathAllowReplace(fullPath).replace(/^\/+/, "").replace(/\/+$/, "");
+          const father = fp2.includes("/") ? fp2.slice(0, fp2.lastIndexOf("/") + 1) : "";
+          destDir += father;
+        }
+        if (destName) {
+          const key = keyFromBase(preSrc.source.baseKey, destDir + destName);
+          // 前端直传分片大小固定 10MB (parseChunkSize)
+          const S3_DIRECT_CHUNK = 10 * 1024 * 1024;
+          if (size <= S3_DIRECT_CHUNK) {
+            // 单文件: 预签名 PUT URL
+            const host = await s3PresignPut(aCfg, key);
+            uploadLinkInfo = { host, key, driver: driverLower, isThird: 1 };
+          } else {
+            // 分片: 后端发起 CreateMultipartUpload, 前端按需请求分片签名
+            const uploadId = await s3CreateMultipart(aCfg, key);
+            uploadLinkInfo = { host: s3ObjectUrl(aCfg, key), key, driver: driverLower, isThird: 1, uploadId };
+          }
+          if (uploadLinkInfo) {
+            uploadToKod = false;
+            kodDriverType = String(preSrc.source.driver || driverLower);
+          }
+        }
       }
     }
     // 秒传落实: 前端 md5 比对一致后再次请求 checkType=matchMd5, 直接复制已有文件
@@ -5180,10 +5268,10 @@ explorerApi.post("/upload/fileUpload", async (c) => {
       info: {
         checkChunkArray,
         checkFileHash,
-        uploadLinkInfo: false,
-        uploadToKod: true,
+        uploadLinkInfo,
+        uploadToKod,
         uploadChunkSize: "10",
-        kodDriverType: "Local",
+        kodDriverType,
       },
     });
   }
