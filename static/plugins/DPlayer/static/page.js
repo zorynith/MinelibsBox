@@ -380,7 +380,7 @@ define(function(require, exports){
 			appStatic+'DPlayer/lib/hls.min.js',
 			appStatic+'DPlayer/lib/webtorrent.min.js',
 			appStatic+'DPlayer/lib/dash.all.min.js',
-			appStatic+'DPlayer/DPlayer.min.css?v=1.39',
+			appStatic+'DPlayer/DPlayer.min.css?v=1.40',
 			appStatic+'DPlayer/DPlayer.min.js',
 		],function(){
 			tips.close();

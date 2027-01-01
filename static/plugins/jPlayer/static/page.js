@@ -428,7 +428,7 @@ define(function(require, exports) {
 				appStatic+'jPlayer/mb.flat/template.js',
 				appStatic+'jPlayer/jquery.jplayer.min.js',
 				appStatic+'jPlayer/mb.flat/control.js',
-				appStatic+'jPlayer/mb.flat/style.css'
+				appStatic+'jPlayer/mb.flat/style.css?v=12'
 				],function(){
 				movieTemplate = jplayerTemplateMovie;
 				play(list);
@@ -438,7 +438,7 @@ define(function(require, exports) {
 				appStatic+'jPlayer/mb.flat/template.js',
 				appStatic+'jPlayer/jquery.jplayer.min.js',
 				appStatic+'jPlayer/mb.flat/control.js',
-				appStatic+'jPlayer/mb.flat/style.css'
+				appStatic+'jPlayer/mb.flat/style.css?v=12'
 				],function(a){
 				musicTemplate = jplayerTemplateMusic;
 				play(list);

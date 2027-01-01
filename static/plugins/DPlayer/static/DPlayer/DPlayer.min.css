@@ -2,7 +2,7 @@
 	display:block;
 	color:#f9f9f9;
 	box-shadow: 0 2px 30px rgba(50,50,50,0.5);
-	margin:0;border-radius: 4px;
+	margin:0;border-radius: 12px;overflow:hidden;
 	height: 100%;width: 100%;
 	background: #000;
 	position: relative;
@@ -11,7 +11,7 @@
 .dplayer-subtitle{display: block !important;}
 .dplayer-quality-item.selected {background: rgba(255,255,255,0.2);}
 .dplayer-setting-speed-item.selected {background: rgba(255,255,255,0.2);}
-.artDialog.dialog-simple.dplayer-dialog .aui-outer .aui-title{border-radius: 3px 3px 0 0;}
+.artDialog.dialog-simple.dplayer-dialog .aui-outer .aui-title{border-radius: 12px;}
 .artDialog.dialog-simple.dplayer-dialog .aui-outer{overflow: visible;}
 .dplayer-controller .dplayer-icons.dplayer-comment-box .dplayer-comment-setting-box label {
     cursor: pointer;display: inline;

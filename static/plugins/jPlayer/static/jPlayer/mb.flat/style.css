@@ -5,7 +5,7 @@
 .dialog-simple.my-jPlayer.movie-player-dialog .aui-header{}
 .dialog-simple.my-jPlayer.movie-player-dialog .aui-title{
 	background:#666;filter: alpha(opacity=50);opacity:0.5;
-	border-radius: 0;opacity:1;
+	border-radius: 12px;opacity:1;
 }
 
 /*.dialog-simple.my-jPlayer.movie-player-dialog .aui-header {top: -31px;background:#444;background:rgba(0,0,0,0.01);}*/
@@ -21,7 +21,7 @@
 /*.dialog-simple.my-jPlayer.movie-player-dialog .dialog-mouse-in .jPlayer-movie .controls{display:block !important;}*/
 .jPlayer-movie {
 	display:block;
-	/*overflow:hidden;*/
+	border-radius: 12px;overflow:hidden;
 	color:#f9f9f9;
 	box-shadow: 0 2px 30px rgba(50,50,50,0.5);
 	margin:0;
@@ -396,13 +396,13 @@
 	min-width: 280px;
 	min-height: 400px;
 	box-shadow: 0 0 30px rgba(0,0,0,.35);
-	border-radius: 4px;overflow: hidden;
+	border-radius: 12px;overflow: hidden;
 	color: #fff;text-shadow: 0 0 1px #fff;
 	backdrop-filter: blur(10px);-webkit-backdrop-filter: blur(10px);
 }
 .jPlayer-music .player-bg{
 	position:absolute;
-	border-radius: 4px;
+	border-radius: 12px;
 	opacity: 0.75;
 	top:0;left:0;right:0;bottom:0;
 	transition: all .3s ease;-webkit-transition: all .3s ease;
