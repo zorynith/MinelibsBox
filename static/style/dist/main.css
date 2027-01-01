@@ -47,25 +47,33 @@ body .x-item-icon.x-log{background-image:url("../../images/file_icon/icon_file/l
 .list-type-image .file > .path-ico .x-item-icon.x-mpv{
 	background-image:url("../../images/file_icon/icon_file/video.svg");background-size:contain;background-position:0 0;border-radius:0}
 .app-wap-small .dialog-file-upload .file-upload-box{min-width:0}
-.app-wap-small .menu-show-parent.admin-page .admin-menu-left h1 .logo{pointer-events:none}.x-item-icon.x-movie{border-radius:0}.app-wap-small .artDialog.dialog-simple.dialog-min-size{height:40px !important}
-/* 播放器简单弹窗圆角强制统一（覆盖插件自身样式/缓存） */
-.artDialog.dialog-simple.dplayer-dialog .aui-outer,
-.artDialog.dialog-simple.movie-player-dialog .aui-outer,
-.artDialog.dialog-simple.music-player-dialog .aui-outer,
-.artDialog.dialog-simple.dplayer-dialog .aui-outer .aui-title,
-.artDialog.dialog-simple.movie-player-dialog .aui-outer .aui-title,
-.artDialog.dialog-simple.music-player-dialog .aui-outer .aui-title{border-radius:12px !important}
-.dplayer-dialog .Dplayer,
-.dialog-simple.movie-player-dialog .jPlayer-movie,
-.dialog-simple.music-player-dialog .jPlayer-music,
-.dialog-simple.music-player-dialog .jPlayer-music .player-bg{border-radius:12px !important}
-.dplayer-dialog .Dplayer,
-.dialog-simple.movie-player-dialog .jPlayer-movie{overflow:hidden !important}
 
-/* 播放器视频层本身也应用圆角，避免硬件合成层覆盖父容器圆角 */
+/* 手机端后台侧栏 Logo 不拦截点击，避免覆盖菜单展开按钮区域 */
+.app-wap-small .menu-show-parent.admin-page .admin-menu-left h1 .logo{pointer-events:none}
+/* 相册视频图标保持无圆角 */
+.x-item-icon.x-movie{border-radius:0}
+/* 手机端最小化简单透明窗口高度统一 40px（仅 .dialog-simple，普通窗口不受影响） */
+.app-wap-small .artDialog.dialog-simple.dialog-min-size{height:40px !important}
+/* 视频/音乐等简单透明弹窗统一 12px 圆角（含视频合成层，clip-path 保证裁切生效） */
+.artDialog.dialog-simple.dplayer-dialog .aui-outer,
+.artDialog.dialog-simple.dplayer-dialog .aui-outer .aui-title,
+.artDialog.dialog-simple.movie-player-dialog .aui-outer,
+.artDialog.dialog-simple.movie-player-dialog .aui-outer .aui-title,
+.artDialog.dialog-simple.music-player-dialog .aui-outer,
+.artDialog.dialog-simple.music-player-dialog .aui-outer .aui-title,
+.dplayer-dialog .Dplayer,
 .dplayer-dialog .Dplayer .dplayer-video-wrap,
 .dplayer-dialog .Dplayer .dplayer-video-wrap video,
 .dplayer-dialog .Dplayer video,
+.dialog-simple.movie-player-dialog .jPlayer-movie,
 .dialog-simple.movie-player-dialog .jPlayer-movie .playerScreen,
 .dialog-simple.movie-player-dialog .jPlayer-movie .jPlayer-container,
-.dialog-simple.movie-player-dialog .jPlayer-movie video{border-radius:12px !important;overflow:hidden !important}
+.dialog-simple.movie-player-dialog .jPlayer-movie video,
+.dialog-simple.music-player-dialog .jPlayer-music,
+.dialog-simple.music-player-dialog .jPlayer-music .player-bg{
+  border-radius:12px !important;
+  clip-path:inset(0 round 12px);
+}
+.dplayer-dialog .Dplayer,
+.dplayer-dialog .Dplayer .dplayer-video-wrap,
+.dialog-simple.movie-player-dialog .jPlayer-movie{overflow:hidden !important}
