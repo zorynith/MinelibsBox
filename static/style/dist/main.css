@@ -45,6 +45,6 @@ body .x-item-icon.x-log{background-image:url("../../images/file_icon/icon_file/l
 .list-type-image .file > .path-ico .x-item-icon.x-mpe,
 .list-type-image .file > .path-ico .x-item-icon.x-m2ts,
 .list-type-image .file > .path-ico .x-item-icon.x-mpv{
-	background-image:url("../../images/file_icon/icon_file/video.svg");background-size:contain;background-position:0 0}
+	background-image:url("../../images/file_icon/icon_file/video.svg");background-size:contain;background-position:0 0;border-radius:0}
 .app-wap-small .dialog-file-upload .file-upload-box{min-width:0}
 .app-wap-small .menu-show-parent.admin-page .admin-menu-left h1 .logo{pointer-events:none}.x-item-icon.x-movie{border-radius:0}.app-wap-small .artDialog.dialog-min-size{height:40px !important}
