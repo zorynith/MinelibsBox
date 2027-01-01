@@ -38,7 +38,7 @@ async function serveIndex(c: Context<{ Bindings: Env }>) {
   // Static files are hosted on GitHub Pages (STATIC_HOST) in production;
   // without STATIC_HOST we fall back to "/" (ASSETS binding serves ./static at root).
   const staticPath = getStaticHost(c);
-  const version = "mb13";
+  const version = "mb14";
 
   // 真实用户数（授权卡「已用用户数」）
   let userCount = 0;
@@ -429,7 +429,7 @@ async function serveIndex(c: Context<{ Bindings: Env }>) {
        并在收起状态取消黑色底。 */
     .app-wap-small .dialog-simple.dialog-min-size .aui-title-bar{
       background:rgba(0,0,0,.55);
-      border-radius:4px;
+      border-radius:12px;
       overflow:hidden;
       backdrop-filter:none;
       -webkit-backdrop-filter:none
@@ -440,15 +440,15 @@ async function serveIndex(c: Context<{ Bindings: Env }>) {
        反而更偏下)。这里改用 flex, 让图标与标题在 30px 内真正垂直居中;
        标题同时占满宽度, 为右侧 min/close 两个按钮(约 80px)留出右内边距。 */
     .app-wap-small .artDialog.dialog-simple.dialog-min-size .aui-header,
-    .app-wap-small .artDialog.dialog-simple.dialog-min-size .aui-title-bar{height:30px}
+    .app-wap-small .artDialog.dialog-simple.dialog-min-size .aui-title-bar{height:40px}
     .app-wap-small .artDialog.dialog-simple.dialog-min-size .aui-title{
       display:flex;
       align-items:center;
       width:100%;
-      height:30px;
+      height:40px;
       box-sizing:border-box;
       padding:0 84px 0 10px;
-      line-height:30px;
+      line-height:40px;
       white-space:nowrap
     }
     .app-wap-small .artDialog.dialog-simple.dialog-min-size .aui-title .path-ico{
@@ -467,8 +467,8 @@ async function serveIndex(c: Context<{ Bindings: Env }>) {
     }
     .app-wap-small .artDialog.dialog-simple.dialog-min-size .aui-outer .aui-btn-box .aui-min,
     .app-wap-small .artDialog.dialog-simple.dialog-min-size .aui-outer .aui-btn-box .aui-close{
-      height:30px;
-      line-height:30px;
+      height:40px;
+      line-height:40px;
       border:none
     }
   </style>
