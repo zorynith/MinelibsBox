@@ -5228,7 +5228,7 @@ explorerApi.post("/upload/fileUpload", async (c) => {
       const driverLower = String(preSrc.source.driver || "").toLowerCase();
       const aCfg = buildS3Config(preSrc.source.ioConfig || {});
       if (["s3", "minio"].includes(driverLower) && aCfg && size > 0) {
-        const destDir = normDirPath(preSrc.relPath);
+        let destDir = normDirPath(preSrc.relPath);
         let destName = uploadPathAllowReplace(name || "");
         if (fullPath) {
           const fp2 = uploadPathAllowReplace(fullPath).replace(/^\/+/, "").replace(/\/+$/, "");
