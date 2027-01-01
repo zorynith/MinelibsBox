@@ -51,6 +51,6 @@ kodReady.push(function(){
 	.x-item-icon.x-pos{background-image:url('{{staticPath}}images/file_icon/icon_app/on.png');}\
 	.x-item-icon.x-xmind{background-image:url('{{pluginHost}}static/images/xmind.png');}\
 	.x-item-icon.x-graphml{background-image:url('{{pluginHost}}static/images/graphml.png');}\
-	.x-item-icon.x-drawio{background-image:url('{{pluginHost}}static/images/icon.png');}\
+	.x-item-icon.x-drawio{background-image:url('{{pluginHost}}static/images/drawio.png');}\
 	");
 });
