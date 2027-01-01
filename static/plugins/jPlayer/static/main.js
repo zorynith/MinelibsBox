@@ -34,7 +34,7 @@ kodReady.push(function(){
 		}else{
 			// var top = ShareData.frameTop();
 			var top = window;
-			top.requireAsync(appStatic+'page.js',function(app){
+			top.requireAsync(appStatic+'page.js?v={{package.version}}',function(app){
 				if(!myPlayer){
 					myPlayer = app;
 					myPlayer.init(appStatic,appStaticDefault);
