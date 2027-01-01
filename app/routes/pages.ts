@@ -408,10 +408,10 @@ async function serveIndex(c: Context<{ Bindings: Env }>) {
 
     /* Flash(Ruffle) 播放窗口：flashPlayer 插件以 dialog-simple 弹出，simple 对话框重置了
        .aui-outer 的 border-radius/overflow（见 style/dist/main.css），可见区域只剩整块黑色画面，
-       四角因此是直角。这里恢复与普通窗口一致的 4px 圆角并裁切内部播放器（canvas/object 自身
+       四角因此是直角。这里恢复与普通窗口一致的 12px 圆角并裁切内部播放器（canvas/object 自身
        不会被父容器的圆角裁掉，需要 overflow:hidden），与 movie-player-dialog 的处理方式一致。 */
-    .artDialog.flashPlayer-dialog.dialog-simple .aui-outer{border-radius:4px;overflow:hidden;background:#000}
-    .artDialog.flashPlayer-dialog .aui-content{border-radius:4px;overflow:hidden}
+    .artDialog.flashPlayer-dialog.dialog-simple .aui-outer{border-radius:12px;overflow:hidden;background:#000}
+    .artDialog.flashPlayer-dialog .aui-content{border-radius:12px;overflow:hidden}
 
     /* 移动端 dialog-simple 弹窗(flashPlayer、轻应用 iframe 等)右上角按钮对齐:
        style/dist/main.css 在 .app-wap-small 下把 .aui-min/.aui-close 统一成 36px 高,
