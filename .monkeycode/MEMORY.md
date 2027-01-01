@@ -71,11 +71,11 @@ Entries discovered by the Agent during task execution should follow this format:
 
 [User Instruction Summary]
 - Date: 2026-08-22
-- Context: 用户明确推送范围（覆盖 2026-08-15 的双仓库约定）
+- Context: 用户明确推送范围（2027-01-01 更新：双端提交 cnb 与 github）
 - Instructions:
-  - 每次 `git push` 只推送到 GitHub（https://github.com/zorynith/MinelibsBox），不再推送 Gitee。
-  - origin 的 push 地址只有 GitHub 一个，不要添加 gitee.com/minelibs/mbesbox 作为 push 目标。
-  - GitHub 认证凭据由 `/root/.local/bin/git-cred-wrapper` 按 host 分发（github.com 返回 zorynith token，其余转发给系统 agent credential helper），token 严禁泄露、严禁写入仓库或聊天输出。
+  - 每次 `git push` 必须双端提交：CNB（origin，https://cnb.cool/Zephriel/MinelibsBox.git）和 GitHub（https://github.com/zorynith/MinelibsBox.git）。
+  - origin 已配置两个 pushurl（cnb + github），`git push origin` 会同时推送两端；也可用 `git push origin HEAD && git push github HEAD:main`。
+  - GitHub 认证凭据保存在本地 `.git/.git-credentials`（不入库），token 严禁泄露、严禁写入仓库或聊天输出。
 
 [Project Knowledge Summary]
 - Date: 2026-08-20

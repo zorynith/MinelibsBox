@@ -203,7 +203,7 @@ export async function renderInstallPage(c: Context<{ Bindings: Env }>): Promise<
 		<div class="install-box">
 			<div class="content-main-message">
 				<div class="header">
-					<div><img src="${installPath}static/logo.png"></div>
+					<div><img src="${staticPath}images/common/logo.png"></div>
 					<div class="lang-box">
 					    <div class="menu-group language-list hidden">
                 			<div data-toggle="dropdown" class="topbar-menu language-menu">
@@ -235,7 +235,6 @@ export async function renderInstallPage(c: Context<{ Bindings: Env }>): Promise<
 											<div class="setting-title"></div>
 											<div class="setting-content">
 												<button class="form-save-button">${lng("common.ok")}</button>
-												<a class="help hidden" target="_blank" href="http://doc.kodcloud.com/v2/#/help/install">${lng("explorer.editor.help")}</a>
 											</div>
 										</div>
 									</div>

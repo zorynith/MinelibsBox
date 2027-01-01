@@ -37714,7 +37714,7 @@
     t += "<div class=\"footer-content\"> ";
     var i = n.get(a, "system.options", {});
     var o = r["common.copyright.homepage"].replace("%s", s.parseUrl().url);
-    return t = (t = (t = (t = (t = (t = (t += " <span class=\"copyright-content\"> ") + r["common.copyright.powerBy"] + " <a href=\"\" target=\"_blank\">V") + c(e.G.kod.version) + "</a>&nbsp;&nbsp;|&nbsp; ") + o + " ") + (i.globalIcp || "") + " <i class=\"btn ri-information-line p-5 font-icon copyright-open\"></i></span><style type=\"text/css\" id=\"setting-system-global-css\"> ") + (i.globalCss || "") + " </style> ") + (i.globalHtml || "") + " </div>";
+    return t = (t = (t = (t = (t = (t = (t += " <span class=\"copyright-content\"> ") + r["common.copyright.powerBy"] + " ")) + o + " ") + (i.globalIcp || "") + " <i class=\"btn ri-information-line p-5 font-icon copyright-open\"></i></span><style type=\"text/css\" id=\"setting-system-global-css\"> ") + (i.globalCss || "") + " </style> ") + (i.globalHtml || "") + " </div>";
   };
 }, function (e, t, i) {
   "use strict";
