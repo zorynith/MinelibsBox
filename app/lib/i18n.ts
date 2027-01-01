@@ -88,6 +88,8 @@ const ZH: Record<string, string> = {
   "explorer.filter.uploadSizeLimit": "上传大小超出限制; 您最大可上传文档:",
   "explorer.groupAuthRecent": "最近使用",
   "explorer.auth.toOuter": "对外授权 (其他部门或用户)",
+  "explorer.upload.secPassSuccess": "秒传成功",
+  "explorer.fileLockError": "当前文件为锁定状态,请联系锁定者解锁后再试;",
 };
 
 const EN: Record<string, string> = {
@@ -167,6 +169,8 @@ const EN: Record<string, string> = {
   "explorer.filter.uploadSizeLimit": "The upload size exceeds the limit; the maximum you can upload is:",
   "explorer.groupAuthRecent": "Recently",
   "explorer.auth.toOuter": "External authorization (other departments or users)",
+  "explorer.upload.secPassSuccess": "Success in seconds",
+  "explorer.fileLockError": "The current file is locked, please contact the locker to unlock it and try again;",
 };
 
 /** Translate an i18n key to display text. Falls back to the key itself when unknown. */

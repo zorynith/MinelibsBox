@@ -38,7 +38,7 @@ import { applyShareInfoBatch, applyHistoryCountBatch } from "../lib/list-extra";
 import { isAdministrator, hasRolePermission, roleAllowsAction } from "../lib/auth-role";
 import { taskResultSet } from "../lib/task-result-cache";
 import { listViewSave, listViewApply } from "../lib/list-view";
-import { mcryptEncode, mcryptDecode } from "../lib/mcrypt";
+import { mcryptEncode, mcryptDecode, hashSimpleBytes } from "../lib/mcrypt";
 import { parseShareItemPath, listUserShareVirtual, listShareItemDir, listShareToMeVirtual, shareItemFileOut, shareLinkPathInfo } from "./share-api";
 import { checkAllowPassword, folderPasswordNeed, folderPasswordChildNeed, parentVirtualDir } from "../lib/folder-password";
 import { t } from "../lib/i18n";
@@ -339,6 +339,18 @@ function parseExplorerPath(raw: string): ExplorerPath {
     const rest = safeSubMatch[1].replace(/\/+$/, "");
     return { kind: "root", realPath: rest ? "/" + rest : "/", thisPath: p };
   }
+  // {block:safe:<uid>}/... - 管理员访问指定用户的私密保险箱 (ADMIN_ALLOW_USER_SAFE 开关)
+  const safeUserMatch = p.match(/^\{block:safe:(\d+)\}(?:\/(.*))?$/);
+  if (safeUserMatch) {
+    const rest = (safeUserMatch[2] || "").replace(/\/+$/, "");
+    return { kind: "root", realPath: rest ? "/" + rest : "/", thisPath: p };
+  }
+  // {source:user:<uid>}/... - 管理员访问指定用户的个人空间 (ADMIN_ALLOW_USER_SAFE 开关)
+  const srcUserMatch = p.match(/^\{source:user:(\d+)\}(.*)$/);
+  if (srcUserMatch) {
+    const rest = srcUserMatch[2].replace(/^\/+/, "");
+    return { kind: "root", realPath: rest ? "/" + rest : "/", thisPath: p };
+  }
   // {io:ID} external storage mount (S3 etc.)
   const ioMatch = p.match(/^\{io:(\d+)\}(.*)$/);
   if (ioMatch) {
@@ -497,6 +509,38 @@ function fileItem(obj: R2Object, dirPath: string, targetID?: string | number, pa
     modifyTime: toUnix(obj.uploaded),
     createTime: nowSec(),
   };
+}
+
+/** 批量注入编辑锁信息 (001 list::pathInfoItem: systemLock 非本人时 isWriteable=false;
+ *  超过 fileEditLockTimeout 的锁自动失效)。 */
+async function applySystemLockBatch(db: D1Database, userId: number, items: any[]): Promise<void> {
+  if (!items.length) return;
+  const ids = items.map((it) => String(it?.sourceID ?? "")).filter(Boolean);
+  if (!ids.length) return;
+  const map: Record<string, { lock: string; time: string }> = {};
+  for (let i = 0; i < ids.length; i += 50) {
+    const chunk = ids.slice(i, i + 50);
+    const rs = await db.prepare(
+      `SELECT sourceID, key, value FROM source_meta WHERE sourceID IN (${chunk.map(() => "?").join(",")}) AND key IN ('systemLock','systemLockTime')`
+    ).bind(...chunk).all<any>();
+    for (const r of rs.results || []) {
+      const id = String(r.sourceID);
+      map[id] = map[id] || { lock: "", time: "" };
+      if (r.key === "systemLock") map[id].lock = String(r.value ?? "");
+      if (r.key === "systemLockTime") map[id].time = String(r.value ?? "");
+    }
+  }
+  const ttlRaw = parseInt(String((await getSetting(db, "fileEditLockTimeout")) ?? ""), 10);
+  const timeout = Number.isFinite(ttlRaw) && ttlRaw > 0 ? ttlRaw : 1200;
+  const now = nowSec();
+  for (const it of items) {
+    const m = map[String(it?.sourceID ?? "")];
+    if (!m || !m.lock || m.lock === "0") continue;
+    const lockAt = parseInt(m.time || "0", 10) || 0;
+    if (lockAt > 0 && now - lockAt > timeout) continue; // 锁已超时失效
+    it.metaInfo = { ...(it.metaInfo || {}), systemLock: m.lock, systemLockTime: lockAt || m.time };
+    if (String(m.lock) !== String(userId)) it.isWriteable = false;
+  }
 }
 
 function emptyListData(thisPath: string, name?: string, targetID?: string | number): Record<string, unknown> {
@@ -1665,12 +1709,37 @@ explorerApi.all("/listRecent/listData", handleListRecent);
 explorerApi.all("/listRecent/listRecentWith", handleListRecent);
 
 // listDriver - 存储挂载列表 (001 explorer/listDriver get/rootList; 仅管理员)
+// 001 listDriver::driverListGroup: 同类型多存储按 driverType 归类 (超过 5 个才细分, 同类型 <3 个归入其他)
 function driverGroupShow(folderList: any[]): any[] {
+  const notEqual = { driverDefault: { "!=": "1" } };
   const groups: any[] = [
     { type: "io-type-default", title: "当前存储", filter: { driverDefault: { "=": "1" } } },
   ];
-  const others = folderList.filter((x) => String(x.driverDefault ?? "0") !== "1");
-  if (others.length) groups.push({ type: "io-type-others", title: "其他", filter: { driverDefault: { "!=": "1" } } });
+  if (folderList.length <= 5) {
+    groups.push({ type: "io-type-others", title: "其他", filter: notEqual });
+    return groups;
+  }
+  const groupMinNumber = 3;
+  const countByDriver = new Map<string, number>();
+  for (const x of folderList) {
+    const k = String(x.driverType ?? "");
+    countByDriver.set(k, (countByDriver.get(k) || 0) + 1);
+  }
+  const others: string[] = [];
+  for (const [k, n] of countByDriver) {
+    if (n < groupMinNumber) {
+      others.push(k);
+      continue;
+    }
+    groups.push({
+      type: "io-type-" + k,
+      title: ioTypeLabel(k),
+      filter: { ioDriver: { "=": k }, ...notEqual },
+    });
+  }
+  if (others.length > 0) {
+    groups.push({ type: "io-type-others", title: "其他", filter: { ioDriver: { in: others }, ...notEqual } });
+  }
   return groups;
 }
 async function listDriverRoot(c: AppContext): Promise<Response> {
@@ -1706,6 +1775,11 @@ explorerApi.all("/list/path", async (c) => {
   const rawPath = typeof params.path === "string" ? params.path : "/";
   const page = Math.max(1, parseInt(String(params.page ?? "1"), 10) || 1);
   const pageNum = Math.max(1, parseInt(String(params.pageNum ?? "500"), 10) || 500);
+
+  // 001 listSearch: 前端搜索框走 explorer/list/path, path={search}/parentPath=..@option=..@words=..
+  if (/^\{search\}(?:\/|$)/.test(rawPath)) {
+    return c.json({ code: true, data: await listSearchData(c, rawPath, page, pageNum) });
+  }
 
   const parsed = parseExplorerPath(rawPath);
 
@@ -1819,20 +1893,39 @@ explorerApi.all("/list/path", async (c) => {
       .map((name) => folderItem(name, virtualDir, user.id, pathDisplayBase));
 
     // 001 listSafe.appendSafe: 个人空间根目录追加保险箱入口
+    // 001 listSafe.appendSafeUserRootAdmin: 管理员浏览他人根目录时显示该用户的保险箱 (ADMIN_ALLOW_USER_SAFE)
     if (dirPath === "/" && source.type === "user" && page === 1) {
-      const safeOpen = await getUserOption(c.env.DB, user.id, "safe_open", "safe");
-      if (safeOpen === "1") {
-        const safeUnlocked = await getUserOption(c.env.DB, user.id, "safe_unlocked", "safe");
-        folderList.push({
-          name: "私密保险箱",
-          path: "{block:safe}/",
-          type: "folder",
-          isFolder: true,
-          pathDesc: "私密保险箱",
-          pathSafe: safeUnlocked === "1" ? "isLogin" : "isNotLogin",
-          pathReadOnly: true,
-          metaInfo: { systemSort: 3000000000, systemSortHidden: true },
-        });
+      const isOtherRoot = source.targetID !== user.id;
+      if (isOtherRoot) {
+        const allow = await getSetting(c.env.DB, "ADMIN_ALLOW_USER_SAFE");
+        const ownerSafe = allow === "1" ? await getUserOption(c.env.DB, source.targetID, "safe_open", "safe") : null;
+        if (allow === "1" && ownerSafe === "1") {
+          folderList.push({
+            name: "私密保险箱",
+            path: `{block:safe:${source.targetID}}/`,
+            type: "folder",
+            isFolder: true,
+            pathDesc: "私密保险箱",
+            pathSafe: "isLogin",
+            pathReadOnly: true,
+            metaInfo: { systemSort: 3000000000, systemSortHidden: true },
+          });
+        }
+      } else {
+        const safeOpen = await getUserOption(c.env.DB, user.id, "safe_open", "safe");
+        if (safeOpen === "1") {
+          const safeUnlocked = await getUserOption(c.env.DB, user.id, "safe_unlocked", "safe");
+          folderList.push({
+            name: "私密保险箱",
+            path: "{block:safe}/",
+            type: "folder",
+            isFolder: true,
+            pathDesc: "私密保险箱",
+            pathSafe: safeUnlocked === "1" ? "isLogin" : "isNotLogin",
+            pathReadOnly: true,
+            metaInfo: { systemSort: 3000000000, systemSortHidden: true },
+          });
+        }
       }
     }
 
@@ -2027,6 +2120,8 @@ explorerApi.all("/list/path", async (c) => {
     await applyHistoryCountBatch(c.env.DB, allItems);
     // 001 文档密级: 列表项注入 metaInfo.user_sourceSecret, 前端据此渲染密级徽标
     await applySourceSecretBatch(c.env.DB, allItems);
+    // 001 编辑锁: systemLock 为他人设置且未超时时 isWriteable=false
+    await applySystemLockBatch(c.env.DB, user.id, allItems);
 
     // 001 listDriver::parsePathIO: 外部存储项补 io 驱动信息 (图标/类型列/属性面板)
     if (source.type === "io") {
@@ -2359,6 +2454,7 @@ explorerApi.all("/index/pathInfo", async (c) => {
   await applyHistoryCountBatch(c.env.DB, result);
   await applyShareInfoBatch(c.env.DB, user.id, result);
   await applySourceSecretBatch(c.env.DB, result);
+  await applySystemLockBatch(c.env.DB, user.id, result);
   if (result.length === 1) return c.json({ code: true, data: result[0] });
   return c.json({ code: true, data: result });
 });
@@ -3332,6 +3428,13 @@ export async function fileOutHandler(
   if (disposition === "attachment" && user) {
     await addAuditLog(c.env.DB, "download", user.id, path, null, null, null);
   }
+  // 001 fileViewLog 开关: 开启后记录文件预览日志 (file.view); 官方在 typeList 中仅此时展示该类型
+  if (disposition === "inline" && user) {
+    const fileViewLog = await getSetting(c.env.DB, "fileViewLog");
+    if (fileViewLog === "1") {
+      await addAuditLog(c.env.DB, "file.view", user.id, path, null, null, null).catch(() => {});
+    }
+  }
   // 头像等用户资料图不缓存, 保证重新上传后立即刷新(同一 URL 会命中旧缓存)
   return fileStreamResponse(c, obj, fileName, disposition, noStore);
 }
@@ -4123,6 +4226,7 @@ explorerApi.all("/history/remove", async (c) => {
   if (!row) return c.json({ code: false, data: "explorer.dataError" });
   if (row.fileKey) await c.env.FILES.delete(keyFromBase(r.src.baseKey, row.fileKey)).catch(() => {});
   await c.env.DB.prepare("DELETE FROM source_history WHERE id = ?").bind(id).run();
+  await addAuditLog(c.env.DB, "explorer.history.remove", user.id, path, null, null, `id:${id}`).catch(() => {});
   return c.json({ code: true, data: t("explorer.success") });
 });
 
@@ -4138,6 +4242,7 @@ explorerApi.all("/history/clear", async (c) => {
     if (row.fileKey) await c.env.FILES.delete(keyFromBase(r.src.baseKey, row.fileKey)).catch(() => {});
   }
   await c.env.DB.prepare("DELETE FROM source_history WHERE path = ?").bind(path).run();
+  await addAuditLog(c.env.DB, "explorer.history.clear", user.id, path, null, null, null).catch(() => {});
   return c.json({ code: true, data: t("explorer.success") });
 });
 
@@ -4158,6 +4263,7 @@ explorerApi.all("/history/rollback", async (c) => {
   const ok = await writeObject(c, r.src, r.relPath, histBytes, "application/octet-stream");
   if (!ok) return c.json({ code: false, data: "保存失败" });
   invalidateSpaceUsageByBase(r.src.baseKey);
+  await addAuditLog(c.env.DB, "explorer.history.rollback", user.id, path, null, null, `id:${id}`).catch(() => {});
   return c.json({ code: true, data: t("explorer.success") });
 });
 
@@ -4298,6 +4404,19 @@ explorerApi.all("/editor/fileSave", async (c) => {
   // 001 auth: 编辑器保存需 edit 权限 (含文档单独权限覆盖)
   const editAuth = await requireSourceAuth(c.env, user, src.source, AUTH_EDIT, "common.noPermission", fileSourceID(path), src.relPath);
   if (!editAuth.ok) return c.json({ code: false, data: editAuth.error });
+  // 001 编辑锁拦截: 文件被他人锁定且未超时 (fileEditLockTimeout) 时禁止保存
+  {
+    const lockMeta = await getSourceMeta(c.env.DB, fileSourceID(path));
+    const lockVal = String(lockMeta.systemLock ?? "");
+    if (lockVal && lockVal !== "0" && lockVal !== String(user.id)) {
+      const lockAt = parseInt(String(lockMeta.systemLockTime ?? "0"), 10) || 0;
+      const ttlRaw = parseInt(String((await getSetting(c.env.DB, "fileEditLockTimeout")) ?? ""), 10);
+      const timeout = Number.isFinite(ttlRaw) && ttlRaw > 0 ? ttlRaw : 1200;
+      if (!(lockAt > 0 && nowSec() - lockAt > timeout)) {
+        return c.json({ code: false, data: "explorer.fileLockError" });
+      }
+    }
+  }
   // 001 IO::setContent: 保存前把旧内容写入历史版本
   await saveFileHistory(c, src.source, src.relPath, path, user.id);
   // 001 editor/fileSave: $charset = $charsetSave ? $charsetSave : $charset; 再转回目标编码写入
@@ -4325,7 +4444,39 @@ explorerApi.all("/editor/setConfig", async (c) => {
 
 // ============ search ============
 
-/** 在单个存储前缀内按文件名(忽略大小写)搜索, 结果写入 results, 上限 200。 */
+type SearchOpts = { content?: boolean; sizeFrom?: number; sizeTo?: number; timeFrom?: number; timeTo?: number };
+
+/** 001 is_text_file 常见文本扩展名集合 (全文搜索判定用) */
+const SEARCH_TEXT_EXTS = new Set([
+  "txt", "md", "markdown", "json", "xml", "html", "htm", "css", "scss", "less", "js", "mjs", "cjs", "ts", "tsx", "jsx", "vue",
+  "php", "py", "java", "c", "h", "cpp", "hpp", "cc", "cs", "go", "rs", "rb", "swift", "kt", "kts", "sql", "sh", "bash", "zsh",
+  "bat", "cmd", "ps1", "yml", "yaml", "toml", "ini", "cfg", "conf", "env", "log", "csv", "tsv", "svg", "gitignore", "gitattributes",
+  "editorconfig", "dockerfile", "makefile", "nginx", "htaccess", "properties", "gradle", "lock", "diff", "patch", "rst", "tex", "lua",
+  "pl", "r", "dart", "scala",
+]);
+
+function isSearchableTextFile(name: string): boolean {
+  const ext = name.includes(".") ? name.split(".").pop()!.toLowerCase() : name.toLowerCase();
+  return SEARCH_TEXT_EXTS.has(ext);
+}
+
+/** 001 content_search: 忽略大小写取命中位置附近片段 (最多约 505 字符) */
+function contentSearchSnippet(content: string, word: string): string | null {
+  if (!content || !word) return null;
+  if (content.includes("\0")) return null; // 二进制内容
+  const pos = content.toLowerCase().indexOf(word.toLowerCase());
+  if (pos < 0) return null;
+  const start = Math.max(0, pos - 60);
+  const end = Math.min(content.length, pos + word.length + 505);
+  let snippet = content.slice(start, end);
+  if (start > 0) snippet = "..." + snippet;
+  if (end < content.length) snippet += "...";
+  return snippet;
+}
+
+/** 在单个存储前缀内按文件名(忽略大小写)搜索, 结果写入 results, 上限 200。
+ *  opts.content=true 时复刻 001 listSearch::searchFile: 只在文本文件中做内容全文匹配,
+ *  命中项附带 searchTextFile 片段字段 (001 content_search)。 */
 async function searchSourcePrefix(
   bucket: R2Bucket,
   baseKey: string,
@@ -4333,6 +4484,7 @@ async function searchSourcePrefix(
   virtualPrefix: string,
   results: Array<Record<string, unknown>>,
   limit = 200,
+  opts: SearchOpts = {},
 ): Promise<void> {
   const prefix = keyFromBase(baseKey, "/");
   let cursor: string | undefined;
@@ -4342,17 +4494,44 @@ async function searchSourcePrefix(
       if (results.length >= limit) return;
       const name = obj.key.split("/").pop() || "";
       if (name === ".keep" || name.startsWith(".")) continue;
-      if (!name.toLowerCase().includes(keyword)) continue;
       const rel = obj.key.slice(prefix.length);
       if (rel.split("/").some((seg) => seg.startsWith("."))) continue;
-      results.push({
+      const size = obj.size;
+      const mtime = toUnix(obj.uploaded);
+      if (opts.sizeFrom !== undefined && size < opts.sizeFrom) continue;
+      if (opts.sizeTo !== undefined && size > opts.sizeTo) continue;
+      if (opts.timeFrom && mtime < opts.timeFrom) continue;
+      if (opts.timeTo && mtime > opts.timeTo) continue;
+
+      let snippet: string | null = null;
+      if (opts.content) {
+        // 001 searchFile: 文件需 > 3B 且 < 10MB, 仅文本文件按内容匹配
+        if (size <= 3 || size > 10 * 1024 * 1024) continue;
+        if (!isSearchableTextFile(name)) continue;
+        let text = "";
+        try {
+          const body = await bucket.get(obj.key);
+          if (!body) continue;
+          text = await body.text();
+        } catch {
+          continue;
+        }
+        snippet = contentSearchSnippet(text, keyword);
+        if (!snippet) continue;
+      } else if (!name.toLowerCase().includes(keyword)) {
+        continue;
+      }
+
+      const item: Record<string, unknown> = {
         name,
         path: virtualPrefix + rel,
-        size: obj.size,
+        size,
         type: "file",
         typeCat: kodFileType(name),
-        modifyTime: nowSec(),
-      });
+        modifyTime: mtime,
+      };
+      if (snippet) item.searchTextFile = snippet;
+      results.push(item);
     }
     cursor = listed.truncated ? listed.cursor : undefined;
   } while (cursor);
@@ -4366,6 +4545,7 @@ async function runListSearch(
   c: AppContext,
   keywordRaw: string,
   pathRaw: string,
+  opts: SearchOpts = {},
 ): Promise<Array<Record<string, unknown>>> {
   const user = c.get("currentUser");
   const keyword = (typeof keywordRaw === "string" ? keywordRaw : "").toLowerCase().trim();
@@ -4393,10 +4573,10 @@ async function runListSearch(
       }
       const base = String(config.basePath || "").replace(/^\/+|\/+$/g, "");
       const baseKey = base ? base + "/" : "";
-      await searchSourcePrefix(c.env.FILES, baseKey, keyword, `{io:${s.id}}/`, results);
+      await searchSourcePrefix(c.env.FILES, baseKey, keyword, `{io:${s.id}}/`, results, 200, opts);
     }
     const personal = userSource(user);
-    await searchSourcePrefix(c.env.FILES, personal.baseKey, keyword, `{source:${personal.sourceId}}/`, results);
+    await searchSourcePrefix(c.env.FILES, personal.baseKey, keyword, `{source:${personal.sourceId}}/`, results, 200, opts);
     return results;
   }
 
@@ -4413,6 +4593,8 @@ async function runListSearch(
       keyword,
       virtualPrefix,
       results,
+      200,
+      opts,
     );
   } catch {
     return [];
@@ -4420,9 +4602,105 @@ async function runListSearch(
   return results;
 }
 
+/** 001 listSearch::parseSearch: 解析 "{search}/parentPath=../@option=content@words=xx@_values={json}" */
+function parseSearchPathSpec(rawPath: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  const idx = rawPath.indexOf("/");
+  if (idx < 0) return out;
+  const spec = rawPath.slice(idx + 1).replace(/^\/+/, "");
+  for (const part of spec.split("@")) {
+    const eq = part.indexOf("=");
+    if (eq <= 0) continue;
+    const k = part.slice(0, eq).trim();
+    let v = part.slice(eq + 1).trim();
+    if (!k || !v) continue;
+    try {
+      v = decodeURIComponent(v);
+    } catch {
+      /* keep raw */
+    }
+    if (v) out[k] = v;
+  }
+  return out;
+}
+
+/**
+ * 001 listSearch::listSearchPath - 前端搜索框走 explorer/list/path, path 形如:
+ *   {search}/parentPath=/@option=content@words=hello@_values={"fileTime":"","fileSize":""}
+ * 支持: option=content 全文搜索(仅文本文件)、option=mutil + wordsMutil 多词、size/time 过滤。
+ * 返回结构对齐 listData (fileList/folderList/pageInfo/searchParam/listTypeSet)。
+ */
+async function listSearchData(
+  c: AppContext,
+  rawPath: string,
+  page: number,
+  pageNum: number,
+): Promise<Record<string, unknown>> {
+  const user = c.get("currentUser");
+  const spec = parseSearchPathSpec(rawPath);
+  const option = String(spec.option || "").split(",").map((x) => x.trim()).filter(Boolean);
+  const content = option.includes("content");
+  const words = String(spec.words || "").trim();
+  const parentPath = spec.parentPath || "/";
+  const sizeFrom = parseFloat(spec.sizeFrom || "") || undefined;
+  const sizeTo = parseFloat(spec.sizeTo || "") || undefined;
+  const timeFrom = parseFloat(spec.timeFrom || "") || undefined;
+  const timeTo = parseFloat(spec.timeTo || "") || undefined;
+  const opts: SearchOpts = { content, sizeFrom, sizeTo, timeFrom, timeTo };
+
+  let results: Array<Record<string, unknown>> = [];
+  const wordsMutil = String(spec.wordsMutil || "").split("\n").map((x) => x.trim()).filter(Boolean);
+  if (option.includes("mutil") && wordsMutil.length) {
+    const merged: Array<Record<string, unknown>> = [];
+    for (const w of wordsMutil.slice(0, 100)) {
+      const found = await runListSearch(c, w, parentPath, opts);
+      for (const r of found) r.searchWords = w;
+      merged.push(...found);
+    }
+    results = Array.from(new Map(merged.map((r) => [String(r.path), r])).values());
+  } else if (words) {
+    results = await runListSearch(c, words, parentPath, opts);
+  }
+
+  const total = results.length;
+  const totalPages = Math.max(1, Math.ceil(total / pageNum));
+  const curPage = Math.min(Math.max(1, page), totalPages);
+  const slice = results.slice((curPage - 1) * pageNum, curPage * pageNum);
+
+  const data: Record<string, unknown> = {
+    current: {
+      name: "搜索",
+      path: rawPath,
+      pathDisplay: "搜索",
+      type: "folder",
+      isFolder: true,
+      isWriteable: false,
+      isReadable: true,
+      isTruePath: true,
+      targetType: "user",
+      targetID: user.id,
+    },
+    folderList: [],
+    fileList: slice,
+    groupList: [],
+    pageInfo: { totalNum: total, pageNum, page: curPage, pageTotal: totalPages },
+    thisPath: rawPath,
+    searchParam: spec,
+  };
+  // 001: 内容搜索强制列表显示
+  if (content) data.listTypeSet = "list";
+  return data;
+}
+
 explorerApi.all("/index/search", async (c) => {
   const params = await reqParams(c);
-  const results = await runListSearch(c, String(params.keyword ?? ""), String(params.path ?? "/"));
+  const option = String(params.option ?? "").split(",").map((x) => x.trim());
+  const results = await runListSearch(
+    c,
+    String(params.keyword ?? params.words ?? ""),
+    String(params.path ?? params.parentPath ?? "/"),
+    { content: option.includes("content") },
+  );
   return c.json({ code: true, data: results });
 });
 
@@ -4708,6 +4986,103 @@ async function mergeChunks(bucket: R2Bucket, keys: string[], size: number, key: 
   await writePromise;
 }
 
+// ============ 秒传 / 断点续传辅助 (001 explorer/upload::fileUploadCheckExist) ============
+
+/** 查询本用户已上传文件的 hash 记录 (秒传候选) */
+async function findFileHash(
+  env: Env,
+  userId: number,
+  hashMd5: string,
+): Promise<{ hashSimple: string; path: string; size: number } | null> {
+  const row = await env.DB.prepare(
+    "SELECT hash_simple, path, size FROM file_hash WHERE user_id = ? AND hash_md5 = ? LIMIT 1"
+  ).bind(userId, hashMd5).first<any>().catch(() => null);
+  if (!row || !row.path) return null;
+  return { hashSimple: String(row.hash_simple || ""), path: String(row.path), size: Number(row.size || 0) };
+}
+
+/** 记录上传完成文件的 hash (前端 checkHashMd5/checkHashSimple 参数) */
+async function recordFileHash(
+  c: AppContext,
+  user: AuthUser,
+  virtualPath: string,
+  hashMd5: string,
+  hashSimple: string,
+  size: number,
+): Promise<void> {
+  if (!hashMd5 || !virtualPath) return;
+  await c.env.DB.prepare(
+    `INSERT INTO file_hash (user_id, hash_md5, hash_simple, path, size, update_time) VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT(user_id, hash_md5) DO UPDATE SET hash_simple = excluded.hash_simple, path = excluded.path, size = excluded.size, update_time = excluded.update_time`
+  ).bind(user.id, hashMd5, hashSimple || "", virtualPath, size || 0, nowSec()).run().catch(() => {});
+}
+
+/** 读取已上传分片 hash 登记: hash_<index> → { part_<index>: hashSimple } */
+async function readChunkHashMap(bucket: R2Bucket, tmpPrefix: string): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  const listed = await bucket.list({ prefix: `${tmpPrefix}hash_`, limit: 1000 }).catch(() => null);
+  if (!listed) return out;
+  for (const o of listed.objects) {
+    const idx = o.key.slice(`${tmpPrefix}hash_`.length);
+    if (!/^\d+$/.test(idx)) continue;
+    const obj = await bucket.get(o.key).catch(() => null);
+    const v = obj ? (await obj.text()).trim() : "";
+    if (v) out[`part_${idx}`] = v;
+  }
+  return out;
+}
+
+/** 001 IO::uploadFileByID: 秒传 - 把已存在的同 md5 文件复制到目标路径, 返回 uploadInfo (失败返回 null) */
+async function fastUploadCopy(
+  c: AppContext,
+  user: AuthUser,
+  destSrc: { source: SourceRef; relPath: string },
+  rec: { hashSimple: string; path: string; size: number },
+  opts: { path: string; name: string; fullPath: string; repeatParam: string },
+): Promise<any | null> {
+  try {
+    const oldSrc = await resolveFileSource(c.env, user, rec.path);
+    if (!oldSrc.ok) return null;
+    const oldKey = keyFromBase(oldSrc.source.baseKey, oldSrc.relPath);
+    const oldObj = await c.env.FILES.get(oldKey);
+    if (!oldObj) {
+      // 记录已失效 (文件被删除), 清掉索引
+      await c.env.DB.prepare("DELETE FROM file_hash WHERE user_id = ? AND path = ?").bind(user.id, rec.path).run().catch(() => {});
+      return null;
+    }
+    const realDir = normDirPath(destSrc.relPath);
+    const virtualDir = opts.path.endsWith("/") ? opts.path : opts.path + "/";
+    let destDir = realDir;
+    let respVirtualDir = virtualDir;
+    let destName = uploadPathAllowReplace(opts.name || rec.path.split("/").filter(Boolean).pop() || "file");
+    if (opts.fullPath) {
+      const fp = uploadPathAllowReplace(opts.fullPath).replace(/^\/+/, "").replace(/\/+$/, "");
+      const father = fp.includes("/") ? fp.slice(0, fp.lastIndexOf("/") + 1) : "";
+      destDir = realDir + father;
+      respVirtualDir = virtualDir + father;
+    }
+    const repeat = opts.repeatParam || (await getUserOption(c.env.DB, user.id, "fileRepeat")) || "replace";
+    const exist = await headObject(c, destSrc.source, destDir + destName);
+    if (exist) {
+      if (repeat === "skip") {
+        return await uploadInfoJson(c, respVirtualDir, destName, rec.size || oldObj.size, "0");
+      }
+      if (repeat === "rename") {
+        destName = await uniqueNameInDirSrc(c, destSrc.source, destDir, destName);
+      } else {
+        await saveFileHistory(c, destSrc.source, destDir + destName, respVirtualDir + destName, user.id);
+      }
+    }
+    const destKey = keyFromBase(destSrc.source.baseKey, destDir + destName);
+    await c.env.FILES.put(destKey, oldObj.body, { httpMetadata: oldObj.httpMetadata });
+    await addAuditLog(c.env.DB, "upload", user.id, destDir + destName, null, null, `Size: ${oldObj.size} (secPass)`);
+    invalidateSpaceUsageByBase(destSrc.source.baseKey);
+    return await uploadInfoJson(c, respVirtualDir, destName, oldObj.size, "0");
+  } catch {
+    return null;
+  }
+}
+
 explorerApi.post("/upload/fileUpload", async (c) => {
   const user = c.get("currentUser");
   const contentType = c.req.header("Content-Type") || "";
@@ -4715,6 +5090,7 @@ explorerApi.post("/upload/fileUpload", async (c) => {
   let path = "/", name = "", size = 0, chunk = 0, chunks = 1, chunkSizeParam = 0;
   let checkType = "", fileInfo = "";
   let fullPath = "", fileSave = "", repeatParam = "";
+  let checkHashSimple = "", checkHashMd5 = "";
   let file: File | null = null;
 
   const isMultipart = contentType.includes("multipart/form-data");
@@ -4734,6 +5110,8 @@ explorerApi.post("/upload/fileUpload", async (c) => {
     fullPath = q.fullPath || "";
     fileSave = q.fileSave || "";
     repeatParam = q.repeatType || q.fileRepeat || "";
+    checkHashSimple = q.checkHashSimple || "";
+    checkHashMd5 = q.checkHashMd5 || "";
     if (name) {
       const buf = await c.req.arrayBuffer();
       file = new File([buf], name, { type: q.type || "application/octet-stream" });
@@ -4753,6 +5131,8 @@ explorerApi.post("/upload/fileUpload", async (c) => {
     fullPath = str("fullPath");
     fileSave = str("fileSave");
     repeatParam = str("repeatType") || str("fileRepeat");
+    checkHashSimple = str("checkHashSimple");
+    checkHashMd5 = str("checkHashMd5");
     file = body["file"] instanceof File ? (body["file"] as File) : null;
   }
   // 对齐 001 逻辑: 分片大小不小于文件大小时视为不分片, 避免小文件触发 R2 multipart 最小 5MiB 限制
@@ -4766,14 +5146,40 @@ explorerApi.post("/upload/fileUpload", async (c) => {
     }
   }
 
-  // 上传预检(秒传/断点续传): 返回 uploadToKod=true + kodDriverType=Local, 使前端直接走后端上传
+  // 上传预检(秒传/断点续传): 001 explorer/upload::fileUploadCheckExist
+  // 1) checkChunkArray: 已上传分片的 hashSimple 表, 前端同 hash 分片直接跳过 (断点续传)
+  // 2) checkFileHash: 已存在相同 md5 文件的 hash, 前端比对一致后发起 checkType=matchMd5 秒传
   if (checkType) {
+    let checkChunkArray: Record<string, string> = {};
+    let checkFileHash: { hashSimple: string | null; hashMd5: string | null } = { hashSimple: null, hashMd5: null };
+    let hashRec: { hashSimple: string; path: string; size: number } | null = null;
+    const preSrc = await resolveFileSource(c.env, user, path).catch(() => null);
+    if (preSrc && preSrc.ok && !externalIoOf(preSrc.source)) {
+      const destDir = normDirPath(preSrc.relPath);
+      const destName = uploadPathAllowReplace(name || "");
+      if (checkHashSimple && chunks > 1 && destName) {
+        const sessionId = await sha256Hex(`${preSrc.source.baseKey}|${destDir}|${destName}|${size}`);
+        const tmpPrefix = keyFromBase(preSrc.source.baseKey, `/.upload_tmp/${sessionId}/`);
+        checkChunkArray = await readChunkHashMap(c.env.FILES, tmpPrefix);
+      }
+      if (checkHashMd5) {
+        hashRec = await findFileHash(c.env, user.id, checkHashMd5);
+        if (hashRec) checkFileHash = { hashSimple: hashRec.hashSimple || null, hashMd5: checkHashMd5 };
+      }
+    }
+    // 秒传落实: 前端 md5 比对一致后再次请求 checkType=matchMd5, 直接复制已有文件
+    if (checkType === "matchMd5" && checkHashMd5 && hashRec && preSrc && preSrc.ok) {
+      const copied = await fastUploadCopy(c, user, preSrc, hashRec, { path, name, fullPath, repeatParam });
+      if (copied !== null) {
+        return c.json({ code: true, data: t("explorer.upload.secPassSuccess"), info: copied });
+      }
+    }
     return c.json({
       code: true,
       data: "success",
       info: {
-        checkChunkArray: {},
-        checkFileHash: { hashSimple: null, hashMd5: null },
+        checkChunkArray,
+        checkFileHash,
         uploadLinkInfo: false,
         uploadToKod: true,
         uploadChunkSize: "10",
@@ -4813,6 +5219,19 @@ explorerApi.post("/upload/fileUpload", async (c) => {
     // 001 fileSave: 保存内容到已存在文件 (编辑器保存), 强制覆盖
     const tsrc = await resolveFileSource(c.env, user, path);
     if (!tsrc.ok) return c.json({ code: false, data: tsrc.error });
+    // 001 编辑锁拦截: 他人锁定且未超时禁止覆盖保存
+    {
+      const lockMeta = await getSourceMeta(c.env.DB, fileSourceID(path));
+      const lockVal = String(lockMeta.systemLock ?? "");
+      if (lockVal && lockVal !== "0" && lockVal !== String(user.id)) {
+        const lockAt = parseInt(String(lockMeta.systemLockTime ?? "0"), 10) || 0;
+        const ttlRaw = parseInt(String((await getSetting(c.env.DB, "fileEditLockTimeout")) ?? ""), 10);
+        const timeout = Number.isFinite(ttlRaw) && ttlRaw > 0 ? ttlRaw : 1200;
+        if (!(lockAt > 0 && nowSec() - lockAt > timeout)) {
+          return c.json({ code: false, data: "explorer.fileLockError" });
+        }
+      }
+    }
     const rel = tsrc.relPath.replace(/\/+$/, "");
     const idx = rel.lastIndexOf("/");
     destDir = idx >= 0 ? rel.slice(0, idx + 1) : "/";
@@ -4917,7 +5336,10 @@ explorerApi.post("/upload/fileUpload", async (c) => {
       }
 
       // 暂存当前分片 (覆盖式, 分片并发/重试时幂等)
-      await c.env.FILES.put(chunkKey, file.stream(), { httpMetadata: { contentType: file.type || getFileMimeType(fileName) } });
+      const chunkBuf = new Uint8Array(await file.arrayBuffer());
+      await c.env.FILES.put(chunkKey, chunkBuf, { httpMetadata: { contentType: file.type || getFileMimeType(fileName) } });
+      // 断点续传: 登记本分片 hashSimple (前端 blockHash 算法一致), 预检 checkChunkArray 返回后可跳过重传
+      await c.env.FILES.put(`${tmpPrefix}hash_${chunk}`, hashSimpleBytes(chunkBuf)).catch(() => {});
 
       // 检查全部分片是否已到齐
       const chunkKeys: string[] = [];
@@ -4954,6 +5376,9 @@ explorerApi.post("/upload/fileUpload", async (c) => {
       await c.env.FILES.put(key, file.stream(), { httpMetadata: { contentType: file.type || getFileMimeType(fileName) } });
     }
 
+    if (checkHashMd5) {
+      await recordFileHash(c, user, respVirtualDir + fileName, checkHashMd5, checkHashSimple, size || file.size);
+    }
     await addAuditLog(c.env.DB, "upload", user.id, destDir + fileName, null, null, `Size: ${size || file.size}`);
     invalidateSpaceUsageByBase(src.source.baseKey);
     return c.json({ code: true, data: "上传成功", info: await uploadInfoJson(c, respVirtualDir, fileName, size || file.size, fileInfo) });

@@ -3238,7 +3238,6 @@
     shareList: "admin/share/get",
     shareRemove: "admin/share/remove",
     shareStatus: "admin/share/status",
-    fileUpload: "explorer/index/fileUpload",
     shareUpload: "explorer/share/fileUpload"
   };
   var l = {
@@ -7683,7 +7682,6 @@
     unzipList: "explorer/index/unzipList",
     zipDownload: "explorer/index/zipDownload",
     fileDownloadRemove: "explorer/share/fileDownloadRemove",
-    imageRotate: "explorer/index/imageRotate",
     shareGet: "explorer/userShare/get",
     shareAdd: "explorer/userShare/add",
     shareEdit: "explorer/userShare/edit",

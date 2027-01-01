@@ -10,6 +10,7 @@ import { pageRoutes } from "../app/routes/pages";
 import { webdavApi } from "../app/routes/webdav-api";
 import { initDatabase } from "../app/lib/db";
 import { markInstalled } from "../app/routes/install-api";
+import { maybeAutoRun } from "../app/lib/autotask";
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -189,6 +190,18 @@ export default {
 
       dbInitialized = true;
     }
+    // 计划任务自运行 (无外部 cron 时的兜底): 30 秒节流, 异步执行到期任务
+    // (自动备份 / 系统回收站清理 / 通知巡检等), 不阻塞当前请求
+    try {
+      ctx.waitUntil(maybeAutoRun(env));
+    } catch {
+      /* ignore */
+    }
     return app.fetch(request, env, ctx);
+  },
+
+  // Cron Trigger 定时入口 (wrangler triggers.crons 配置): 直接执行到期计划任务
+  async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(maybeAutoRun(env));
   },
 } satisfies ExportedHandler<Env>;

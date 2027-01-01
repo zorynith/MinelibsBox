@@ -4905,7 +4905,6 @@
   i["shareList"] = "admin/share/get";
   i["shareRemove"] = "admin/share/remove";
   i["shareStatus"] = "admin/share/status";
-  i["fileUpload"] = "explorer/index/fileUpload";
   i["shareUpload"] = "explorer/share/fileUpload";
   var c = {};
   c["groupList,groupSearch"] = "groupGet,groupAdd,groupEdit,groupRemove,groupSwitch";
@@ -9739,7 +9738,6 @@
   s["unzipList"] = "explorer/index/unzipList";
   s["zipDownload"] = "explorer/index/zipDownload";
   s["fileDownloadRemove"] = "explorer/share/fileDownloadRemove";
-  s["imageRotate"] = "explorer/index/imageRotate";
   s["shareGet"] = "explorer/userShare/get";
   s["shareAdd"] = "explorer/userShare/add";
   s["shareEdit"] = "explorer/userShare/edit";

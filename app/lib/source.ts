@@ -7,7 +7,7 @@
  * resolves its virtual path to a baseKey (storage root) + real relative path.
  */
 import type { AuthUser } from "./auth";
-import { getUserOption } from "./db";
+import { getUserOption, getSetting } from "./db";
 
 export type SourceType = "user" | "group" | "io" | "safe";
 
@@ -83,21 +83,52 @@ export function toRealPath(raw: string): string {
 /** 解析虚拟路径为 { source, relPath }。普通路径/`{source:home}` 落在个人空间; `{source:ID}` 落在部门空间; `{io:N}` 落在外部存储挂载。 */
 export async function resolveFileSource(env: Env, user: AuthUser, raw: string): Promise<SourceResolve> {
   // 私密保险箱: {block:safe}/... 落在独立 baseKey, 且必须先解锁
-  const safeMatch = (raw || "").match(/^\{block:safe\}(?:\/(.*))?$/);
+  // {block:safe:<uid>}/...: 管理员访问他人保险箱 (001 ADMIN_ALLOW_USER_SAFE=1 时生效, 无需对方密码)
+  const safeMatch = (raw || "").match(/^\{block:safe(?::(\d+))?\}(?:\/(.*))?$/);
   if (safeMatch) {
-    const unlocked = await getUserOption(env.DB, user.id, "safe_unlocked", "safe");
-    if (unlocked !== "1") return { ok: false, error: "保险箱未解锁" };
-    const rest = (safeMatch[1] || "").replace(/^\/+/, "");
+    const rest = (safeMatch[2] || "").replace(/^\/+/, "");
+    const targetId = safeMatch[1] ? parseInt(safeMatch[1], 10) : user.id;
+    if (targetId !== user.id) {
+      const allow = await getSetting(env.DB, "ADMIN_ALLOW_USER_SAFE");
+      if (!isAdminUser(user) || allow !== "1") return { ok: false, error: "common.noPermission" };
+    } else {
+      const unlocked = await getUserOption(env.DB, user.id, "safe_unlocked", "safe");
+      if (unlocked !== "1") return { ok: false, error: "保险箱未解锁" };
+    }
     return {
       ok: true,
       source: {
         sourceId: "safe",
         type: "safe",
-        baseKey: `__safe__/${user.id}/`,
-        targetID: user.id,
+        baseKey: `__safe__/${targetId}/`,
+        targetID: targetId,
         displayName: "私密保险箱",
       },
       relPath: rest ? "/" + rest : "/",
+    };
+  }
+  // {source:user:<uid>}/...: 管理员访问其他用户个人空间 (001 ADMIN_ALLOW_USER_SAFE=1 时生效)
+  const srcUserMatch = (raw || "").match(/^\{source:user:(\d+)\}(.*)$/);
+  if (srcUserMatch) {
+    const uid = parseInt(srcUserMatch[1], 10);
+    const rest = srcUserMatch[2].replace(/^\/+/, "");
+    const relPath = rest ? "/" + rest : "/";
+    if (uid === user.id) return { ok: true, source: userSource(user), relPath };
+    const allow = await getSetting(env.DB, "ADMIN_ALLOW_USER_SAFE");
+    if (!isAdminUser(user) || allow !== "1") return { ok: false, error: "common.noPermission" };
+    const row = await env.DB.prepare("SELECT id, username FROM users WHERE id = ?")
+      .bind(uid).first<{ id: number; username: string }>().catch(() => null);
+    if (!row || !row.username) return { ok: false, error: "common.pathNotExists" };
+    return {
+      ok: true,
+      source: {
+        sourceId: String(uid),
+        type: "user",
+        baseKey: `${row.username}/`,
+        targetID: uid,
+        displayName: "个人空间",
+      },
+      relPath,
     };
   }
   const ioMatch = (raw || "").match(/^\{io:(\d+)\}(.*)$/);

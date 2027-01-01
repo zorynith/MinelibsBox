@@ -8,7 +8,8 @@ import { getUserByUsername, getUserOption, userSearch, setSetting, getSetting, a
 import { parseKodPassword } from "../lib/mcrypt";
 import { t } from "../lib/i18n";
 import { userDefaultInit } from "../lib/user-init";
-import { deleteDirectory } from "../lib/r2";
+import { deleteDirectory, purgeTempFiles } from "../lib/r2";
+import { BACKUP_TABLES, runDbBackup, runFileBackup, restoreFileBackup, runSystemRecycleClear, syncBackupTasks, syncRecycleTask } from "../lib/backup";
 import { ioClientFromConfig } from "../lib/io";
 import { loadPluginPackage, loadPluginLang, buildPluginAppList, defaultPluginConfig, resolvePluginPackage, normalizePluginConfig, resolveLngRaw } from "../lib/plugins";
 import { detectLang, loadLangPack } from "../lib/i18n-lang";
@@ -36,6 +37,41 @@ type Vars = { currentUser: import("../lib/auth").AuthUser };
 const adminApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 
 adminApi.use("*", authRequired);
+
+// 001 后台写操作全局 Hook (admin.group.add / admin.member.add / admin.storage.add 等):
+// 对白名单内的管理动作, 响应成功 (code === true) 后自动写入 audit_logs。
+// 对应 001 中 admin.* 控制器的自动审计钩子, 避免逐个 handler 手动埋点遗漏。
+const ADMIN_AUDITED_ROUTES = new Set([
+  "group/add", "group/edit", "group/remove", "group/status", "group/sort",
+  "member/add", "member/edit", "member/remove", "member/status", "member/addGroup", "member/removeGroup", "member/switchGroup",
+  "role/add", "role/edit", "role/remove",
+  "auth/add", "auth/edit", "auth/remove",
+  "storage/add", "storage/edit", "storage/remove",
+  "share/remove", "share/status",
+  "notice/add", "notice/edit", "notice/remove",
+  "setting/set",
+]);
+adminApi.use("*", async (c, next) => {
+  await next();
+  const p = c.req.path || "";
+  const idx = p.indexOf("/admin/");
+  if (idx < 0) return;
+  const route = p.slice(idx + "/admin/".length).replace(/\/+$/, "");
+  if (!ADMIN_AUDITED_ROUTES.has(route)) return;
+  const res = c.res;
+  if (!res || !(res.headers.get("content-type") || "").includes("json")) return;
+  try {
+    const body = (await res.clone().json()) as any;
+    if (body && body.code === true) {
+      const user = c.get("currentUser");
+      const ip = c.req.header("cf-connecting-ip") || c.req.header("x-forwarded-for") || "";
+      const ua = c.req.header("user-agent") || "";
+      await addAuditLog(c.env.DB, "admin." + route.replace(/\//g, "."), user?.id ?? null, null, ip, ua, null);
+    }
+  } catch {
+    /* 审计日志写入失败不影响主流程 */
+  }
+});
 
 // Mirrors 001 show_json($data, $code, $info): data 为已翻译提示文案, info 为附加数据。
 // 001 后端在 PHP 端用 LNG() 翻译后返回文案, SPA 直接展示 data(字符串不二次翻译),
@@ -493,32 +529,11 @@ async function r2TotalUsed(bucket: R2Bucket): Promise<{ size: number; fileNum: n
 adminApi.all("/storage/systemRecycleClear", async (c) => {
   const user = c.get("currentUser");
   if (!isAdmin(user)) return c.json(fail("explorer.noPermissionAction"));
-  const clearDay = parseInt((await getSetting(c.env.DB, "systemRecycleClear")) ?? "0", 10);
-  if (clearDay <= 0) return c.json(ok("explorer.success", { removed: 0 }));
-  const cutoff = Date.now() - clearDay * 24 * 3600 * 1000;
-  // 收集所有 baseKey 前缀 (用户空间 + 部门空间)
-  const prefixes: string[] = [];
-  const users = await c.env.DB.prepare("SELECT username FROM users").all<{ username: string }>().catch(() => ({ results: [] }));
-  for (const u of users.results) prefixes.push(`${u.username}/.recycle/`);
-  const groups = await c.env.DB.prepare("SELECT id FROM groups").all<{ id: number }>().catch(() => ({ results: [] }));
-  for (const g of groups.results) prefixes.push(`__group__/${g.id}/.recycle/`);
-  let removed = 0;
-  for (const prefix of prefixes) {
-    let cursor: string | undefined;
-    do {
-      const listed = await c.env.FILES.list({ prefix, cursor, limit: 1000 });
-      for (const o of listed.objects) {
-        if (new Date(o.uploaded).getTime() < cutoff) { await c.env.FILES.delete(o.key); removed++; }
-      }
-      cursor = listed.truncated ? listed.cursor : undefined;
-    } while (cursor);
-  }
+  const removed = await runSystemRecycleClear(c.env);
   return c.json(ok("explorer.success", { removed }));
 });
 
 // ============ 数据备份 (001 adminBackup) ============
-
-const BACKUP_TABLES = ["users", "user_option", "verify_code", "groups", "roles", "user_groups", "group_roles", "auths", "jobs", "sessions", "settings", "user_fav", "user_tag", "user_tag_source", "shares", "share", "share_to", "share_report", "audit_logs", "light_app", "plugin", "io_source", "comment", "comment_praise", "comment_meta", "notice", "user_notice", "group_meta", "group_tag_file", "source_meta", "source_history", "source_auth", "task", "task_result", "plugin_cache"];
 
 // 备份配置读写
 adminApi.all("/backup/config", async (c) => {
@@ -527,8 +542,12 @@ adminApi.all("/backup/config", async (c) => {
   const q = await allParams(c);
   if (q.data !== undefined && q.data !== null && q.data !== "") {
     await setSetting(c.env.DB, "backupConfig", String(q.data));
+    // 001 adminBackup::taskInit: 备份配置变更后同步计划任务 (db/file 备份任务)
+    await syncBackupTasks(c.env);
     return c.json(ok("explorer.success"));
   }
+  // 001 config() 每次也会执行 taskInit, 这里自愈式同步一次
+  await syncBackupTasks(c.env);
   const raw = await getSetting(c.env.DB, "backupConfig");
   try { return c.json(ok(raw ? JSON.parse(raw) : { enable: "0" })); } catch { return c.json(ok({ enable: "0" })); }
 });
@@ -539,17 +558,13 @@ adminApi.all("/backup/start", async (c) => {
   if (!isAdmin(user)) return c.json(fail("explorer.noPermissionAction"));
   const q = await allParams(c);
   const type = q.type || "db";
-  const dump: Record<string, any[]> = {};
-  for (const table of BACKUP_TABLES) {
-    const rows = await c.env.DB.prepare(`SELECT * FROM ${table}`).all<any>().catch(() => ({ results: [] }));
-    dump[table] = rows.results || [];
+  if (type === "file") {
+    // 001 adminBackup::start(type=file): 文件实体备份 (R2 快照)
+    const r = await runFileBackup(c.env);
+    return c.json(ok("explorer.success", { id: r.id, copied: r.copied, size: r.totalSize }));
   }
-  const json = JSON.stringify(dump);
-  const ts = Math.floor(Date.now() / 1000);
-  const name = `backup_db_${ts}`;
-  await c.env.FILES.put(`.backup/${name}.json`, json, { httpMetadata: { contentType: "application/json" } });
-  const res = await c.env.DB.prepare("INSERT INTO backup (name, type, size, createTime) VALUES (?, ?, ?, ?)").bind(name, type, json.length, ts).run();
-  return c.json(ok("explorer.success", { id: res.meta?.last_row_id }));
+  const r = await runDbBackup(c.env);
+  return c.json(ok("explorer.success", { id: r.id }));
 });
 
 // 备份列表
@@ -580,6 +595,11 @@ adminApi.all("/backup/restore", async (c) => {
   const id = parseInt(q.id, 10) || 0;
   const row: any = await c.env.DB.prepare("SELECT * FROM backup WHERE id = ?").bind(id).first().catch(() => null);
   if (!row) return c.json(fail("explorer.dataNotFull"));
+  if (String(row.type) === "file") {
+    // 文件实体备份恢复: .backup/<name>/... 复制回原 key
+    const r = await restoreFileBackup(c.env, row.name);
+    return c.json(ok("explorer.success", { restored: r.restored }));
+  }
   const obj = await c.env.FILES.get(`.backup/${row.name}.json`).catch(() => null);
   if (!obj) return c.json(fail("备份文件不存在"));
   let dump: Record<string, any[]>;
@@ -751,19 +771,125 @@ adminApi.all("/storage/edit", async (c) => {
   return c.json(ok("explorer.success"));
 });
 
+// ============ admin/storage 删除/迁移 (001 adminStorage::remove + removeWithFile) ============
+
+const storageProgressKey = (id: number) => `storageRemoveProgress_${id}`;
+
+async function readStorageProgress(c: any, id: number): Promise<any | null> {
+  const raw = await getSetting(c.env.DB, storageProgressKey(id));
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch { return null; }
+}
+
+async function writeStorageProgress(c: any, id: number, p: Record<string, unknown>): Promise<void> {
+  await setSetting(c.env.DB, storageProgressKey(id), JSON.stringify(p)).catch(() => {});
+}
+
 /**
- * 删除存储 - admin/storage/remove
- * 简化: 系统默认存储(id=1)禁止删除; 其余直接删记录 (无 File 表迁移)
+ * 删除/迁移存储 - admin/storage/remove
+ * 参数: id, action=remove|move, done(确认强制删除), progress(查询迁移进度)
+ * 协议对齐前端 storeRemove/storeRmProgress/storeRemoveNow:
+ *  - 有文件且 action=remove 未带 done: 返回 info:100110 供前端确认;
+ *  - action=move: 文件迁移至默认存储(R2)后删除存储记录; 失败返回 info:100111;
+ *  - progress=1: 返回 {code:true, data:进度, info:"0"|"1"} (info=1 表示结束)。
  */
 adminApi.all("/storage/remove", async (c) => {
   const q = await allParams(c);
   const id = parseInt(String(q.id || "0"), 10);
+  const action = String(q.action || "remove") === "move" ? "move" : "remove";
   if (!id) return c.json(fail("explorer.error"));
+
+  // 1) 迁移进度查询 (迁移完成后存储记录已删除, 进度仍需可查, 置于记录检查之前)
+  if (q.progress !== undefined && q.progress !== "") {
+    const p = await readStorageProgress(c, id);
+    if (!p) return c.json({ code: true, data: null });
+    if (p.status === "done") return c.json({ code: true, data: p, info: "1" });
+    if (p.status === "error") return c.json({ code: true, data: { ...p }, info: "1" });
+    return c.json({ code: true, data: p, info: "0" });
+  }
+
   const item = await getIoSourceById(c.env.DB, id);
   if (!item) return c.json(fail("explorer.error"));
   if (parseInt(String(item.system ?? "0"), 10) === 1 || parseInt(String(item.is_default ?? "0"), 10) === 1) {
     return c.json(fail("系统默认存储不可删除"));
   }
+
+  // 2) 外部存储文件统计 (系统存储走 R2 无外部对象)
+  let cfg: Record<string, any> = {};
+  try { cfg = JSON.parse(String(item.config || "{}")); } catch { cfg = {}; }
+  const client = ioClientFromConfig(String(item.driver || ""), cfg);
+  const base = String(cfg.basePath || "").replace(/^\/+|\/+$/g, "");
+  const prefix = base ? base + "/" : "";
+  const doneFlag = String(q.done ?? "") === "1";
+
+  let files: { key: string; size: number }[] = [];
+  let sizeTotal = 0;
+  let listFailed = false;
+  if (client) {
+    try {
+      files = await client.listAll(prefix);
+      sizeTotal = files.reduce((acc, f) => acc + (Number(f.size) || 0), 0);
+    } catch {
+      listFailed = true;
+    }
+  }
+
+  // 无法连接: move 直接失败; remove 需前端确认后强制删除
+  if (!client || listFailed) {
+    if (action === "move") return c.json(fail("admin.storage.moveErr"));
+    if (!doneFlag) return c.json({ code: false, data: t("admin.storage.ifRmErrNow"), info: 100110 });
+    await c.env.DB.prepare("DELETE FROM io_source WHERE id = ?").bind(id).run();
+    return c.json(ok("explorer.success"));
+  }
+
+  // 无文件: 直接删除存储记录
+  if (files.length === 0) {
+    await c.env.DB.prepare("DELETE FROM io_source WHERE id = ?").bind(id).run();
+    return c.json(ok("explorer.success"));
+  }
+
+  // 3) action=remove: 有文件需确认 (100110), done=1 后删除外部对象与记录
+  if (action === "remove") {
+    if (!doneFlag) {
+      const msg = t("admin.storage.ifDelWithFile").replace("[1]", String(files.length));
+      return c.json({ code: false, data: msg, info: 100110 });
+    }
+    try { await client.deleteDir(prefix); } catch { /* 个别删除失败忽略 */ }
+    await c.env.DB.prepare("DELETE FROM io_source WHERE id = ?").bind(id).run();
+    return c.json(ok("explorer.success"));
+  }
+
+  // 4) action=move: 迁移到默认存储 (R2 bucket FILES), 同 key 落盘, 成功后删除源对象与记录
+  const prog: Record<string, any> = {
+    status: "running", total: files.length, done: 0,
+    sizeTotal, sizeFinished: 0, currentFileName: "", taskPercent: 0,
+  };
+  await writeStorageProgress(c, id, prog);
+  let errCnt = 0;
+  for (const f of files) {
+    prog.currentFileName = f.key;
+    try {
+      const g = await client.get(f.key);
+      const buf = await new Response(g.body).arrayBuffer();
+      await c.env.FILES.put(f.key, buf, { httpMetadata: { contentType: g.contentType || undefined } });
+      await client.delete(f.key).catch(() => {});
+      prog.done = Number(prog.done) + 1;
+      prog.sizeFinished = Number(prog.sizeFinished) + (Number(f.size) || buf.byteLength);
+    } catch {
+      errCnt++;
+    }
+    prog.taskPercent = files.length ? Math.round((Number(prog.done) / files.length) * 100) : 100;
+    await writeStorageProgress(c, id, prog);
+  }
+  if (errCnt > 0) {
+    prog.status = "error";
+    prog.error = String(t("admin.storage.errMoveCnt")).replace("%s", String(errCnt)) + "; " + String(t("admin.storage.tryOrRmNow"));
+    await writeStorageProgress(c, id, prog);
+    return c.json({ code: false, data: prog.error, info: 100111 });
+  }
+  prog.status = "done";
+  prog.taskPercent = 100;
+  await writeStorageProgress(c, id, prog);
   await c.env.DB.prepare("DELETE FROM io_source WHERE id = ?").bind(id).run();
   return c.json(ok("explorer.success"));
 });
@@ -1909,6 +2035,9 @@ adminApi.all("/setting/set", async (c) => {
     if (k === "sourceSecretList" && (value === "null" || value === "")) continue;
     await setSetting(c.env.DB, k, value);
   }
+  // 设置保存后同步内置计划任务 (001 backup::taskInit / storage::taskInit)
+  await syncBackupTasks(c.env).catch(() => {});
+  await syncRecycleTask(c.env).catch(() => {});
   return c.json(ok("explorer.success"));
 });
 
@@ -1922,7 +2051,9 @@ adminApi.all("/setting/addMenu", async (c) => {
   return c.json(ok("explorer.success"));
 });
 
-// 清空缓存 (001 adminSetting::clearCache: 清理过期 plugin_cache / verify_code)
+// 清空缓存 (001 adminSetting::clearCache: 清理过期 plugin_cache / verify_code / task_result)
+// 001 还会清理临时目录(打包下载 zipView)、缩略图缓存、上传分片临时文件、插件目录空目录;
+// 本项目无服务端缩略图缓存(image/video 无对象可清), 打包临时 zip 与上传分片存放在 R2 临时前缀, 一并清理。
 adminApi.all("/setting/clearCache", async (c) => {
   const q = await allParams(c);
   const type = String(q.type || "");
@@ -1935,6 +2066,10 @@ adminApi.all("/setting/clearCache", async (c) => {
   }
   if (!type || type === "taskResult") {
     await c.env.DB.prepare("DELETE FROM task_result WHERE expire_at > 0 AND expire_at < ?").bind(now).run();
+  }
+  // 临时文件: 打包下载 zip (.temp/archive_*.zip) + 上传分片 (.upload_tmp/)
+  if (!type || type === "plugin") {
+    await purgeTempFiles(c.env.FILES).catch(() => 0);
   }
   return c.json(ok("explorer.success"));
 });
@@ -1964,6 +2099,43 @@ const LOG_ACTION_MAP: Record<string, { type: string; title: string }> = {
   "user.setHeadImage": { type: "user.setting", title: "修改头像" },
   "user.uploadHeadImage": { type: "user.setting", title: "上传头像" },
   "user.regist": { type: "user.regist", title: "注册" },
+  "user.index.logout": { type: "user.index.logout", title: "退出登录" },
+  // 文件预览 (仅 fileViewLog=1 时在 typeList 中展示, 对应 001 admin/log::typeListAll)
+  "file.view": { type: "file.view", title: "文件预览" },
+  // 历史版本操作
+  "explorer.history.remove": { type: "explorer.history.remove", title: "删除历史版本" },
+  "explorer.history.rollback": { type: "explorer.history.rollback", title: "回滚历史版本" },
+  "explorer.history.clear": { type: "explorer.history.clear", title: "清空历史版本" },
+  // 后台管理操作 (全局 Hook 自动记录)
+  "admin.group.add": { type: "admin.group.add", title: "新建部门" },
+  "admin.group.edit": { type: "admin.group.edit", title: "编辑部门" },
+  "admin.group.remove": { type: "admin.group.remove", title: "删除部门" },
+  "admin.member.add": { type: "admin.member.add", title: "新建用户" },
+  "admin.member.edit": { type: "admin.member.edit", title: "编辑用户" },
+  "admin.member.remove": { type: "admin.member.remove", title: "删除用户" },
+  "admin.role.add": { type: "admin.role.add", title: "新建角色" },
+  "admin.role.edit": { type: "admin.role.edit", title: "编辑角色" },
+  "admin.role.remove": { type: "admin.role.remove", title: "删除角色" },
+  "admin.auth.add": { type: "admin.auth.add", title: "新建权限" },
+  "admin.auth.edit": { type: "admin.auth.edit", title: "编辑权限" },
+  "admin.auth.remove": { type: "admin.auth.remove", title: "删除权限" },
+  "admin.storage.add": { type: "admin.storage.add", title: "添加存储" },
+  "admin.storage.edit": { type: "admin.storage.edit", title: "编辑存储" },
+  "admin.storage.remove": { type: "admin.storage.remove", title: "删除存储" },
+  "admin.share.remove": { type: "admin.share.remove", title: "删除分享" },
+  "admin.share.status": { type: "admin.share.status", title: "修改分享状态" },
+  "admin.notice.add": { type: "admin.notice.add", title: "新建公告" },
+  "admin.notice.edit": { type: "admin.notice.edit", title: "编辑公告" },
+  "admin.notice.remove": { type: "admin.notice.remove", title: "删除公告" },
+  "admin.setting.set": { type: "admin.setting.set", title: "修改系统设置" },
+  // 其它已埋点动作补齐标题 (避免日志表显示原始 action 字符串)
+  download: { type: "explorer.index.fileDownload", title: "下载文件" },
+  recycle: { type: "explorer.index.pathDelete", title: "删除" },
+  shareFileSave: { type: "explorer.editor.fileSave", title: "保存文件" },
+  shareUpload: { type: "explorer.upload.fileUpload", title: "上传文件" },
+  shareReport: { type: "explorer.share.report", title: "举报分享" },
+  shareMove: { type: "explorer.index.pathCute", title: "移动文件" },
+  shareCopy: { type: "explorer.index.pathCopy", title: "复制文件" },
 };
 
 /**
@@ -1977,8 +2149,11 @@ adminApi.all("/log/typeList", async (c) => {
     { id: "user", text: "用户操作", children: [] },
     { id: "admin", text: "管理操作", children: [] },
   ];
+  // 001 admin/log::typeListAll: file.view 仅在 fileViewLog=1 时展示
+  const fileViewLog = await getSetting(c.env.DB, "fileViewLog");
   for (const [action, m] of Object.entries(LOG_ACTION_MAP)) {
-    const group = m.type.startsWith("explorer.") ? "file" : "user";
+    if (m.type === "file.view" && fileViewLog !== "1") continue;
+    const group = m.type.startsWith("explorer.") ? "file" : m.type.startsWith("admin.") ? "admin" : "user";
     const target = list.find((x) => x.id === group)!;
     target.children.push({ id: m.type, text: m.title });
   }
@@ -1998,7 +2173,9 @@ async function auditLogQuery(c: any, q: Record<string, string>) {
   const where: string[] = [];
   const args: any[] = [];
   if (q.type) {
-    const actions = Object.entries(LOG_ACTION_MAP).filter(([, m]) => m.type === q.type).map(([a]) => a);
+    // 支持逗号分隔的合并类型 (如 "explorer.index.fileOut,explorer.index.fileDownload")
+    const types = q.type.split(",").map((x) => x.trim()).filter(Boolean);
+    const actions = Object.entries(LOG_ACTION_MAP).filter(([, m]) => types.includes(m.type)).map(([a]) => a);
     if (actions.length) {
       where.push(`action IN (${actions.map(() => "?").join(",")})`);
       args.push(...actions);

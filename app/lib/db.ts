@@ -629,6 +629,18 @@ export async function initDatabase(db: D1Database): Promise<void> {
     `CREATE INDEX IF NOT EXISTS idx_plugin_cache_expire ON plugin_cache(expire_at)`,
     `CREATE INDEX IF NOT EXISTS idx_source_history_path ON source_history(path)`,
     `CREATE INDEX IF NOT EXISTS idx_source_auth_sourceID ON source_auth(sourceID)`,
+    // 秒传 hash 索引 (001 io_file hashSimple/hashMd5 语义, 按用户隔离)
+    `CREATE TABLE IF NOT EXISTS file_hash (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL DEFAULT 0,
+      hash_md5 TEXT NOT NULL,
+      hash_simple TEXT DEFAULT '',
+      path TEXT DEFAULT '',
+      size INTEGER DEFAULT 0,
+      update_time INTEGER DEFAULT 0,
+      UNIQUE (user_id, hash_md5)
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_file_hash_md5 ON file_hash(user_id, hash_md5)`,
   ];
 
   // 批量建表/索引: 单次 D1 round-trip 完成, 显著降低 worker 冷启动时间

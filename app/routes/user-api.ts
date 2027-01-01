@@ -177,9 +177,40 @@ userApi.get("/index/accessTokenGet", authRequired, async (c) => {
 // logout
 userApi.get("/index/logout", async (c) => {
   const sessionId = getSessionId(c);
-  if (sessionId) await deleteSession(c.env.DB, sessionId);
+  if (sessionId) {
+    // 001 全局 Hook 自动记录登出日志 (user.index.logout)
+    const sess = await getSession(c.env.DB, sessionId).catch(() => null);
+    if (sess?.user_id) {
+      const ip = c.req.header("cf-connecting-ip") || c.req.header("x-forwarded-for") || "";
+      const ua = c.req.header("user-agent") || "";
+      await addAuditLog(c.env.DB, "user.index.logout", sess.user_id as number, null, ip, ua, null).catch(() => {});
+    }
+    await deleteSession(c.env.DB, sessionId);
+  }
   clearSessionCookie(c);
   c.header("Set-Cookie", "accessToken=; Path=/; Max-Age=0; SameSite=Lax", { append: true });
+  return c.json({ code: true, data: "ok" });
+});
+
+// maintenance - 001 user/index::maintenance: 系统维护模式开关 (SystemOption.maintenance)
+//  不带 update: 返回当前状态; ?update=1&value=1 开启 / ?update=1&value=0 关闭 (仅管理员可改)
+userApi.all("/index/maintenance", async (c) => {
+  const params: Record<string, string> = {};
+  const body = await c.req.parseBody().catch(() => ({}));
+  for (const [k, v] of Object.entries(body)) params[k] = typeof v === "string" ? v : "";
+  for (const [k, v] of Object.entries(c.req.query())) params[k] = typeof v === "string" ? v : "";
+
+  const isUpdate = params.update === "1" || params.update === "true";
+  if (!isUpdate) {
+    const cur = await getSetting(c.env.DB, "maintenance");
+    return c.json({ code: true, data: { maintenance: cur === "1" || cur === "true" ? 1 : 0 } });
+  }
+  const sid = getSessionId(c);
+  const sess = sid ? await getSession(c.env.DB, sid) : null;
+  const isRoot = !!sess && (sess.role === "admin" || sess.role === "root");
+  if (!isRoot) return c.json({ code: false, data: t("explorer.noPermissionAction") });
+  const val = params.value === "1" || params.value === "true" ? "1" : "0";
+  await setSetting(c.env.DB, "maintenance", val);
   return c.json({ code: true, data: "ok" });
 });
 

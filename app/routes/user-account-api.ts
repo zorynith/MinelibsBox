@@ -4,7 +4,7 @@
  */
 import { Hono } from "hono";
 import { authRequired, hashPassword, verifyPassword } from "../lib/auth";
-import { getUserByUsername, userEdit, userSearch, getUserById, setUserOption, addAuditLog, getDeviceList, getUserLogs, getSetting } from "../lib/db";
+import { getUserByUsername, userEdit, userSearch, getUserById, setUserOption, getAllUserOptions, addAuditLog, getDeviceList, getUserLogs, getSetting } from "../lib/db";
 import { parseKodPassword, md5 } from "../lib/mcrypt";
 import {
   getAppHost, renderCaptchaSvg, randomCaptcha, randomNumCode, storeImageCaptcha, checkImgCode,
@@ -226,6 +226,14 @@ accountApi.post("/bind/sendMsg", authRequired, async (c) => {
 });
 
 // ============ user/setting ============
+
+// getConfig - read user options (官方 001 user/setting::getConfig 为空实现且前端未调用;
+// 此处返回与 setConfig 对应的用户配置项, 便于外部/插件兼容读取)
+accountApi.post("/setting/getConfig", authRequired, async (c) => {
+  const user = c.get("currentUser");
+  const opts = await getAllUserOptions(c.env.DB, user.id);
+  return c.json(ok({ config: opts }));
+});
 
 // setConfig - save user options (key/value, comma-separated multi)
 accountApi.post("/setting/setConfig", authRequired, async (c) => {

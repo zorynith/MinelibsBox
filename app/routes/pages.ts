@@ -5,7 +5,7 @@
 import { Hono } from "hono";
 import type { Context } from "hono";
 import { getSessionId } from "../lib/auth";
-import { getSession } from "../lib/db";
+import { getSession, getSetting } from "../lib/db";
 import { getStaticHost } from "../lib/user-system";
 import { devLicenseItem, DEV_KOD } from "../lib/license";
 import { installInitCheck, renderInstallPage } from "./install-api";
@@ -49,6 +49,22 @@ async function serveIndex(c: Context<{ Bindings: Env }>) {
     userCount = 0;
   }
   const licenseItem = devLicenseItem(userCount);
+
+  // 001 user/index::maintenance: 系统维护模式
+  // - settings.systemMaintenance === "0" 时关闭该功能 (001 config.settings.systemMaintenance)
+  // - settings.maintenance 为 "1" 时, 非管理员访问首页显示维护提示页; 管理员不受限
+  try {
+    const sysMaintenance = await getSetting(c.env.DB, "systemMaintenance");
+    if (sysMaintenance !== "0") {
+      const maintenance = await getSetting(c.env.DB, "maintenance");
+      if (maintenance === "1" || maintenance === "true") {
+        const sid = getSessionId(c);
+        const sess = sid ? await getSession(c.env.DB, sid) : null;
+        const isRoot = !!sess && (sess.role === "admin" || sess.role === "root");
+        if (!isRoot) return c.html(renderMaintenancePage());
+      }
+    }
+  } catch { /* 维护状态检查失败不阻断正常页面 */ }
 
   // Helper: generate static URL with cache busting
   const linkHref = (p: string) => `${staticPath}${p}?v=${version}`;
@@ -473,6 +489,38 @@ async function serveIndex(c: Context<{ Bindings: Env }>) {
   </script>
 </body>
 </html>`);
+}
+
+/**
+ * 系统维护模式提示页 (001 user/index::maintenance -> show_tips(LNG('common.maintenanceTips')))
+ * 独立整页输出, 不加载 SPA 资源; 管理员登录后不受影响。
+ */
+function renderMaintenancePage() {
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>系统维护中</title>
+  <style>
+    html,body{height:100%;margin:0}
+    body{display:flex;align-items:center;justify-content:center;background:#f5f6f8;color:#333;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+    .box{padding:36px 48px;border-radius:10px;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.08);text-align:center}
+    .box .ico{font-size:42px;line-height:1;margin-bottom:14px}
+    .box h1{margin:0 0 10px;font-size:20px;font-weight:600}
+    .box p{margin:0;font-size:14px;color:#666}
+    @media (prefers-color-scheme:dark){body{background:#17181a;color:#ddd}.box{background:#232428;box-shadow:none}.box p{color:#9aa0a6}}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="ico">🛠️</div>
+    <h1>系统维护中</h1>
+    <p>系统维护中，请稍后访问……</p>
+  </div>
+</body>
+</html>`;
 }
 
 /**

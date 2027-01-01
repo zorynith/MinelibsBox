@@ -171,3 +171,39 @@ export function getFileMimeType(filename: string): string {
   };
   return mimeTypes[ext] || "application/octet-stream";
 }
+
+/**
+ * 清空 R2 临时产物 (001 adminSetting::clearCache 等价):
+ * - .upload_tmp/: 分片上传临时分片 (上传中断/取消残留)
+ * - .temp/archive_*.zip: 打包下载临时 zip (001 zipView)
+ * 遍历全部 key (分页, 上限 maxRounds 页) 避免大桶无限扫描。
+ * 返回删除的对象数。
+ */
+export async function purgeTempFiles(bucket: R2Bucket, maxRounds = 20): Promise<number> {
+  let deleted = 0;
+  let cursor: string | undefined;
+  let rounds = 0;
+  do {
+    const listed = await bucket.list({ cursor, limit: 1000 });
+    const keys: string[] = [];
+    for (const o of listed.objects) {
+      const k = o.key;
+      if (k.includes("/.upload_tmp/")) {
+        keys.push(k);
+        continue;
+      }
+      if (k.includes("/.temp/") && /^archive_[a-z0-9]+\.zip$/i.test(k.split("/").pop() || "")) {
+        keys.push(k);
+      }
+    }
+    if (keys.length) {
+      for (let i = 0; i < keys.length; i += 500) {
+        await bucket.delete(keys.slice(i, i + 500));
+      }
+      deleted += keys.length;
+    }
+    rounds++;
+    cursor = listed.truncated ? listed.cursor : undefined;
+  } while (cursor && rounds < maxRounds);
+  return deleted;
+}

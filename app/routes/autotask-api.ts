@@ -62,14 +62,11 @@ function adminGuard(c: any): boolean {
   return isAdmin(c.get("currentUser") as AuthUser);
 }
 
-// ============ 计划任务执行器 ============
-
-/** 注册 type=method 任务的 worker 内部处理器。未来内置任务(备份等)在此注册。 */
-const METHOD_HANDLERS: Record<string, (c: any) => Promise<boolean>> = {};
-
-export function registerMethodTask(event: string, handler: (c: any) => Promise<boolean>) {
-  METHOD_HANDLERS[event] = handler;
-}
+// ============ 计划任务执行器 (核心逻辑在 lib/autotask.ts) ============
+import {
+  registerMethodTask, taskDue, taskNextTime, parseTaskTime, checkTaskEvent, runTask, runDueTasks as runDueTasksCore,
+  type TaskRow,
+} from "../lib/autotask";
 
 // 通知中心计划任务 (plugin/msgWarning/taskInfo 建的任务, event 固定为 msgWarningPlugin.autoTask)。
 // 001 由 msgWarningSysTask::autoTask 分发通知; worker 侧执行真实巡检
@@ -80,131 +77,24 @@ registerMethodTask("msgWarningPlugin.autoTask", async (c) => {
   return summary.events >= 0;
 });
 
-interface TaskRow {
-  id: number;
-  name: string;
-  type: string;
-  event: string;
-  time: string;
-  desc: string;
-  enable: number;
-  system: number;
-  sort: number;
-  last_time: number;
-}
+// 数据备份计划任务 (001 adminBackup::autoTask / fileTask)
+registerMethodTask("admin.backup.autoTask", async (c) => {
+  const { runDbBackup } = await import("../lib/backup");
+  const r = await runDbBackup(c.env);
+  return r.ok;
+});
+registerMethodTask("admin.backup.fileTask", async (c) => {
+  const { runFileBackup } = await import("../lib/backup");
+  const r = await runFileBackup(c.env);
+  return r.ok;
+});
 
-interface TaskTime {
-  type?: string;
-  month?: string;
-  week?: string;
-  day?: string;
-  minute?: string;
-}
-
-function parseTaskTime(raw: string): TaskTime | null {
-  if (!raw) return null;
-  try {
-    const obj = JSON.parse(raw) as TaskTime;
-    return typeof obj === "object" && obj !== null ? obj : null;
-  } catch {
-    return null;
-  }
-}
-
-/** 解析 "HH:MM" 时刻。 */
-function parseHHMM(s: string | undefined): { h: number; m: number } | null {
-  const m = /^(\d{1,2}):(\d{2})$/.exec((s || "").trim());
-  if (!m) return null;
-  return { h: parseInt(m[1], 10), m: parseInt(m[2], 10) };
-}
-
-/** 本地日期键 YYYY-MM-DD。 */
-function dateKey(tsSec: number): string {
-  const d = new Date(tsSec * 1000);
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  return `${d.getFullYear()}-${mm}-${dd}`;
-}
-
-function minutesOfDay(d: Date): number {
-  return d.getHours() * 60 + d.getMinutes();
-}
-
-/** 判断任务是否到期 (nowSec 秒时间戳)。 */
-export function taskDue(task: Pick<TaskRow, "time" | "last_time">, nowSec: number): boolean {
-  const time = parseTaskTime(task.time);
-  if (!time) return false;
-  const type = time.type || "minute";
-  const last = Number(task.last_time) || 0;
-
-  if (type === "minute") {
-    const interval = Math.max(1, parseInt(time.minute || "1", 10) || 1) * 60;
-    return nowSec - last >= interval;
-  }
-
-  const hm = parseHHMM(time.day);
-  if (!hm) return false;
-  // 定点类型: 当日该时刻已过且今天尚未执行过
-  if (dateKey(last) === dateKey(nowSec)) return false;
-  const now = new Date(nowSec * 1000);
-  if (minutesOfDay(now) < hm.h * 60 + hm.m) return false;
-
-  if (type === "day") return true;
-  if (type === "week") {
-    let wd = now.getDay();
-    if (wd === 0) wd = 7;
-    return wd === parseInt(time.week || "0", 10);
-  }
-  if (type === "month") {
-    return now.getDate() === parseInt(time.month || "0", 10);
-  }
-  return false;
-}
-
-/** 计算任务下次执行时间的可读描述。 */
-export function taskNextTime(task: Pick<TaskRow, "time">): string {
-  const time = parseTaskTime(task.time);
-  if (!time) return "";
-  const type = time.type || "minute";
-  if (type === "minute") return `every ${parseInt(time.minute || "1", 10) || 1} min`;
-  const hm = parseHHMM(time.day);
-  if (!hm) return "";
-  const hh = String(hm.h).padStart(2, "0");
-  const mm = String(hm.m).padStart(2, "0");
-  if (type === "day") return `every day ${hh}:${mm}`;
-  if (type === "week") return `every week day ${time.week || "-"} ${hh}:${mm}`;
-  if (type === "month") return `every month day ${time.month || "-"} ${hh}:${mm}`;
-  return "";
-}
-
-/** 执行单个任务, 返回 {code, data}。执行成功后更新 last_time。 */
-async function runTask(c: any, task: TaskRow): Promise<{ code: boolean; data: string }> {
-  let res: { code: boolean; data: string };
-  if (task.type === "url") {
-    try {
-      const r = await fetch(task.event, { method: "GET", signal: AbortSignal.timeout(30000) });
-      res = { code: r.ok, data: r.ok ? "ok" : `HTTP ${r.status}` };
-    } catch {
-      res = { code: false, data: "network error" };
-    }
-  } else {
-    const handler = METHOD_HANDLERS[task.event];
-    if (!handler) {
-      res = { code: false, data: `[${task.event}] method not exists!` };
-    } else {
-      try {
-        res = { code: await handler(c), data: "ok" };
-      } catch {
-        res = { code: false, data: "error" };
-      }
-    }
-  }
-  if (res.code) {
-    await c.env.DB.prepare("UPDATE system_task SET last_time = ? WHERE id = ?")
-      .bind(Math.floor(Date.now() / 1000), task.id).run();
-  }
-  return res;
-}
+// 系统回收站自动清空计划任务 (001 adminStorage::systemRecycleClear)
+registerMethodTask("admin.storage.systemRecycleClear", async (c) => {
+  const { runSystemRecycleClear } = await import("../lib/backup");
+  await runSystemRecycleClear(c.env);
+  return true;
+});
 
 async function getTask(db: D1Database, id: number): Promise<TaskRow | null> {
   return (await db.prepare("SELECT * FROM system_task WHERE id = ?").bind(id).first()) as unknown as TaskRow | null;
@@ -234,23 +124,7 @@ function checkEvent(c: any, type: string, event: string): string | null {
 autoTaskApi.all("/autoRun/index", async (c) => {
   const user = c.get("currentUser") as AuthUser;
   const now = Math.floor(Date.now() / 1000);
-  const rows = (await c.env.DB.prepare("SELECT * FROM system_task WHERE enable = 1 ORDER BY sort ASC, id ASC").all()) as unknown as {
-    results: TaskRow[];
-  };
-  const summary: { id: number; name: string; event: string; type: string; run: boolean; code: boolean; data: string }[] = [];
-  for (const task of rows.results) {
-    if (!taskDue(task, now)) continue;
-    const res = await runTask(c, task);
-    summary.push({
-      id: task.id,
-      name: task.name,
-      event: task.event,
-      type: task.type,
-      run: true,
-      code: res.code,
-      data: res.data,
-    });
-  }
+  const summary = await runDueTasksCore(c, now);
   const result = {
     user: user?.username || "",
     runCount: summary.length,
@@ -284,7 +158,7 @@ autoTaskApi.all("/autoTask/add", async (c) => {
   const time = (q.time || "").trim();
   if (!name || !type || !event || !time) return c.json(fail("common.invalidParam"));
   if (!parseTaskTime(time)) return c.json(fail("common.invalidParam"));
-  const err = checkEvent(c, type, event);
+  const err = checkTaskEvent(type, event);
   if (err) return c.json(fail(err));
 
   const dup = await c.env.DB.prepare("SELECT id FROM system_task WHERE name = ?").bind(name).first();
@@ -310,7 +184,7 @@ autoTaskApi.all("/autoTask/edit", async (c) => {
   const time = (q.time || "").trim();
   if (!name || !type || !event || !time) return c.json(fail("common.invalidParam"));
   if (!parseTaskTime(time)) return c.json(fail("common.invalidParam"));
-  const err = checkEvent(c, type, event);
+  const err = checkTaskEvent(type, event);
   if (err) return c.json(fail(err));
 
   const result = await c.env.DB.prepare(

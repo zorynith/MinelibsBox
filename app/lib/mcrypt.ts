@@ -91,6 +91,29 @@ export function md5Bytes(input: Uint8Array): string {
   return md5Hex(input);
 }
 
+/**
+ * 前端 blockHash / 001 IO::hashSimple 等价算法:
+ * 文件 > 50*200 字节时等距取 50 段各 200 字节的采样 + 末尾 200 字节, 拼接后 MD5;
+ * 结果 = md5hex + 文件字节数 (字符串拼接)。
+ */
+export function hashSimpleBytes(bytes: Uint8Array): string {
+  const B = 200;
+  const N = 50;
+  const size = bytes.length;
+  let sample: Uint8Array = bytes;
+  if (size > B * N) {
+    const step = Math.floor(size / N);
+    sample = new Uint8Array(B * N + B);
+    let off = 0;
+    for (let r = 0; r < N; r++) {
+      sample.set(bytes.subarray(step * r, step * r + B), off);
+      off += B;
+    }
+    sample.set(bytes.subarray(size - B, size), off);
+  }
+  return md5Bytes(sample) + String(size);
+}
+
 function md5Hex(bytes: Uint8Array): string {
   let hex = "";
   for (const b of md5Core(bytes)) hex += b.toString(16).padStart(2, "0");
