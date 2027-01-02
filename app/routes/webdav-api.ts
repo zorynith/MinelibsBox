@@ -327,7 +327,7 @@ function itemXml(davRoot: string, rel: string, isFolder: boolean, size: number, 
 
 // ---------- 主 handler ----------
 
-async function handleDav(request: Request, env: Env, ctx: any, c?: any): Promise<Response> {
+async function handleDav(request: Request, env: Env, _ctx: any, c?: any): Promise<Response> {
   const method = request.method.toUpperCase();
   const url = new URL(request.url);
 

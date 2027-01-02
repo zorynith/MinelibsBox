@@ -109,7 +109,7 @@ async function sendEmail(c: any, data: Record<string, string>): Promise<{ code: 
 }
 
 /** 自定义服务器发送邮件 (001 sendEmailByOwn, Mailer; worker 环境不支持直连 SMTP)。 */
-async function sendEmailByOwn(c: any, data: Record<string, string>): Promise<{ code: boolean; data: string }> {
+async function sendEmailByOwn(_c: any, data: Record<string, string>): Promise<{ code: boolean; data: string }> {
   const config = data.config ? safeParse(data.config) : {};
   const address = typeof config.address === "string" ? config.address : data.input || "";
   if (!address || !checkInputFormat("email", address)) {
@@ -129,7 +129,7 @@ function safeParse(s: string): Record<string, unknown> {
   }
 }
 
-function msgPayload(c: any, q: Record<string, string>): { type: string; input: string; action: string; emailType?: string; config?: string; language?: string } {
+function msgPayload(_c: any, q: Record<string, string>): { type: string; input: string; action: string; emailType?: string; config?: string; language?: string } {
   return {
     type: (q.type || "").trim(),
     input: (q.input || "").trim(),

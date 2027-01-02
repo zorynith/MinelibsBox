@@ -119,7 +119,7 @@ export async function fileThumbCheckHandler(c: any): Promise<Response> {
   );
 }
 
-export async function fileThumbVideoPreviewHandler(c: any): Promise<Response> {
+export async function fileThumbVideoPreviewHandler(_c: any): Promise<Response> {
   return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
 }
 

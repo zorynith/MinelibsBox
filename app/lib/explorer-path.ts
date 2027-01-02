@@ -314,7 +314,7 @@ export async function pathParseOexe(bucket: R2Bucket, baseKey: string, item: any
   item.oexeContent = parsed;
 }
 
-export function rootName(user: Vars["currentUser"]): string {
+export function rootName(_user: Vars["currentUser"]): string {
   return "个人空间";
 }
 

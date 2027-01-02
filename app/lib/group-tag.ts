@@ -136,7 +136,7 @@ export function getTags(tagData: GroupTagData, tagIDs: string[]): GroupTagItem[]
   return result;
 }
 
-function arrayAutoIDFor(arr: any[], idKey: string, type: string): any[] {
+function arrayAutoIDFor(arr: any[], idKey: string, _type: string): any[] {
   // 轻量实现: 缺失 id 的项分配数字 id (max+1)
   let max = 1;
   for (const v of arr) if (v && v[idKey]) max = Math.max(max, parseInt(String(v[idKey]), 10) || 0);

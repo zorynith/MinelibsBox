@@ -420,7 +420,7 @@ export function parseSettingValue(key: string, raw: string): any {
 }
 
 /** 写入前的归一化: 保证 sourceSecretList 始终以 JSON 字符串落库 (001 SystemOption 行为)。 */
-export function normalizeSettingValue(key: string, value: any): string {
+export function normalizeSettingValue(_key: string, value: any): string {
   if (typeof value === "string") return value;
   return JSON.stringify(value);
 }

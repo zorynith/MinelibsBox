@@ -147,7 +147,7 @@ export async function checkSpaceQuota(env: Env, source: SourceRef, extraBytes: n
 }
 
 /** 001 pathRootCheck: 部门根/用户个人空间根禁止 重命名/删除/复制/剪切/下载/分享/压缩下载。 */
-export function isSourceRootPath(source: SourceRef, relPath: string): boolean {
+export function isSourceRootPath(_source: SourceRef, relPath: string): boolean {
   return relPath === "/";
 }
 

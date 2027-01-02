@@ -37,7 +37,7 @@ function attachDateTime(ts: number): string {
 }
 
 // 提取虚拟目录 path 中的 {source:...} 与实际相对路径
-async function attachResolveHome(c: Context, user: AuthUser) {
+async function attachResolveHome(_c: Context, user: AuthUser) {
   const home = userSource(user);
   if (!home) return { ok: false as const, error: "user.homeDir not set" };
   return { ok: true as const, source: home };
@@ -111,7 +111,7 @@ explorerAttachmentApi.post("/attachment/clearCache", async (c) => {
 });
 
 // 解析内容中的图片; 本地临时附件移动到附件区并记录关联 meta
-async function attachLinkTarget(c: Context, id: number, content: string, targetType: string): Promise<{ contentNew: string; moved: string[] }> {
+async function attachLinkTarget(c: Context, _id: number, content: string, _targetType: string): Promise<{ contentNew: string; moved: string[] }> {
   const moved: string[] = [];
   const imgRe = /<img.*?src=[\'|\"](.*?)[\'|\"].*?[\/]?>/gi;
   const matches: Array<{ html: string; src: string }> = [];

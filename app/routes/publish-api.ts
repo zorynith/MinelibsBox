@@ -48,6 +48,19 @@ async function copyPrefix(bucket: R2Bucket, srcPrefix: string, destPrefix: strin
   } while (cursor);
 }
 
+/** 由发布分享 options 还原源文件名（临时名带时间戳，发布时需还原原名）。 */
+export function publishFinalName(shareOptionsRaw: string | undefined, fallback: string): string {
+  let publishData: { fromPath?: string } = {};
+  try {
+    publishData = (JSON.parse(shareOptionsRaw || "{}") as { publishData?: { fromPath?: string } }).publishData || {};
+  } catch {
+    // ignore malformed options
+  }
+  const fromPath = publishData.fromPath || "";
+  const origName = (fromPath.split("/").filter(Boolean).pop() || "").replace(/[\\/:*?"<>|]/g, "_");
+  return origName || fallback;
+}
+
 /**
  * 解析 userAuth 参数:
  * 001 格式 {userID: authID}; 也兼容 [{targetType,targetID,authID}]
@@ -232,17 +245,7 @@ publishApi.all("/publish/finished", async (c) => {
   const tempIsFolder = tempPath.endsWith("/");
   const tempName = tempPrefix.split("/").filter(Boolean).pop() || "temp";
   // 临时目录名含时间戳防冲突, 发布到目标时还原为源文件名 (对齐 001 IO::copy 保留原名)
-  let publishData: { fromPath?: string; publishPath?: string } = {};
-  if (share) {
-    try {
-      publishData = (JSON.parse(share.options || "{}") as { publishData?: { fromPath?: string; publishPath?: string } }).publishData || {};
-    } catch {
-      // ignore malformed options
-    }
-  }
-  const fromPath = publishData.fromPath || "";
-  const origName = (fromPath.split("/").filter(Boolean).pop() || "").replace(/[\\/:*?"<>|]/g, "_");
-  const finalName = origName || tempName;
+  const finalName = publishFinalName(share?.options, tempName);
   const destKey = keyFromBase(destInfo.source.baseKey, destInfo.relPath);
   if (tempIsFolder) {
     await copyPrefix(c.env.FILES, tempPrefix, keyFromBase(destKey, finalName));

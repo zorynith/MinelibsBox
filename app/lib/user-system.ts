@@ -272,7 +272,7 @@ export async function getSelfSessionSign(c: Ctx): Promise<string> {
 
 // ---------- password hashing ----------
 
-export async function parseAndHashPassword(pass: string, salt?: string): Promise<string> {
+export async function parseAndHashPassword(pass: string, _salt?: string): Promise<string> {
   return hashPassword(pass);
 }
 

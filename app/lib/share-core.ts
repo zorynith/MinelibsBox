@@ -445,7 +445,7 @@ export async function initShare(c: AppContext, params: Record<string, any>): Pro
   return { ok: true, share, owner, source, storage: { source: storage.source, relPath: storage.relPath } };
 }
 
-export function authCheck(c: AppContext, share: ShareRow, act: string, params: Record<string, any>): string | null {
+export function authCheck(_c: AppContext, share: ShareRow, act: string, params: Record<string, any>): string | null {
   const opts = shareOptions(share);
   let canUpload = opts.canUpload === "1";
   let canEdit = opts.canEditSave === "1";
@@ -529,7 +529,7 @@ export async function shareFileOutHandler(c: AppContext, disposition: "inline" |
   return new Response(obj.body, { headers });
 }
 
-export async function tipsHtml(c: AppContext, res: Response): Promise<Response> {
+export async function tipsHtml(_c: AppContext, res: Response): Promise<Response> {
   let msg = "请求失败";
   try {
     const clone = res.clone();

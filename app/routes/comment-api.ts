@@ -53,7 +53,7 @@ function checkType(targetType: number, targetID: number): string | null {
 }
 
 /** 评论权限 - 查看列表。TYPE_SHARE 校验分享存在。 */
-async function checkView(env: Env, user: import("../lib/auth").AuthUser, targetType: number, targetID: number): Promise<string | null> {
+async function checkView(env: Env, _user: import("../lib/auth").AuthUser, targetType: number, targetID: number): Promise<string | null> {
   const err = checkType(targetType, targetID);
   if (err) return err;
   if (targetType === TYPE_SHARE) {
