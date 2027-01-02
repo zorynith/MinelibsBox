@@ -7,7 +7,7 @@ import {
   parseShareLinkRel,
   shareJoinRel,
   shareStorageKey,
-  toRealPath,
+  shareToRealPath,
 } from "../../app/lib/share-core";
 import { b64decode, b64encode, parseJsonArray, parseShareItemPath } from "../../app/lib/share-virtual";
 import { DEV_KOD, devLicenseHashes, devLicenseItem } from "../../app/lib/license";
@@ -85,7 +85,7 @@ test("share misc helpers", () => {
   assert.equal(maskName("abc"), "abc");
   assert.equal(maskName(""), "");
 
-  assert.equal(toRealPath("{source:home}/a//b"), "/a/b");
-  assert.equal(toRealPath("{unknown}/x"), "/");
-  assert.equal(toRealPath("\\a\\b"), "/a/b");
+  assert.equal(shareToRealPath("{source:home}/a//b"), "/a/b");
+  assert.equal(shareToRealPath("{unknown}/x"), "/");
+  assert.equal(shareToRealPath("\\a\\b"), "/a/b");
 });

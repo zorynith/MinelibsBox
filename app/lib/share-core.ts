@@ -168,7 +168,8 @@ export function shareStorageKey(username: string, realPath: string): string {
   return getUserFileKey(username, realPath);
 }
 
-export function toRealPath(p: string): string {
+/** 分享路径归一化: 去掉 source 前缀并规范斜杠; 非 source 路径统一回落根目录。 */
+export function shareToRealPath(p: string): string {
   let s = (p || "/").replace(/\\/g, "/").replace(/\/+/g, "/");
   const src = s.match(/^\{source:(home|\d+)\}(.*)$/);
   if (src) s = src[2].replace(/^\/+/, "") || "/";

@@ -14,23 +14,13 @@
 import { Hono } from "hono";
 import { authRequired, isAdmin, type AuthUser } from "../lib/auth";
 import { getSetting, setSetting } from "../lib/db";
-import { t } from "../lib/i18n";
+import { ok, fail } from "../lib/admin-http";
 
 
 const autoTaskApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 
 autoTaskApi.use("*", authRequired);
 
-
-function ok(data: any, info?: any) {
-  const res: any = { code: true, data: typeof data === "string" ? t(data) : data };
-  if (info !== undefined) res.info = info;
-  return res;
-}
-
-function fail(data: any) {
-  return { code: false, data: typeof data === "string" ? t(data) : data };
-}
 
 async function parseBody(c: any): Promise<Record<string, string>> {
   const body: Record<string, string> = {};
