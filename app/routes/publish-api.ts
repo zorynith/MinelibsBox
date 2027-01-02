@@ -21,17 +21,11 @@ import {
 } from "../lib/share";
 import { parseAuthTo, replaceShareTo, removeShareToByShareIds } from "../lib/share-to";
 import type { AuthToItem } from "../lib/share-to";
+import { allParams } from "../lib/http";
 
 const publishApi = new Hono<{ Bindings: Env; Variables: { currentUser: AuthUser } }>();
 
 publishApi.use("*", authRequired);
-
-async function allParams(c: any): Promise<Record<string, string>> {
-  const body: Record<string, string> = {};
-  const rawBody = await c.req.parseBody().catch(() => ({}));
-  for (const [k, v] of Object.entries(rawBody)) body[k] = typeof v === "string" ? v : "";
-  return { ...c.req.query(), ...body };
-}
 
 async function copyKey(bucket: R2Bucket, srcKey: string, destKey: string): Promise<void> {
   const obj = await bucket.get(srcKey);

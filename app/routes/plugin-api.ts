@@ -9,6 +9,7 @@
  * endpoint (same origin, session cookie), so the rendered page just needs the
  * file URL, file name and the correct static asset base paths.
  */
+import { STATIC_VERSION } from "../lib/version";
 import { Hono } from "hono";
 import JSZip from "jszip";
 import { authRequired } from "../lib/auth";
@@ -1187,7 +1188,7 @@ async function renderAutoViewer(c: any, params: { rawPath: string; fileName: str
 <meta name="mobile-web-app-capable" content="yes">
 <title>${title}</title>
 <link rel="icon" href="${pluginStatic}images/icon.svg" sizes="any" type="image/svg+xml">
-<link rel="stylesheet" href="${staticPath}style/dist/sdk.css?v=mb22" type="text/css">
+<link rel="stylesheet" href="${staticPath}style/dist/sdk.css?v=${STATIC_VERSION}" type="text/css">
 <link rel="stylesheet" href="${pluginStatic}index.css" type="text/css">
 <link rel="stylesheet" href="${pluginStatic}iconfont/index.css" type="text/css">
 </head><body viewer-type="cad">
@@ -1202,7 +1203,7 @@ window._VIEWER_DEBUG=0;
 if(localStorage.getItem('auto-viewer-theme') === 'light'){document.body.classList.add('mode-light');}
 </script>
 <script src="${staticPath}app/dist/vendor.js" type="text/javascript" charset="utf-8"></script>
-<script src="${staticPath}app/dist/sdk.js?v=mb22" type="text/javascript" charset="utf-8"></script>
+<script src="${staticPath}app/dist/sdk.js?v=${STATIC_VERSION}" type="text/javascript" charset="utf-8"></script>
 <script type="importmap">{"imports":{"three":"${pluginHost}dev/threejs/export.js","three/addons/":"${pluginHost}dev/threejs/","three/examples/jsm/":"${pluginHost}dev/threejs/","fflate":"${pluginHost}dev/threejs/libs/fflate.module.js"}}</script>
 <script type="module">import ${JSON.stringify(pluginStatic + "index.js?v=1.13")};</script>
 </body></html>`;

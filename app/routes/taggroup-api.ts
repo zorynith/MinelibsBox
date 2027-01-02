@@ -18,19 +18,11 @@ import {
 } from "../lib/group-tag";
 import type { GroupTagData } from "../lib/group-tag";
 import { diffApply } from "../lib/mb-diff";
+import { parseBody } from "../lib/http";
 
 type Vars = { currentUser: import("../lib/auth").AuthUser };
 const tagGroupApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 tagGroupApi.use("*", authRequired);
-
-async function parseBody(c: any) {
-  const form = await c.req.parseBody();
-  const out: Record<string, any> = {};
-  for (const [k, v] of Object.entries(form)) {
-    if (typeof v === "string") out[k] = v;
-  }
-  return out;
-}
 
 /** 部门是否存在且启用。 */
 async function groupExists(c: any, groupID: number): Promise<boolean> {

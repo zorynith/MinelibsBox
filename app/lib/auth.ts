@@ -38,6 +38,23 @@ export interface AuthUser {
 
 type AppContext = Context<{ Bindings: Env; Variables: { currentUser: AuthUser } }>;
 
+/** 将 getSession() 的联表结果转换为 AuthUser，authRequired/authOptional 共用。 */
+function sessionToAuthUser(session: Record<string, any>): AuthUser {
+  return {
+    id: session.user_id as number,
+    username: session.username as string,
+    nickname: (session.nickname as string) || (session.username as string),
+    email: (session.email as string) || "",
+    phone: (session.phone as string) || "",
+    avatar: (session.avatar as string) || "",
+    sex: (session.sex as number) || 1,
+    role: session.role as string,
+    roleID: Number(session.roleID ?? 0) || undefined,
+    status: (session.status as number) ?? 1,
+    config_json: session.config_json as string,
+  };
+}
+
 export function setSessionCookie(c: Context, sessionId: string, maxAge: number = 86400) {
   c.header("Set-Cookie", `${SESSION_COOKIE}=${sessionId}; HttpOnly; Path=/; Max-Age=${maxAge}; SameSite=Lax`);
 }
@@ -100,21 +117,7 @@ export async function authRequired(c: AppContext, next: Next) {
     /* 续期失败不影响请求 */
   }
 
-  const user: AuthUser = {
-    id: session.user_id as number,
-    username: session.username as string,
-    nickname: (session.nickname as string) || (session.username as string),
-    email: (session.email as string) || "",
-    phone: (session.phone as string) || "",
-    avatar: (session.avatar as string) || "",
-    sex: (session.sex as number) || 1,
-    role: session.role as string,
-    roleID: Number(session.roleID ?? 0) || undefined,
-    status: (session.status as number) ?? 1,
-    config_json: session.config_json as string,
-  };
-
-  c.set("currentUser", user);
+  c.set("currentUser", sessionToAuthUser(session as Record<string, any>));
   await next();
 }
 
@@ -127,19 +130,7 @@ export async function authOptional(c: AppContext, next: Next) {
   if (sessionId) {
     const session = await getSession(c.env.DB, sessionId);
     if (session) {
-      const user: AuthUser = {
-        id: session.user_id as number,
-        username: session.username as string,
-        nickname: (session.nickname as string) || (session.username as string),
-        email: (session.email as string) || "",
-        phone: (session.phone as string) || "",
-        avatar: (session.avatar as string) || "",
-        sex: (session.sex as number) || 1,
-        role: session.role as string,
-        status: (session.status as number) ?? 1,
-        config_json: session.config_json as string,
-      };
-      c.set("currentUser", user);
+      c.set("currentUser", sessionToAuthUser(session as Record<string, any>));
     }
   }
   await next();

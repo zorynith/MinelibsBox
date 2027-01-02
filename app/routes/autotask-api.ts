@@ -64,7 +64,7 @@ function adminGuard(c: any): boolean {
 
 // ============ 计划任务执行器 (核心逻辑在 lib/autotask.ts) ============
 import {
-  registerMethodTask, taskDue, taskNextTime, parseTaskTime, checkTaskEvent, runTask, runDueTasks as runDueTasksCore,
+  METHOD_HANDLERS, registerMethodTask, taskDue, taskNextTime, parseTaskTime, checkTaskEvent, runTask, runDueTasks as runDueTasksCore,
   type TaskRow,
 } from "../lib/autotask";
 

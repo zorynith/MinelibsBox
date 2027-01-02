@@ -13,6 +13,7 @@ import { ioClientOf, type IoClient } from "../lib/io";
 import { resolveFileSource, pathSourceID, type SourceRef } from "../lib/source";
 import { resolveShareSource } from "../lib/share";
 import { invalidateAllSpaceUsage, invalidateSpaceUsageByBase } from "./explorer-api";
+import { allParams } from "../lib/http";
 
 const repairApi = new Hono<{ Bindings: Env; Variables: { currentUser: import("../lib/auth").AuthUser } }>();
 
@@ -22,13 +23,6 @@ type RepairUser = { id: number; username: string; role: string };
 
 function adminGuard(c: any): boolean {
   return isAdmin(c.get("currentUser"));
-}
-
-async function allParams(c: any): Promise<Record<string, string>> {
-  const body: Record<string, string> = {};
-  const rawBody = await c.req.parseBody().catch(() => ({}));
-  for (const [k, v] of Object.entries(rawBody)) body[k] = typeof v === "string" ? v : "";
-  return { ...c.req.query(), ...body };
 }
 
 // ============ echoLog 等价输出 (001 common.function.php::echoLog) ============

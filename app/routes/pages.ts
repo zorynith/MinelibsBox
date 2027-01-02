@@ -2,6 +2,7 @@
  * Page routes - serves 003 MbesBox SPA index.html
  * The SPA frontend loads from static/ and calls API_HOST for data
  */
+import { STATIC_VERSION } from "../lib/version";
 import { Hono } from "hono";
 import type { Context } from "hono";
 import { getSessionId } from "../lib/auth";
@@ -38,7 +39,7 @@ async function serveIndex(c: Context<{ Bindings: Env }>) {
   // Static files are hosted on GitHub Pages (STATIC_HOST) in production;
   // without STATIC_HOST we fall back to "/" (ASSETS binding serves ./static at root).
   const staticPath = getStaticHost(c);
-  const version = "mb22";
+  const version = STATIC_VERSION;
 
   // 真实用户数（授权卡「已用用户数」）
   let userCount = 0;

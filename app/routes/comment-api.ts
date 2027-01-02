@@ -18,6 +18,7 @@ import { Hono } from "hono";
 import { authRequired, isAdmin } from "../lib/auth";
 import { getShareById } from "../lib/share";
 import { htmlOnlyImage } from "../lib/html-filter";
+import { parseBody } from "../lib/http";
 
 type Vars = { currentUser: import("../lib/auth").AuthUser };
 const commentApi = new Hono<{ Bindings: Env; Variables: Vars }>();
@@ -39,15 +40,6 @@ function fail(data: string = "explorer.error", code: boolean = false, info?: any
   const res: any = { code, data };
   if (info !== undefined) res.info = info;
   return res;
-}
-
-async function parseBody(c: any): Promise<Record<string, string>> {
-  const body: Record<string, string> = {};
-  const rawBody = await c.req.parseBody().catch(() => ({}));
-  for (const [k, v] of Object.entries(rawBody)) {
-    body[k] = typeof v === "string" ? v : "";
-  }
-  return body;
 }
 
 function nowSec(): number {

@@ -20,13 +20,38 @@ export function fail(data: any) {
   return { code: false, data };
 }
 
+/** 读取表单/ multipart body, 非字符串值按空字符串处理。 */
+export async function parseBody(c: any): Promise<Record<string, string>> {
+  const body: Record<string, string> = {};
+  const rawBody = await c.req.parseBody().catch(() => ({}) as Record<string, unknown>);
+  for (const [k, v] of Object.entries(rawBody)) body[k] = typeof v === "string" ? v : "";
+  return body;
+}
+
 /**
  * 合并 query 与 body 参数 (body 覆盖 query)。
  * 非字符串值(上传的 File 等)按空字符串处理, 与 001 request 语义一致。
  */
 export async function allParams(c: any): Promise<Record<string, string>> {
-  const merged: Record<string, string> = { ...c.req.query() };
-  const body = await c.req.parseBody().catch(() => ({}) as Record<string, unknown>);
-  for (const [k, v] of Object.entries(body)) merged[k] = typeof v === "string" ? v : "";
-  return merged;
+  return { ...c.req.query(), ...(await parseBody(c)) };
+}
+
+/** 合并 query 与 JSON/form body 参数 (body 覆盖 query), 供 explorer/share 等路由使用。 */
+export async function reqParams(c: any): Promise<Record<string, any>> {
+  const result: Record<string, any> = {};
+  for (const [k, v] of Object.entries(c.req.query())) result[k] = v;
+  const method = c.req.method;
+  if (method === "POST" || method === "PUT" || method === "PATCH") {
+    const ct = c.req.header("content-type") || "";
+    if (ct.includes("application/json")) {
+      const j = await c.req.json().catch(() => ({}));
+      if (j && typeof j === "object") Object.assign(result, j);
+    } else {
+      const body = await c.req.parseBody().catch(() => ({}));
+      for (const [k, v] of Object.entries(body as Record<string, unknown>)) {
+        if (typeof v === "string") result[k] = v;
+      }
+    }
+  }
+  return result;
 }

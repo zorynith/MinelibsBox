@@ -497,6 +497,8 @@ function isTrue(v: unknown): number {
   return v === 1 || v === true || String(v) === "1" ? 1 : 0;
 }
 
+// 存储已用空间统计缓存 (默认 R2 使用 lib/r2.ts 的 scanBucketUsed; 外链存储按 id 缓存 60s)
+const storageUseCache = new Map<string, { size: number; fileNum: number; ts: number }>();
 // 默认存储(R2)已用空间统计: 实现迁移至 lib/r2.ts (scanBucketUsed), 此处保留别名
 const r2TotalUsed = scanBucketUsed;
 

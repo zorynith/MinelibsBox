@@ -13,27 +13,9 @@ import { Hono } from "hono";
 import { getSetting } from "../lib/db";
 import { checkInputFormat } from "../lib/user-system";
 import { t } from "../lib/i18n";
+import { ok, fail, allParams } from "../lib/http";
 
 const msgApi = new Hono<{ Bindings: Env }>();
-
-function ok(data: any) {
-  return { code: true, data };
-}
-
-function fail(data: any) {
-  return { code: false, data };
-}
-
-async function parseBody(c: any): Promise<Record<string, string>> {
-  const body: Record<string, string> = {};
-  const rawBody = await c.req.parseBody().catch(() => ({}));
-  for (const [k, v] of Object.entries(rawBody)) body[k] = typeof v === "string" ? v : "";
-  return body;
-}
-
-async function allParams(c: any): Promise<Record<string, string>> {
-  return { ...c.req.query(), ...(await parseBody(c)) };
-}
 
 async function md5hex(s: string): Promise<string> {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));

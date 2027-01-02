@@ -19,6 +19,7 @@ import { detectLang } from "../lib/i18n-lang";
 import { sendEmail, sendSms } from "./msg-api";
 import { handleUserNotice } from "../lib/user-notice";
 import { passwordError } from "../lib/user-check";
+import { parseBody } from "../lib/http";
 
 type Vars = { currentUser: import("../lib/auth").AuthUser };
 const accountApi = new Hono<{ Bindings: Env; Variables: Vars }>();
@@ -36,15 +37,6 @@ function fail(data: any = "explorer.error", code: boolean | number = false, info
   const res: any = { code, data: typeof data === "string" ? t(data) : data };
   if (info !== undefined) res.info = info;
   return res;
-}
-
-async function parseBody(c: any): Promise<Record<string, string>> {
-  const body: Record<string, string> = {};
-  const rawBody = await c.req.parseBody().catch(() => ({}));
-  for (const [k, v] of Object.entries(rawBody)) {
-    body[k] = typeof v === "string" ? v : "";
-  }
-  return body;
 }
 
 async function getRegistConfig(db: D1Database) {

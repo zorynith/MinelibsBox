@@ -160,11 +160,11 @@ app.get("/static/*", async (c) => {
   }
 });
 
-let dbInitialized = false;
+let dbInitPromise: Promise<void> | null = null;
 
-export default {
-  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    if (!dbInitialized) {
+async function ensureDatabaseReady(env: Env): Promise<void> {
+  if (!dbInitPromise) {
+    dbInitPromise = (async () => {
       await initDatabase(env.DB);
 
       // Seed admin user with the original MbesBox default credentials.
@@ -187,9 +187,18 @@ export default {
       // 001 install.lock: Worker 由平台预置 D1/存储, 启动即视为已完成安装,
       // 等价 001 安装成功后写入 install.lock (安装向导随之关闭)。
       await markInstalled(env.DB);
+    })().catch((err) => {
+      // 初始化失败时允许后续请求重试，避免缓存 rejected Promise
+      dbInitPromise = null;
+      throw err;
+    });
+  }
+  await dbInitPromise;
+}
 
-      dbInitialized = true;
-    }
+export default {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    await ensureDatabaseReady(env);
     // 计划任务自运行 (无外部 cron 时的兜底): 30 秒节流, 异步执行到期任务
     // (自动备份 / 系统回收站清理 / 通知巡检等), 不阻塞当前请求
     try {

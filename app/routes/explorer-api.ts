@@ -46,6 +46,7 @@ import { nowSec, toUnix } from "../lib/time";
 import { safeZipEntryName, zipDecodeFileName, parseZipInnerPath } from "../lib/zip-path";
 import { decodeBytesToUtf8, encodeUtf8ToBytes } from "../lib/charset";
 import { buildS3Config, s3PresignPut, s3CreateMultipart, s3ListParts, s3SignedHeaders, s3ObjectUrl } from "../lib/s3";
+import { reqParams } from "../lib/http";
 
 export { nowSec, toUnix };
 
@@ -86,26 +87,6 @@ async function fileHashLink(c: AppContext, path: string, downFilename = ""): Pro
 }
 
 /** Merge query + form-encoded body + json body into a single params object. */
-async function reqParams(c: AppContext): Promise<Record<string, any>> {
-  const result: Record<string, any> = {};
-  for (const [k, v] of Object.entries(c.req.query())) result[k] = v;
-
-  const method = c.req.method;
-  if (method === "POST" || method === "PUT" || method === "PATCH") {
-    const ct = c.req.header("content-type") || "";
-    if (ct.includes("application/json")) {
-      const j = await c.req.json().catch(() => ({}));
-      if (j && typeof j === "object") Object.assign(result, j);
-    } else {
-      const body = await c.req.parseBody().catch(() => ({}));
-      for (const [k, v] of Object.entries(body as Record<string, unknown>)) {
-        if (typeof v === "string") result[k] = v;
-      }
-    }
-  }
-  return result;
-}
-
 /** Decode a base64 string into a UTF-8 string (Worker-safe, no Buffer). */
 function decodeBase64(s: string): string {
   const binary = atob(s);

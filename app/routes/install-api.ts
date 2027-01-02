@@ -18,6 +18,7 @@
  * 因此部署完成后 initCheck() 恒为 2, 与 001 已安装站点的行为一致。
  */
 
+import { STATIC_VERSION } from "../lib/version";
 import { Hono } from "hono";
 import type { Context } from "hono";
 import { getSetting, setSetting } from "../lib/db";
@@ -193,8 +194,8 @@ export async function renderInstallPage(c: Context<{ Bindings: Env }>): Promise<
 	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 	<link head-type='kod' href="${staticPath}images/icon/fav.png" rel="icon" type="image/x-icon">
 	<title>${lng("common.copyright.name")}-${lng("common.install")}</title>
-	<link href="${staticPath}style/lib/main.css?v=mb22" rel='stylesheet'>
-	<link href="${staticPath}style/dist/main.css?v=mb22" rel='stylesheet'>
+	<link href="${staticPath}style/lib/main.css?v=${STATIC_VERSION}" rel='stylesheet'>
+	<link href="${staticPath}style/dist/main.css?v=${STATIC_VERSION}" rel='stylesheet'>
 	<link href="${installPath}static/index.css" rel='stylesheet'>
 </head>
 
