@@ -15,6 +15,7 @@ import { resolveFileSource } from "./source";
 import type { AuthUser } from "./auth";
 import { ioClientOf } from "./io";
 import { getUserFileKey, keyFromBase } from "./r2";
+import { dbAll, dbFirst, dbRun } from "./d1";
 import type { SourceRef } from "./source";
 
 export interface ShareRow {
@@ -79,32 +80,31 @@ function rowToShare(r: Record<string, unknown>): ShareRow {
 
 export async function getShareByHash(db: D1Database, hash: string): Promise<ShareRow | null> {
   if (!hash) return null;
-  const r = await db.prepare("SELECT * FROM share WHERE shareHash = ? LIMIT 1").bind(hash).first<Record<string, unknown>>();
+  const r = await dbFirst<Record<string, unknown>>(db, "SELECT * FROM share WHERE shareHash = ? LIMIT 1", [hash]);
   return r ? rowToShare(r) : null;
 }
 
 export async function getShareById(db: D1Database, id: number): Promise<ShareRow | null> {
   if (!Number.isFinite(id) || id <= 0) return null;
-  const r = await db.prepare("SELECT * FROM share WHERE shareID = ? LIMIT 1").bind(id).first<Record<string, unknown>>();
+  const r = await dbFirst<Record<string, unknown>>(db, "SELECT * FROM share WHERE shareID = ? LIMIT 1", [id]);
   return r ? rowToShare(r) : null;
 }
 
 /** 通过来源路径查询外链分享（文件不带尾斜杠 / 目录带尾斜杠 均匹配）。 */
 export async function getShareBySourcePath(db: D1Database, userId: number, sourcePath: string): Promise<ShareRow | null> {
   const p = normShareSourcePath(sourcePath).replace(/\/+$/, "");
-  const r = await db
-    .prepare("SELECT * FROM share WHERE userID = ? AND isLink = 1 AND (sourcePath = ? OR sourcePath = ?) LIMIT 1")
-    .bind(userId, p, p + "/")
-    .first<Record<string, unknown>>();
+  const r = await dbFirst<Record<string, unknown>>(db,
+    "SELECT * FROM share WHERE userID = ? AND isLink = 1 AND (sourcePath = ? OR sourcePath = ?) LIMIT 1",
+    [userId, p, p + "/"]);
   return r ? rowToShare(r) : null;
 }
 
 /** 用户的外链分享列表（"我分享的" / "外链分享"）。 */
 export async function listUserShares(db: D1Database, userId: number, linkOnly = false): Promise<ShareRow[]> {
   const rows = linkOnly
-    ? await db.prepare("SELECT * FROM share WHERE userID = ? AND isLink = 1 ORDER BY modifyTime DESC").bind(userId).all<Record<string, unknown>>()
-    : await db.prepare("SELECT * FROM share WHERE userID = ? AND (isLink = 1 OR isShareTo = 1) ORDER BY modifyTime DESC").bind(userId).all<Record<string, unknown>>();
-  return (rows.results || []).map(rowToShare);
+    ? await dbAll<Record<string, unknown>>(db, "SELECT * FROM share WHERE userID = ? AND isLink = 1 ORDER BY modifyTime DESC", [userId])
+    : await dbAll<Record<string, unknown>>(db, "SELECT * FROM share WHERE userID = ? AND (isLink = 1 OR isShareTo = 1) ORDER BY modifyTime DESC", [userId]);
+  return rows.map(rowToShare);
 }
 
 /** 新增分享，返回 shareID。 */
@@ -127,12 +127,10 @@ export async function addShare(
 ): Promise<number> {
   const now = new Date().toISOString();
   const opts = data.options || {};
-  const res = await db
-    .prepare(
-      `INSERT INTO share (title, shareHash, userID, sourceID, sourcePath, url, isLink, isShareTo, password, timeTo, numView, numDownload, options, createTime, modifyTime)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?)`
-    )
-    .bind(
+  const res = await dbRun(db,
+    `INSERT INTO share (title, shareHash, userID, sourceID, sourcePath, url, isLink, isShareTo, password, timeTo, numView, numDownload, options, createTime, modifyTime)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?)`,
+    [
       data.title,
       data.shareHash,
       data.userID,
@@ -145,9 +143,8 @@ export async function addShare(
       data.timeTo || 0,
       JSON.stringify(opts),
       now,
-      now
-    )
-    .run();
+      now,
+    ]);
   return Number(res.meta.last_row_id);
 }
 
@@ -173,7 +170,7 @@ export async function editShare(
   sets.push("modifyTime = ?");
   binds.push(new Date().toISOString());
   binds.push(id);
-  await db.prepare(`UPDATE share SET ${sets.join(", ")} WHERE shareID = ?`).bind(...binds).run();
+  await dbRun(db, `UPDATE share SET ${sets.join(", ")} WHERE shareID = ?`, binds);
 }
 
 /** 删除分享（校验归属由调用方负责）。 */
@@ -181,15 +178,15 @@ export async function removeShares(db: D1Database, ids: number[]): Promise<void>
   const list = ids.filter((n) => Number.isFinite(n) && n > 0);
   if (list.length === 0) return;
   const ph = list.map(() => "?").join(",");
-  await db.prepare(`DELETE FROM share WHERE shareID IN (${ph})`).bind(...list).run();
+  await dbRun(db, `DELETE FROM share WHERE shareID IN (${ph})`, list);
 }
 
 export async function incNumView(db: D1Database, id: number): Promise<void> {
-  await db.prepare("UPDATE share SET numView = numView + 1 WHERE shareID = ?").bind(id).run();
+  await dbRun(db, "UPDATE share SET numView = numView + 1 WHERE shareID = ?", [id]);
 }
 
 export async function incNumDownload(db: D1Database, id: number): Promise<void> {
-  await db.prepare("UPDATE share SET numDownload = numDownload + 1 WHERE shareID = ?").bind(id).run();
+  await dbRun(db, "UPDATE share SET numDownload = numDownload + 1 WHERE shareID = ?", [id]);
 }
 
 const HASH_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-";
