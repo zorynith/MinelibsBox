@@ -25,13 +25,14 @@ import { nowSec, toUnix } from "../lib/time";
 import { parseZipInnerPath } from "../lib/zip-path";
 import { reqParams } from "../lib/http";
 import { headObject, mapSourceIDToPaths, readObjectRangeWithTotal, normDirPath, fileSourceID, displayPath, kodFileType, readZipInnerEntry } from "../lib/explorer-fs";
-export { uniqueNameInDir } from "../lib/explorer-fs";
 import { fileStreamResponse } from "../lib/file-stream";
-export { fileStreamResponse };
 import { requireSourceAuth, ioSourceUsedSize, rootDisabledActions } from "../lib/explorer-space";
-
 import { groupChain, ioTypeLabel, parseExplorerPath } from "./explorer-path";
 import type { AppContext, ExplorerPath, Vars } from "./explorer-path";
+
+export { uniqueNameInDir } from "../lib/explorer-fs";
+export { fileStreamResponse };
+
 export * from "./explorer-path";
 export * from "./explorer-fileops";
 export * from "./explorer-recycle";

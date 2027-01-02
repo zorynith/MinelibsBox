@@ -7,12 +7,13 @@ import { resolveFileSource } from "./source";
 import type { SourceRef } from "./source";
 import type { AuthUser } from "./auth";
 import { normDirPath, uploadPathAllowReplace, uniqueNameInDirSrc, headObject, uploadInfoJson } from "./explorer-fs";
-export { mergeChunks } from "./explorer-fs";
 import { saveFileHistory } from "./explorer-history";
 import { invalidateSpaceUsageByBase } from "./explorer-space";
 import { addAuditLog } from "./db";
 import { nowSec } from "./time";
 import type { AppContext } from "./types";
+
+export { mergeChunks } from "./explorer-fs";
 
 // ============ upload ============
 

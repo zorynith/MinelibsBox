@@ -5,6 +5,13 @@
  * 其中除 qiniu(七牛)、uss(又拍云) 走专有 API 外, 其余对象存储驱动统一走 S3 兼容协议
  * (SigV4, 见 s3.ts); ftp 依赖出站 TCP, Cloudflare Worker 无法建立, 属平台限制。
  */
+import type { SourceRef } from "./source";
+import { buildS3Config, s3List, s3ListAll, s3Head, s3Get, s3Put, s3Delete, s3DeleteDir, s3Copy } from "./s3";
+import type { S3Config } from "./s3";
+import { QiniuClient } from "./qiniu";
+import type { QiniuConfig } from "./qiniu";
+import { UssClient } from "./uss";
+import type { UssConfig } from "./uss";
 export type IoDriverKind = "local" | "s3" | "qiniu" | "uss" | "ftp" | "unknown";
 
 /** S3 兼容协议驱动 (含各家云厂商: OSS/COS/OBS/OOS/BOS/JOS/MOSS/NOS/EOS/EDS + 通用 S3/MinIO) */
@@ -36,14 +43,6 @@ export function ioDriverKind(driver: string): IoDriverKind {
 
 /** ftp 驱动在当前 Worker 部署环境下不可用 (无出站 TCP 能力) */
 export const FTP_UNSUPPORTED_MSG = "FTP/SFTP 驱动需要出站 TCP 连接, 当前云端部署环境不支持, 请改用对象存储(S3/OSS/COS/七牛/又拍云)驱动";
-
-import type { SourceRef } from "./source";
-import { buildS3Config, s3List, s3ListAll, s3Head, s3Get, s3Put, s3Delete, s3DeleteDir, s3Copy } from "./s3";
-import type { S3Config } from "./s3";
-import { QiniuClient } from "./qiniu";
-import type { QiniuConfig } from "./qiniu";
-import { UssClient } from "./uss";
-import type { UssConfig } from "./uss";
 
 /** S3 兼容驱动包装成统一 IoClient */
 export function s3Client(cfg: S3Config): IoClient {

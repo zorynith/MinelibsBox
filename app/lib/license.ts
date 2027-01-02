@@ -3,6 +3,7 @@
  * 将系统整体呈现为「授权开发版」：versionType=B（非 A 免费版、非 T），
  * 用户数不限、所有授权功能解锁，且彻底去除任何授权/服务到期日期机制。
  */
+import { md5, bytesToBinaryStr, binaryStrToBytes, bytesToBase64 as b64Encode, base64ToBytes as b64Decode, rc4Crypt } from "./mcrypt";
 
 export function devLicenseItem(userUse: number) {
   return {
@@ -41,7 +42,6 @@ export const DEV_KOD = {
  * 这些值由前端 `encodeString`（3 次迭代 + authCrypt）生成，后端这里按同一
  * 算法（等价实现）生成，保证前端解码后取出的 versionType 与下发值一致。
  */
-import { md5, bytesToBinaryStr, binaryStrToBytes, bytesToBase64 as b64Encode, base64ToBytes as b64Decode, rc4Crypt } from "./mcrypt";
 
 // base64 / RC4 复用 mcrypt.ts 的公共实现（与前端 Base64Hex + authcode 等价）
 
