@@ -112,9 +112,21 @@ jobs:
           SITE_TITLE: ${{ vars.SITE_TITLE }}
           CHUNK_SIZE_MB: ${{ vars.CHUNK_SIZE_MB }}
           STATIC_HOST: ${{ vars.STATIC_HOST }}
+          WORKER_NAME: ${{ vars.WORKER_NAME }}
         run: |
           npx wrangler deploy \
             --config wrangler.jsonc \
             --var "SITE_TITLE:${SITE_TITLE:-MinelibsBox}" \
             --var "CHUNK_SIZE_MB:${CHUNK_SIZE_MB:-10}" \
-            --var "STATIC_HOST:${STATIC_HOST:-https://static.minelibs.eu.org/}"
+            --var "STATIC_HOST:${STATIC_HOST:-https://static.minelibs.eu.org/}" \
+            --var "CF_ACCOUNT_ID:${CLOUDFLARE_ACCOUNT_ID}" \
+            --var "CF_SCRIPT_NAME:${WORKER_NAME:-minelibsbox}"
+
+      # Worker 运行时读取 GraphQL Analytics 需要账号 ID(上面 --var)与 API Token(secret)。
+      # 直接复用仓库已配置的 CLOUDFLARE_API_TOKEN; 该 Token 已验证具备 Analytics 查询权限。
+      - name: Sync runtime analytics secret
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          printf '%s' "$CLOUDFLARE_API_TOKEN" | npx wrangler secret put CF_ANALYTICS_TOKEN --config wrangler.jsonc
