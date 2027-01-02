@@ -2914,12 +2914,7 @@
   "explorer.filter.zipSizeLimit": "Rozmiar skompresowanego pliku przekracza limit; Twoje maksymalne dokumenty, które można skompresować:",
   "admin.loginCheck.ipDesc": "<li>Dokładny adres IP: 192.168.10.10</li><li>Podsieć (prefiks): 192.168</li><li>Zakres: 192.168.1.1-192.168.200.255</li>",
   "admin.loginCheck.ipDisableDesc": "Po włączeniu użytkownicy pasujący do powyższych reguł IP nie mogą wykonywać żadnych operacji. Zachowaj ostrożność!<br/>Jeśli ustawisz \"Wszystko\", wszystkie żądania zostaną zablokowane!",
-  "admin.plugin.buyPlugin": "Kup wtyczkę",
   "admin.plugin.installSelfDesc": "Ta wtyczka jest wtyczką własną, wszystkie funkcje działają normalnie po instalacji.",
-  "admin.setting.dbTypeDesc": "Wybierz typ bazy danych używany przez system. Zmiana zacznie obowiązywać po ponownym uruchomieniu.",
-  "client.option.backupOpen": "Włącz kopię zapasową",
-  "client.option.openTips": "Brak aplikacji powiązanej z tym typem pliku. Skontaktuj się z administratorem, aby skonfigurować domyślny program otwierający.",
-  "updateSuccess": "Aktualizacja zakończona pomyślnie!",
   "explorer.pathDesc.search": "Wsparcie wyszukiwania plików/tagów/notatek/treści;\n Wsparcie pinyin, rozmyte dopasowanie pierwszej litery",
   "explorer.filter.uploadSizeLimit": "Rozmiar przesyłanych plików przekracza limit; maksymalna liczba, jaką możesz przesłać, to:"
 }

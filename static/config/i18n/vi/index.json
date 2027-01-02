@@ -2852,12 +2852,7 @@
   "explorer.filter.zipSizeLimit": "Kích thước tệp nén vượt quá giới hạn; các tài liệu có thể nén tối đa của bạn:",
   "admin.loginCheck.ipDesc": "<li>IP chính xác: 192.168.10.10</li><li>Mạng con (tiền tố): 192.168</li><li>Phạm vi: 192.168.1.1-192.168.200.255</li>",
   "admin.loginCheck.ipDisableDesc": "Sau khi bật, người dùng khớp với các quy tắc IP trên không thể thực hiện bất kỳ thao tác nào. Hãy cẩn thận!<br/>Nếu đặt \"Tất cả\", tất cả yêu cầu sẽ bị chặn!",
-  "admin.plugin.buyPlugin": "Mua plugin",
   "admin.plugin.installSelfDesc": "Plugin này là plugin tự xây dựng, tất cả chức năng hoạt động bình thường sau khi cài đặt.",
-  "admin.setting.dbTypeDesc": "Chọn loại cơ sở dữ liệu hệ thống sử dụng. Thay đổi có hiệu lực sau khi khởi động lại.",
-  "client.option.backupOpen": "Bật sao lưu",
-  "client.option.openTips": "Không có ứng dụng liên kết với loại tệp này. Vui lòng liên hệ quản trị viên để định cấu hình ứng dụng mở mặc định.",
-  "updateSuccess": "Cập nhật thành công!",
   "explorer.pathDesc.search": "Hỗ trợ tìm kiếm tệp / thẻ / ghi chú / nội dung;\n Hỗ trợ bính âm, so khớp mờ của chữ cái đầu tiên",
   "explorer.filter.uploadSizeLimit": "Kích thước tải lên vượt quá giới hạn; tối đa bạn có thể tải lên là:"
 }

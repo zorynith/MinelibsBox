@@ -2914,12 +2914,7 @@
   "explorer.filter.zipSizeLimit": "Sıkıştırılmış dosya boyutu sınırı aşıyor; maksimum sıkıştırılabilir belgeleriniz:",
   "admin.loginCheck.ipDesc": "<li>Kesin IP: 192.168.10.10</li><li>Alt ağ (önek): 192.168</li><li>Aralık: 192.168.1.1-192.168.200.255</li>",
   "admin.loginCheck.ipDisableDesc": "Etkinleştirildikten sonra yukarıdaki IP kurallarıyla eşleşen kullanıcılar hiçbir işlem yapamaz. Dikkatli olun!<br/>\"Tümü\" olarak ayarlanırsa tüm istekler engellenir!",
-  "admin.plugin.buyPlugin": "Eklenti satın al",
   "admin.plugin.installSelfDesc": "Bu eklenti kendi oluşturulmuş bir eklentidir, kurulumdan sonra tüm işlevler normal çalışır.",
-  "admin.setting.dbTypeDesc": "Sistemin kullandığı veritabanı türünü seçin. Değişiklik yeniden başlatıldıktan sonra etkili olur.",
-  "client.option.backupOpen": "Yedeklemeyi etkinleştir",
-  "client.option.openTips": "Bu dosya türüyle ilişkili uygulama yok. Varsayılan açıcıyı yapılandırmak için yöneticiyle iletişime geçin.",
-  "updateSuccess": "Güncelleme başarılı!",
   "explorer.pathDesc.search": "Dosya/etiket/not/içerik arama desteği;\n İlk harfin pinyin, bulanık eşleşmesini destekleyin",
   "explorer.filter.uploadSizeLimit": "Yükleme boyutu sınırı aşıyor; yükleyebileceğiniz maksimum boyut:"
 }

@@ -2914,12 +2914,7 @@
   "explorer.filter.zipSizeLimit": "Compressed file size exceeds limit; your maximum compressible documents:",
   "admin.loginCheck.ipDesc": "<li>Exact IP: 192.168.10.10</li><li>Subnet (prefix): 192.168</li><li>Range: 192.168.1.1-192.168.200.255</li>",
   "admin.loginCheck.ipDisableDesc": "After enabling, users matching the above IP rules cannot perform any operations. Be careful!<br/>If set to \"All\", all requests will be blocked!",
-  "admin.plugin.buyPlugin": "Buy Plugin",
   "admin.plugin.installSelfDesc": "This plugin is self-built and all features work normally after installation.",
-  "admin.setting.dbTypeDesc": "Select the database type used by the system. The change takes effect after restart.",
-  "client.option.backupOpen": "Enable backup",
-  "client.option.openTips": "No application is associated with this file type. Please contact the administrator to configure the default opener.",
-  "updateSuccess": "Update successful!",
   "explorer.pathDesc.search": "Support searching files/tags/notes/content;\n Support pinyin, fuzzy matching of the first letter",
   "explorer.filter.uploadSizeLimit": "The upload size exceeds the limit; the maximum you can upload is:"
 }

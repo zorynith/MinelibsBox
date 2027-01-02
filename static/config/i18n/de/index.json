@@ -2852,12 +2852,7 @@
   "explorer.filter.zipSizeLimit": "Komprimierte Dateigröße überschreitet Limit; Ihre maximal komprimierbaren Dokumente:",
   "admin.loginCheck.ipDesc": "<li>Exakte IP: 192.168.10.10</li><li>Subnetz (Präfix): 192.168</li><li>Bereich: 192.168.1.1-192.168.200.255</li>",
   "admin.loginCheck.ipDisableDesc": "Nach der Aktivierung können Benutzer, die den obigen IP-Regeln entsprechen, keine Vorgänge ausführen. Vorsicht!<br/>Wenn \"Alle\" festgelegt ist, werden alle Anfragen blockiert!",
-  "admin.plugin.buyPlugin": "Plugin kaufen",
   "admin.plugin.installSelfDesc": "Dieses Plugin ist ein selbst erstelltes Plugin und alle Funktionen funktionieren nach der Installation normal.",
-  "admin.setting.dbTypeDesc": "Wählen Sie den verwendeten Datenbanktyp des Systems aus. Die Änderung wird nach einem Neustart wirksam.",
-  "client.option.backupOpen": "Backup aktivieren",
-  "client.option.openTips": "Kein Programm ist mit diesem Dateityp verknüpft. Bitte kontaktieren Sie den Administrator, um die Standard-App zu konfigurieren.",
-  "updateSuccess": "Update erfolgreich!",
   "explorer.pathDesc.search": "Unterstützen Sie die Suche nach Dateien/Tags/Notizen/Inhalten;\n Unterstützen Sie Pinyin, Fuzzy-Matching des ersten Buchstabens",
   "explorer.filter.uploadSizeLimit": "Die Upload-Größe überschreitet das Limit. Sie können maximal Folgendes hochladen:"
 }
