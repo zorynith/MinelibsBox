@@ -76,7 +76,7 @@ shareApi.all("/share/file", async (c) => {
   const downFilename = typeof params.downFilename === "string" ? params.downFilename : "";
   const rawName = typeof params.name === "string" ? params.name.replace(/^\/+/, "") : "";
   const name = downFilename || rawName || undefined;
-  const { fileOutHandler } = await import("./explorer-api");
+  const { fileOutHandler } = await import("../lib/explorer-core");
   return fileOutHandler(c, isDownload ? "attachment" : "inline", { path, name });
 });
 
