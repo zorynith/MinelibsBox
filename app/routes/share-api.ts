@@ -9,6 +9,7 @@
  *  - 管理 API：userShare/get|add|edit|del|shareDisplay|shareExit（POST form，accessToken 自动带上）。
  *  - 错误码：30100 不存在、30101 过期、30102 下载超限、30103 需登录、30104 需密码。
  */
+import { sha256Hex } from "../lib/hash";
 import { Hono } from "hono";
 import { authOptional, authRequired, getSessionId } from "../lib/auth";
 import type { AuthUser } from "../lib/auth";
@@ -2771,11 +2772,6 @@ function decodeBase64(s: string): string {
   const binary = atob(s);
   const bytes = Uint8Array.from(binary, (ch) => ch.charCodeAt(0));
   return new TextDecoder().decode(bytes);
-}
-
-async function sha256Hex(input: string): Promise<string> {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
-  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 /** 按序流式拼接多个 R2 对象的 body 写入目标 key。

@@ -12,7 +12,7 @@ import { deleteDirectory, keyFromBase } from "../lib/r2";
 import { ioClientOf, type IoClient } from "../lib/io";
 import { resolveFileSource, pathSourceID, type SourceRef } from "../lib/source";
 import { resolveShareSource } from "../lib/share";
-import { invalidateAllSpaceUsage, invalidateSpaceUsageByBase } from "./explorer-api";
+import { invalidateAllSpaceUsage, invalidateSpaceUsageByBase } from "../lib/explorer-space";
 import { allParams } from "../lib/http";
 
 const repairApi = new Hono<{ Bindings: Env; Variables: { currentUser: import("../lib/auth").AuthUser } }>();

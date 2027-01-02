@@ -3,6 +3,7 @@
  * Mirrors 001 user/authRole.class.php: 解析用户角色权限点 -> {info, allowAction, roleList},
  * 并提供 authCan 系列查询(内部权限判断用)。
  */
+import { reqParamsQueryFirst as reqParams } from "../lib/http";
 import { Hono } from "hono";
 import { authRequired } from "../lib/auth";
 import {
@@ -53,10 +54,6 @@ function authCheckAlias(auth: string): string[] {
 
 /** 解析用户角色权限 -> {info, allowAction, roleList} (001 userRoleAuth)。 */
 /** 兼容 GET query 与 POST body 的参数获取 (001 $this->in)。 */
-async function reqParams(c: any): Promise<Record<string, string>> {
-  const body = await c.req.parseBody().catch(() => ({}));
-  return { ...body, ...c.req.query() };
-}
 
 async function userRoleAuth(c: any, roleID?: number): Promise<any> {
   const user = c.get("currentUser");

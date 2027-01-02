@@ -55,3 +55,9 @@ export async function reqParams(c: any): Promise<Record<string, any>> {
   }
   return result;
 }
+
+/** 合并表单 body 与 query 参数 (query 覆盖 body), 供 authrole/authplugin 等路由使用。 */
+export async function reqParamsQueryFirst(c: any): Promise<Record<string, string>> {
+  const body = await c.req.parseBody().catch(() => ({}));
+  return { ...(body as Record<string, string>), ...c.req.query() };
+}

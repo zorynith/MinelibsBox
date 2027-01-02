@@ -9,6 +9,7 @@
  * endpoint (same origin, session cookie), so the rendered page just needs the
  * file URL, file name and the correct static asset base paths.
  */
+import { sha256Hex } from "../lib/hash";
 import { STATIC_VERSION } from "../lib/version";
 import { Hono } from "hono";
 import JSZip from "jszip";
@@ -776,11 +777,6 @@ async function ensureFileViewApiKey(env: Env): Promise<string> {
   if (cur?.config?.apiKey) return String(cur.config.apiKey);
   await setPluginConfig(env.DB, "fileView", { apiKey: key });
   return key;
-}
-
-async function sha256Hex(s: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
-  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 /** OnlyOffice 匿名端点签名: token = sha256(path + timeTo + apiKey) 前 32 位。 */

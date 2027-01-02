@@ -3,6 +3,7 @@
  * Mirrors 001 user/authPlugin.class.php: checkAuth 判断某插件对当前用户是否可用,
  * checkAuthValue 解析插件权限配置 {"all","user","group","role"} 检测用户归属。
  */
+import { reqParamsQueryFirst as reqParams } from "../lib/http";
 import { Hono } from "hono";
 import { authRequired } from "../lib/auth";
 import { getPluginMeta } from "../lib/db";
@@ -11,10 +12,6 @@ type Vars = { currentUser: import("../lib/auth").AuthUser };
 
 const authPluginApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 
-async function reqParams(c: any): Promise<Record<string, string>> {
-  const body = await c.req.parseBody().catch(() => ({}));
-  return { ...body, ...c.req.query() };
-}
 
 /** 当前用户的部门 id 列表 */
 async function userGroupIds(c: any, userID: number): Promise<number[]> {
