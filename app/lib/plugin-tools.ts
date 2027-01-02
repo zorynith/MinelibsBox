@@ -77,7 +77,7 @@ export async function fileThumbCoverHandler(c: any): Promise<Response> {
   if (!obj) return c.body("Invalid file path: " + rawPath, 200, { "Content-Type": "text/plain" });
 
   if (FILETHUMB_WEB_EXTS.includes(ext)) {
-    return fileStreamResponse(c, obj, name);
+    return fileStreamResponse(c, obj, name, "inline", false, true);
   }
   return c.body("convert error!", 200, { "Content-Type": "text/plain" });
 }

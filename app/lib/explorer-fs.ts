@@ -194,17 +194,25 @@ export function externalIoOf(source: SourceRef): IoClient | null {
   return ioClientOf(source);
 }
 
-export async function uniqueNameInDirSrc(c: AppContext, src: SourceRef, destDir: string, name: string): Promise<string> {
+async function uniqueNameBy(name: string, exists: (fullName: string) => Promise<boolean>): Promise<string> {
   const isFolder = name.endsWith("/");
   const clean = isFolder ? name.slice(0, -1) : name;
   let candidate = clean;
   let i = 1;
   for (;;) {
-    const exists = await headObject(c, src, destDir + candidate + (isFolder ? "/" : ""));
-    if (!exists) return candidate + (isFolder ? "/" : "");
+    const full = candidate + (isFolder ? "/" : "");
+    if (!(await exists(full))) return full;
     candidate = isFolder ? `${clean}_${i}` : renameWithExt(clean, i);
     i++;
   }
+}
+
+export async function uniqueNameInDir(bucket: R2Bucket, baseKey: string, destDir: string, name: string): Promise<string> {
+  return uniqueNameBy(name, async (full) => !!(await bucket.head(keyFromBase(baseKey, destDir + full)).catch(() => null)));
+}
+
+export async function uniqueNameInDirSrc(c: AppContext, src: SourceRef, destDir: string, name: string): Promise<string> {
+  return uniqueNameBy(name, async (full) => !!(await headObject(c, src, destDir + full)));
 }
 
 export function renameWithExt(name: string, i: number): string {

@@ -50,7 +50,10 @@ import { safeZipEntryName, zipDecodeFileName, parseZipInnerPath } from "../lib/z
 import { decodeBytesToUtf8, encodeUtf8ToBytes } from "../lib/charset";
 import { buildS3Config, s3PresignPut, s3CreateMultipart, s3ListParts, s3SignedHeaders, s3ObjectUrl } from "../lib/s3";
 import { reqParams } from "../lib/http";
-import { headObject, mapSourceIDToPaths, readObjectRangeWithTotal, toR2LikeObject, parseDataArr, normDirPath, uploadPathAllowReplace, externalIoOf, uniqueNameInDirSrc, renameWithExt, streamToBytes, fileSourceID, displayPath, kodFileType, readObjectBytes, writeObject, fileHashLink, uploadInfoJson, listAllKeys, decodeBase64, readZipInnerEntry } from "../lib/explorer-fs";
+import { headObject, mapSourceIDToPaths, readObjectRangeWithTotal, toR2LikeObject, parseDataArr, normDirPath, uploadPathAllowReplace, externalIoOf, uniqueNameInDirSrc, uniqueNameInDir, renameWithExt, streamToBytes, fileSourceID, displayPath, kodFileType, readObjectBytes, writeObject, fileHashLink, uploadInfoJson, listAllKeys, decodeBase64, readZipInnerEntry } from "../lib/explorer-fs";
+export { uniqueNameInDir } from "../lib/explorer-fs";
+import { fileStreamResponse } from "../lib/file-stream";
+export { fileStreamResponse };
 import { requireSourceAuth, sourceUsedSize, ioSourceUsedSize, ioSpaceUsed, checkSpaceQuota, invalidateSpaceUsageByBase, invalidateAllSpaceUsage, isSourceRootPath, rootDisabledActions } from "../lib/explorer-space";
 import { explorerRoleGuard } from "../routes/explorer-guard";
 import { saveFileHistory } from "../lib/explorer-history";
@@ -402,20 +405,6 @@ export async function writeRecycleList(db: D1Database, userId: number, list: Rec
 
 export function recycleRootVPath(source: SourceRef): string {
   return `{source:${source.sourceId}}/${RECYCLE_FOLDER}/`;
-}
-
-export async function uniqueNameInDir(bucket: R2Bucket, baseKey: string, destDir: string, name: string): Promise<string> {
-  const isFolder = name.endsWith("/");
-  const clean = isFolder ? name.slice(0, -1) : name;
-  let candidate = clean;
-  let i = 1;
-  for (;;) {
-    const key = keyFromBase(baseKey, destDir + candidate + (isFolder ? "/" : ""));
-    const exists = await bucket.head(key).catch(() => null);
-    if (!exists) return candidate + (isFolder ? "/" : "");
-    candidate = isFolder ? `${clean}_${i}` : renameWithExt(clean, i);
-    i++;
-  }
 }
 
 export async function moveToRecycle(c: AppContext, user: Vars["currentUser"], source: SourceRef, relPath: string, originalVPath: string): Promise<{ ok: true } | { ok: false; error: string }> {
@@ -1507,19 +1496,6 @@ export async function movePath(bucket: R2Bucket, srcBaseKey: string, srcPath: st
   const ok = await copyObject(bucket, srcKey, destKey);
   if (ok) await bucket.delete(srcKey);
   return ok;
-}
-
-export function fileStreamResponse(c: AppContext, obj: any, name: string, disposition: "inline" | "attachment", noStore = false) {
-  const headers = new Headers();
-  headers.set("Content-Type", getFileMimeType(name));
-  headers.set("Content-Disposition", `${disposition}; filename="${encodeURIComponent(name)}"`);
-  obj.writeHttpMetadata(headers);
-  // 001 index::fileDownload: 声明支持分段, 浏览器才能拖动视频进度 / 断点续传
-  headers.set("Accept-Ranges", "bytes");
-  if (typeof obj.size === "number") headers.set("Content-Length", String(obj.size));
-  if (noStore) headers.set("Cache-Control", "no-store");
-  else if (disposition === "inline") headers.set("Cache-Control", "public, max-age=3600");
-  return new Response(c.req.method === "HEAD" ? null : obj.body, { headers });
 }
 
 export async function fileOutHandler(

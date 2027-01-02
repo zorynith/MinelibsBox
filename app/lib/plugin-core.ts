@@ -26,6 +26,8 @@ import { detectLang, loadLangPack } from "../lib/i18n-lang";
 import { t } from "../lib/i18n";
 import { defaultPluginConfig, loadPluginLang, resolvePluginPackage } from "../lib/plugins";
 import { getFileMimeType, getUserFileKey, keyFromBase } from "../lib/r2";
+import { fileStreamResponse } from "../lib/file-stream";
+export { fileStreamResponse };
 import { getShareByHash, resolveShareStorage } from "../lib/share";
 import { getPluginMeta, getUserById, setPluginConfig, getAllUserOptions, deleteUserOption } from "../lib/db";
 import { AUTO_VIEWER_CAD_FONTS } from "../lib/autoviewer-fonts";
@@ -782,19 +784,6 @@ export function s3ConfigOf(source: SourceRef): IoClient | null {
   return ioClientOf(source);
 }
 
-export function fileStreamResponse(c: any, obj: any, name: string) {
-  const headers = new Headers();
-  headers.set("Content-Type", getFileMimeType(name));
-  headers.set("Content-Disposition", `inline; filename="${encodeURIComponent(name)}"`);
-  headers.set("Cache-Control", "public, max-age=3600");
-  // 插件前端(Photopea 等)部署在 static 域 iframe, 跨域读取文件流需要 CORS
-  headers.set("Access-Control-Allow-Origin", "*");
-  headers.set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
-  headers.set("Access-Control-Allow-Headers", "*");
-  if (obj.writeHttpMetadata) obj.writeHttpMetadata(headers);
-  return new Response(obj.body, { headers });
-}
-
 export async function sourceAuthOf(env: Env, user: AuthUser, source: SourceRef): Promise<number> {
   if (source.type === "group") return getGroupAuthValue(env, user, source.targetID);
   return getPersonalAuthValue();
@@ -830,7 +819,7 @@ export async function streamFileByToken(c: any, params: Record<string, any>): Pr
   if (!obj) return c.json({ code: false, data: "Not found" });
 
   const name = String(params.name || path.split("/").filter(Boolean).pop() || "file");
-  return fileStreamResponse(c, obj, name);
+  return fileStreamResponse(c, obj, name, "inline", false, true);
 }
 
 export async function fileViewLinkOut(c: any, rawPath: string, user: AuthUser, name?: string): Promise<string> {

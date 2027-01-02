@@ -47,6 +47,8 @@ import {
 import { parseAuthTo, getShareToList, replaceShareTo, removeShareToByShareIds } from "../lib/share-to";
 import { sendCheckAuth, sendShareSiteAppend } from "../routes/shareout-api";
 import { reqParams } from "../lib/http";
+import { decodeBase64, listAllKeys } from "../lib/explorer-fs";
+export { decodeBase64, listAllKeys };
 import { L, authCheck, buildManageShareInfo, buildSharePageData, checkSetAuthAllow, decodeSharePassword, extractShareID, initShare, joinShareRealPath, maskName, myShareList, parseDataArr, parseShareID, parseShareLinkRel, resolveShareSourceForUser, shareCanEdit, shareError, shareFileGetZipInner, shareFileOutHandler, shareFolderStats, shareHeadOf, shareItemInfo, shareJoinRel, shareKeyOf, shareLinkPathInfo, shareListDir, shareRangeRead, shareReadBytes, shareStorageKey, shareStreamBytes, shareTargetMake, shareUnzipListHandler, shareUserInfo, shareZipList, shareZipObject, tipsHtml, toRealPath } from "./share-core";
 import type { AppContext, InitResult, Vars } from "./share-core";
 
@@ -817,12 +819,6 @@ export async function listShareItemDir(
   }
 }
 
-export function decodeBase64(s: string): string {
-  const binary = atob(s);
-  const bytes = Uint8Array.from(binary, (ch) => ch.charCodeAt(0));
-  return new TextDecoder().decode(bytes);
-}
-
 export async function mergeChunks(bucket: R2Bucket, keys: string[], size: number, key: string, metadata: R2PutOptions): Promise<void> {
   const fixed = new FixedLengthStream(size);
   const writePromise = (async () => {
@@ -856,17 +852,6 @@ export async function mergeChunks(bucket: R2Bucket, keys: string[], size: number
     throw err;
   }
   await writePromise;
-}
-
-export async function listAllKeys(bucket: R2Bucket, prefix: string): Promise<string[]> {
-  const keys: string[] = [];
-  let cursor: string | undefined;
-  do {
-    const listed = await bucket.list({ prefix, cursor });
-    for (const o of listed.objects) keys.push(o.key);
-    cursor = listed.truncated ? listed.cursor : undefined;
-  } while (cursor);
-  return keys;
 }
 
 export async function deleteR2Directory(bucket: R2Bucket, prefix: string): Promise<void> {
