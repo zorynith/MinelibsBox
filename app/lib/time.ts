@@ -40,3 +40,10 @@ export function toUnixCN(v: string | number | null | undefined): number {
   return Number.isNaN(ms) ? nowSec() : Math.floor(ms / 1000);
 }
 
+
+/** ISO/D1 datetime ("YYYY-MM-DD HH:MM:SS") 转 Unix 秒; 空值/非法返回 0。 */
+export function isoToUnix(iso: string | null | undefined): number {
+  if (!iso) return 0;
+  const t = new Date(iso.replace(" ", "T") + "Z").getTime();
+  return Number.isNaN(t) ? 0 : Math.floor(t / 1000);
+}
