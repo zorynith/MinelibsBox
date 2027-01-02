@@ -12,16 +12,16 @@ import { ioClientOf } from "../lib/io";
 import { resolveFileSource, pathSourceID } from "../lib/source";
 import { invalidateAllSpaceUsage, invalidateSpaceUsageByBase } from "../lib/explorer-space";
 import { allParams } from "../lib/http";
+import { readRecycleList, writeRecycleList } from "../lib/explorer-recycle";
 import type { Vars } from "../lib/types";
 import {
   clearEmptyFiles,
   clearErrorFile,
   clearRecycleForUser,
   deleteVPath,
-  fileExists,
+  sourceFileExists,
   findPathsBySourceIDs,
   listFileNotExists,
-  readRecycleList,
   recycleEntryTime,
   recycleThreshold,
   removeRecycleEntries,
@@ -31,7 +31,6 @@ import {
   storageBases,
   usersById,
   validateRepairPath,
-  writeRecycleList,
   type RepairUser,
 } from "../lib/repair";
 
@@ -196,7 +195,7 @@ repairApi.all("/repair/clearMyRecycle", async (c) => {
   lines.push("开始加载任务...", "任务加载完成。", `开始删除文件，共有：${targets.length}`);
   await removeRecycleEntries(c.env, current, targets);
   for (const vpath of targets) delete list[vpath];
-  await writeRecycleList(c.env.DB, current.id, list);
+  await writeRecycleList(c.env.DB, current.id, list, false);
   lines.push("文件删除完成。", "开始更新目录空间占用...", "开始更新个人空间占用...", "执行完成！");
   return echo(c, lines);
 });
@@ -229,7 +228,7 @@ repairApi.all("/repair/clearUserRecycleNow", async (c) => {
   }
   lines.push("正在删除，请耐心等待...");
   await removeRecycleEntries(c.env, user, keys);
-  await writeRecycleList(c.env.DB, user.id, {});
+  await writeRecycleList(c.env.DB, user.id, {}, false);
   lines.push(`删除完成，共删除文件/夹：${keys.length}个。`);
   return echo(c, lines);
 });
@@ -426,7 +425,7 @@ repairApi.all("/repair/errData2Recycle", async (c) => {
       entries++;
       if (vpath.endsWith("/")) continue;
       const src = await resolveFileSource(c.env, user as unknown as import("../lib/auth").AuthUser, vpath);
-      if (!src.ok || !(await fileExists(c.env, src.source.baseKey, ioClientOf(src.source), src.relPath))) missing++;
+      if (!src.ok || !(await sourceFileExists(c.env, src.source.baseKey, ioClientOf(src.source), src.relPath))) missing++;
     }
   }
   return echo(c, [

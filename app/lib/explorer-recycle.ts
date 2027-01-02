@@ -25,9 +25,9 @@ export async function readRecycleList(db: D1Database, userId: number): Promise<R
   }
 }
 
-export async function writeRecycleList(db: D1Database, userId: number, list: RecycleMap) {
+export async function writeRecycleList(db: D1Database, userId: number, list: RecycleMap, enforceLimit = true) {
   const json = JSON.stringify(list);
-  if (json.length > 1024 * 1024) throw new Error("explorer.recycleClearForce");
+  if (enforceLimit && json.length > 1024 * 1024) throw new Error("explorer.recycleClearForce");
   await setUserOption(db, userId, "recycleList", json, "recycle");
 }
 

@@ -29,7 +29,7 @@ import { htmlEscape as htmlEscapeDirect, replaceAll as replaceAllDirect } from "
 import { renderPdfjs as renderPdfjsDirect } from "../../app/lib/plugin-doc-viewers";
 import { renderOnlyOffice as renderOnlyOfficeDirect } from "../../app/lib/plugin-office";
 import { renderKodApp as renderKodAppDirect } from "../../app/lib/plugin-apps";
-import { ok as httpOk, fail as httpFail } from "../../app/lib/http";
+import { ok as httpOk, fail as httpFail, okI18n, failI18n } from "../../app/lib/http";
 import { ok as adminOk, fail as adminFail } from "../../app/lib/admin-http";
 
 test("plugin-core keeps re-exported symbols identical to split modules", () => {
@@ -84,4 +84,7 @@ test("shared ok/fail helpers keep the same response envelope", () => {
   assert.deepEqual(httpFail({ a: 1 }), { code: false, data: { a: 1 } });
   assert.deepEqual(adminOk({ a: 1 }, { b: 2 }), httpOk({ a: 1 }, { b: 2 }));
   assert.deepEqual(adminFail({ a: 1 }), httpFail({ a: 1 }));
+  assert.deepEqual(okI18n("explorer.success"), { code: true, data: "操作成功" });
+  assert.deepEqual(okI18n("explorer.success", "i", { more: 1 }), { code: true, data: "操作成功", info: "i", infoMore: { more: 1 } });
+  assert.deepEqual(failI18n("common.invalidParam", 2, "i"), { code: 2, data: "无效的参数", info: "i" });
 });

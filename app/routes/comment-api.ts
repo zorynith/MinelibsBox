@@ -18,7 +18,7 @@ import { Hono } from "hono";
 import { authRequired, isAdmin } from "../lib/auth";
 import { getShareById } from "../lib/share";
 import { htmlOnlyImage } from "../lib/html-filter";
-import { parseBody } from "../lib/http";
+import { parseBody, ok, fail } from "../lib/http";
 import type { Vars } from "../lib/types";
 
 const commentApi = new Hono<{ Bindings: Env; Variables: Vars }>();
@@ -27,18 +27,6 @@ const TYPE_SOURCE = 1;
 const TYPE_SHARE = 2;
 
 // ============ helpers ============
-
-function ok(data: any = "", info?: any) {
-  const res: any = { code: true, data };
-  if (info !== undefined) res.info = info;
-  return res;
-}
-
-function fail(data: string = "explorer.error", code: boolean = false, info?: any) {
-  const res: any = { code, data };
-  if (info !== undefined) res.info = info;
-  return res;
-}
 
 function nowSec(): number {
   return Math.floor(Date.now() / 1000);

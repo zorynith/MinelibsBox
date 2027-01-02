@@ -11,7 +11,6 @@ import {
   checkMsgCode, storeMsgCode, checkMsgFreq, checkInputFormat, buildUserInfo, buildLoginList, getSelfSessionSign,
 } from "../lib/user-system";
 import { getUserFileKey, getFileMimeType } from "../lib/r2";
-import { t } from "../lib/i18n";
 import { userDefaultInit } from "../lib/user-init";
 import { loadPluginPackage, loadPluginLang } from "../lib/plugins";
 import { listViewSave } from "../lib/list-view";
@@ -19,25 +18,12 @@ import { detectLang } from "../lib/i18n-lang";
 import { sendEmail, sendSms } from "./msg-api";
 import { handleUserNotice } from "../lib/user-notice";
 import { passwordError } from "../lib/user-check";
-import { parseBody } from "../lib/http";
+import { parseBody, okI18n as ok, failI18n as fail } from "../lib/http";
 import type { Vars } from "../lib/types";
 
 const accountApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 
 // ============ shared helpers ============
-
-function ok(data: any = "", info?: any, infoMore?: any) {
-  const res: any = { code: true, data: typeof data === "string" ? t(data) : data };
-  if (info !== undefined) res.info = info;
-  if (infoMore !== undefined) res.infoMore = infoMore;
-  return res;
-}
-
-function fail(data: any = "explorer.error", code: boolean | number = false, info?: any) {
-  const res: any = { code, data: typeof data === "string" ? t(data) : data };
-  if (info !== undefined) res.info = info;
-  return res;
-}
 
 async function getRegistConfig(db: D1Database) {
   const row = await db.prepare("SELECT value FROM settings WHERE key = 'regist'").first<{ value: string }>();

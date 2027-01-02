@@ -6,17 +6,10 @@
  */
 import type { Context } from "hono";
 import type { AuthUser } from "./auth";
-import { t } from "./i18n";
+import { okI18n as ok, failI18n as fail } from "./http";
 import type { Vars } from "./types";
 
 type NoticeContext = Context<{ Bindings: Env; Variables: Vars }>;
-
-function ok(data: any) {
-  return { code: true, data: typeof data === "string" ? t(data) : data };
-}
-function fail(data: any) {
-  return { code: false, data: typeof data === "string" ? t(data) : data };
-}
 
 export function noticeAuthCheck(user: AuthUser, auth: string): boolean {
   if (user.role === "admin" || user.role === "root") return true;

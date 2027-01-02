@@ -2,12 +2,13 @@
  * Admin 异常数据修复核心逻辑 (存储枚举、回收站/分享/文件修复辅助)。
  * 路由层 repair-api.ts 仅保留鉴权、HTTP 输出与路由分发。
  */
-import { getIoSourceList, getUserOption, setUserOption } from "./db";
+import { getIoSourceList } from "./db";
 import { deleteDirectory, keyFromBase } from "./r2";
 import { ioClientOf, type IoClient } from "./io";
 import { resolveFileSource, pathSourceID, type SourceRef } from "./source";
 import { resolveShareSource } from "./share";
 import type { AuthUser } from "./auth";
+import { readRecycleList, writeRecycleList } from "./explorer-recycle";
 
 export type RepairUser = { id: number; username: string; role: string };
 
@@ -143,7 +144,7 @@ export async function deleteVPath(env: Env, baseKey: string, io: IoClient | null
 }
 
 /** 文件实体是否存在 (只判断文件, 目录由调用方决定是否跳过)。 */
-export async function fileExists(env: Env, baseKey: string, io: IoClient | null, relPath: string): Promise<boolean> {
+export async function sourceFileExists(env: Env, baseKey: string, io: IoClient | null, relPath: string): Promise<boolean> {
   const key = keyFromBase(baseKey, relPath);
   if (io) return !!(await io.head(key).catch(() => null));
   return !!(await env.FILES.head(key).catch(() => null));
@@ -226,23 +227,6 @@ export async function resetSourceHistory(env: Env, bases: BaseRef[], pathPrefix?
 
 // ============ 回收站 ============
 
-export type RecycleMap = Record<string, string>;
-
-export async function readRecycleList(db: D1Database, userId: number): Promise<RecycleMap> {
-  const raw = await getUserOption(db, userId, "recycleList", "recycle");
-  if (!raw) return {};
-  try {
-    const obj = JSON.parse(raw);
-    return obj && typeof obj === "object" ? (obj as RecycleMap) : {};
-  } catch {
-    return {};
-  }
-}
-
-export async function writeRecycleList(db: D1Database, userId: number, list: RecycleMap) {
-  await setUserOption(db, userId, "recycleList", JSON.stringify(list), "recycle");
-}
-
 export async function usersById(env: Env): Promise<Map<number, RepairUser>> {
   const rows = (await env.DB.prepare("SELECT id, username, role FROM users").all()) as unknown as { results: RepairUser[] };
   const map = new Map<number, RepairUser>();
@@ -310,7 +294,7 @@ export async function clearRecycleForUser(env: Env, user: RepairUser, days: numb
 
   const removed = await removeRecycleEntries(env, user, targets);
   for (const vpath of targets) delete list[vpath];
-  await writeRecycleList(env.DB, user.id, list);
+  await writeRecycleList(env.DB, user.id, list, false);
   return removed;
 }
 
@@ -414,11 +398,11 @@ export async function clearErrorFile(env: Env, bases: BaseRef[], pathPrefix?: st
       if (pathPrefix && !(vpath === pathPrefix || vpath.startsWith(pathPrefix.endsWith("/") ? pathPrefix : pathPrefix + "/"))) continue;
       if (vpath.endsWith("/")) continue;
       const src = await resolveFileSource(env, user as unknown as AuthUser, vpath);
-      if (!src.ok || !(await fileExists(env, src.source.baseKey, ioClientOf(src.source), src.relPath))) missing.push(vpath);
+      if (!src.ok || !(await sourceFileExists(env, src.source.baseKey, ioClientOf(src.source), src.relPath))) missing.push(vpath);
     }
     if (missing.length) {
       for (const vpath of missing) delete list[vpath];
-      await writeRecycleList(env.DB, user.id, list);
+      await writeRecycleList(env.DB, user.id, list, false);
       recycle += missing.length;
     }
   }

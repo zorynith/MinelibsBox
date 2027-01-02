@@ -4,7 +4,7 @@ import { setTimeout as delay } from "node:timers/promises";
 
 const port = process.env.E2E_PORT || "8811";
 const base = `http://127.0.0.1:${port}`;
-const scripts = ["smoke_full.py", "edge_case.py", "plugin_smoke.py"];
+const scripts = ["smoke_full.py", "edge_case.py", "plugin_smoke.py", "adminer_repair.py"];
 
 function run(cmd, args, opts = {}) {
   return new Promise((resolve) => {

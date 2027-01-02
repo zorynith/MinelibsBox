@@ -8,6 +8,7 @@
  * comment-api / user-account-api 有附加的 code/infoMore 参数、adminer 的 fail 直接返回
  * Response, 语义不同保持原样。
  */
+import { t } from "./i18n";
 
 /** 成功响应: { code: true, data, info? } */
 export function ok(data: any, info?: any) {
@@ -19,6 +20,21 @@ export function ok(data: any, info?: any) {
 /** 失败响应: { code: false, data } */
 export function fail(data: any) {
   return { code: false, data };
+}
+
+/** 带 i18n 翻译的成功响应 (语义同 001 show_json, 支持 infoMore)。 */
+export function okI18n(data: any, info?: any, infoMore?: any) {
+  const res: any = { code: true, data: typeof data === "string" ? t(data) : data };
+  if (info !== undefined) res.info = info;
+  if (infoMore !== undefined) res.infoMore = infoMore;
+  return res;
+}
+
+/** 带 i18n 翻译的失败响应, 支持自定义 code/info。 */
+export function failI18n(data: any, code: boolean | number = false, info?: any) {
+  const res: any = { code, data: typeof data === "string" ? t(data) : data };
+  if (info !== undefined) res.info = info;
+  return res;
 }
 
 /** 读取表单/ multipart body, 非字符串值按空字符串处理。 */
