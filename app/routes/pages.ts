@@ -38,7 +38,7 @@ async function serveIndex(c: Context<{ Bindings: Env }>) {
   // Static files are hosted on GitHub Pages (STATIC_HOST) in production;
   // without STATIC_HOST we fall back to "/" (ASSETS binding serves ./static at root).
   const staticPath = getStaticHost(c);
-  const version = "mb21";
+  const version = "mb22";
 
   // 真实用户数（授权卡「已用用户数」）
   let userCount = 0;
@@ -412,6 +412,7 @@ async function serveIndex(c: Context<{ Bindings: Env }>) {
        不会被父容器的圆角裁掉，需要 overflow:hidden），与 movie-player-dialog 的处理方式一致。 */
     .artDialog.flashPlayer-dialog.dialog-simple .aui-outer{border-radius:12px;overflow:hidden;background:#000}
     .artDialog.flashPlayer-dialog .aui-content{border-radius:12px;overflow:hidden}
+    .app-wap-small .artDialog.flashPlayer-dialog:not(.dialog-min-size) .aui-content{border-radius:12px 12px 0 0}
 
     /* 移动端 dialog-simple 弹窗(flashPlayer、轻应用 iframe 等)右上角按钮对齐:
        style/dist/main.css 在 .app-wap-small 下把 .aui-min/.aui-close 统一成 36px 高,

@@ -84,3 +84,35 @@ body .x-item-icon.x-log{background-image:url("../../images/file_icon/icon_file/l
 .dplayer-dialog .Dplayer,
 .dplayer-dialog .Dplayer .dplayer-video-wrap,
 .dialog-simple.movie-player-dialog .jPlayer-movie{overflow:hidden !important}
+
+/* 手机端所有未最小化窗口底部两角取消圆角（仅手机端；最小化胶囊保持四角圆角） */
+.app-wap-small .artDialog:not(.dialog-min-size) .aui-outer,
+.app-wap-small .dialog-form.dialog-no-title:not(.dialog-min-size) .aui-outer,
+.app-wap-small .dialog-simple:not(.dialog-min-size) .aui-outer{
+  border-bottom-left-radius:0 !important;
+  border-bottom-right-radius:0 !important;
+}
+.app-wap-small .dialog-copyright.artDialog.dialog-simple:not(.dialog-min-size) .aui-outer .dialog-copyright-content,
+.app-wap-small .check-version-dialog.artDialog.dialog-simple:not(.dialog-min-size) .aui-outer .aui-content{
+  border-bottom-left-radius:0 !important;
+  border-bottom-right-radius:0 !important;
+}
+.app-wap-small .artDialog.dialog-simple.dplayer-dialog:not(.dialog-min-size) .aui-outer .aui-title,
+.app-wap-small .artDialog.dialog-simple.movie-player-dialog:not(.dialog-min-size) .aui-outer .aui-title,
+.app-wap-small .artDialog.dialog-simple.music-player-dialog:not(.dialog-min-size) .aui-outer .aui-title{
+  clip-path:inset(0 round 12px 12px 0 0);
+}
+.app-wap-small .dplayer-dialog:not(.dialog-min-size) .Dplayer,
+.app-wap-small .dplayer-dialog:not(.dialog-min-size) .Dplayer .dplayer-video-wrap,
+.app-wap-small .dplayer-dialog:not(.dialog-min-size) .Dplayer .dplayer-video-wrap video,
+.app-wap-small .dplayer-dialog:not(.dialog-min-size) .Dplayer video,
+.app-wap-small .dialog-simple.movie-player-dialog:not(.dialog-min-size) .jPlayer-movie,
+.app-wap-small .dialog-simple.movie-player-dialog:not(.dialog-min-size) .jPlayer-movie .playerScreen,
+.app-wap-small .dialog-simple.movie-player-dialog:not(.dialog-min-size) .jPlayer-movie .jPlayer-container,
+.app-wap-small .dialog-simple.movie-player-dialog:not(.dialog-min-size) .jPlayer-movie video,
+.app-wap-small .dialog-simple.music-player-dialog:not(.dialog-min-size) .jPlayer-music,
+.app-wap-small .dialog-simple.music-player-dialog:not(.dialog-min-size) .jPlayer-music .player-bg{
+  border-bottom-left-radius:0 !important;
+  border-bottom-right-radius:0 !important;
+  clip-path:inset(0 round 12px 12px 0 0);
+}
