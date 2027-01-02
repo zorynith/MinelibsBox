@@ -187,7 +187,7 @@ tagGroupApi.all("/userShareTarget/get", authRequired, async (c) => {
   for (const key of Object.keys(saveData)) {
     const value = saveData[key];
     value.nodeAddClass = "node-share-item-store";
-    value.icon = '<i class="font-icon ri-team-fill"></i>';
+    value.icon = "<i class=\"font-icon ri-team-fill\"></i>";
     result.push(value);
   }
   return c.json({ code: true, data: result });
@@ -217,7 +217,7 @@ tagGroupApi.all("/userShareTarget/save", authRequired, async (c) => {
   for (const key of Object.keys(saveData)) {
     const value = saveData[key];
     value.nodeAddClass = "node-share-item-store";
-    value.icon = '<i class="font-icon ri-team-fill"></i>';
+    value.icon = "<i class=\"font-icon ri-team-fill\"></i>";
     result.push(value);
   }
   return c.json({ code: true, data: result });

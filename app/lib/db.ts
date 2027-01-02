@@ -33,7 +33,7 @@ export async function initDatabase(db: D1Database): Promise<void> {
     ["display", "display INTEGER NOT NULL DEFAULT 1"],
     ["sort", "sort INTEGER NOT NULL DEFAULT 0"],
     ["administrator", "administrator INTEGER NOT NULL DEFAULT 0"],
-    ["system", '"system" INTEGER NOT NULL DEFAULT 0'],
+    ["system", "\"system\" INTEGER NOT NULL DEFAULT 0"],
     ["auth", "auth TEXT NOT NULL DEFAULT ''"],
   ]);
   await ensureColumns("user_groups", [

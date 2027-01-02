@@ -72,7 +72,7 @@ test("share link and item path parsing", () => {
 
 test("share misc helpers", () => {
   assert.deepEqual(parseJsonArray([1, 2]), [1, 2]);
-  assert.deepEqual(parseJsonArray('["a"]'), ["a"]);
+  assert.deepEqual(parseJsonArray("[\"a\"]"), ["a"]);
   assert.deepEqual(parseJsonArray("{}"), []);
   assert.deepEqual(parseJsonArray("bad"), []);
   assert.deepEqual(parseJsonArray(null), []);

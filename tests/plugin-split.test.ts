@@ -72,7 +72,7 @@ test("plugin office helpers", () => {
 });
 
 test("plugin epub and base64 helpers", () => {
-  assert.equal(epubAttr('<item id="c1" href="a.xhtml"/>', "href"), "a.xhtml");
+  assert.equal(epubAttr("<item id=\"c1\" href=\"a.xhtml\"/>", "href"), "a.xhtml");
   assert.equal(epubAttr("<item/>", "href"), "");
   assert.equal(epubJoinPath("OEBPS/Text", "../Images/a.png"), "OEBPS/Images/a.png");
   assert.equal(b64urlText("a+b/c"), "YStiL2M");

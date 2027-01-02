@@ -51,7 +51,7 @@ export async function handleUserNotice(
     // 单条详情: 前端点开公告调用 action=get&id=x, 期望返回含 content 的单条对象
     if (id) {
       const rec = await c.env.DB.prepare(
-        'SELECT id, noticeID, name, content, time, type, level, status, "delete" FROM user_notice WHERE id = ? AND userID = ?'
+        "SELECT id, noticeID, name, content, time, type, level, status, \"delete\" FROM user_notice WHERE id = ? AND userID = ?"
       )
         .bind(id, user.id)
         .first<Record<string, unknown>>();
@@ -118,15 +118,15 @@ export async function handleUserNotice(
 
   if (action === "edit") {
     if (!id) return c.json(fail("explorer.share.errorParam"));
-    await c.env.DB.prepare('UPDATE user_notice SET status = 1 WHERE id = ? AND userID = ?').bind(id, user.id).run();
+    await c.env.DB.prepare("UPDATE user_notice SET status = 1 WHERE id = ? AND userID = ?").bind(id, user.id).run();
     return c.json(ok("explorer.success"));
   }
 
   if (action === "remove") {
     if (id) {
-      await c.env.DB.prepare('UPDATE user_notice SET "delete" = 1 WHERE id = ? AND userID = ?').bind(id, user.id).run();
+      await c.env.DB.prepare("UPDATE user_notice SET \"delete\" = 1 WHERE id = ? AND userID = ?").bind(id, user.id).run();
     } else {
-      await c.env.DB.prepare('UPDATE user_notice SET "delete" = 1 WHERE userID = ?').bind(user.id).run();
+      await c.env.DB.prepare("UPDATE user_notice SET \"delete\" = 1 WHERE userID = ?").bind(user.id).run();
     }
     return c.json(ok("explorer.success"));
   }

@@ -29,11 +29,11 @@ export function parseLooseJson(raw: string): Record<string, any> {
         i += 2;
         continue;
       }
-      if (ch === '"') inStr = false;
+      if (ch === "\"") inStr = false;
       i++;
       continue;
     }
-    if (ch === '"') {
+    if (ch === "\"") {
       inStr = true;
       out += ch;
       i++;

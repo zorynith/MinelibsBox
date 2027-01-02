@@ -702,9 +702,9 @@ userApi.get("/view/options", async (c) => {
         wallpageLogin: "2,3,6,8,9,11,12,16,17",
         emailType: "0", email: "",
         sourceSecret: "0", sourceSecretSetUser: "", sourceSecretMaxID: "0",
-        sourceSecretList: '[{"id":"","title":"A-绝密","style":"#E64A19","auth":""},{"id":"","title":"B-机密","style":"#FF5722","auth":""},{"id":"","title":"C-秘密","style":"#E57754","auth":""}]',
+        sourceSecretList: "[{\"id\":\"\",\"title\":\"A-绝密\",\"style\":\"#E64A19\",\"auth\":\"\"},{\"id\":\"\",\"title\":\"B-机密\",\"style\":\"#FF5722\",\"auth\":\"\"},{\"id\":\"\",\"title\":\"C-秘密\",\"style\":\"#E57754\",\"auth\":\"\"}]",
         loginConfig: { loginWith: [], allowPhone: "1", openRegist: "0" },
-        regist: { openRegist: "0", checkRegist: "0", sizeMax: "0", roleID: "", groupInfo: '{"1":""}', allowPhone: "1" },
+        regist: { openRegist: "0", checkRegist: "0", sizeMax: "0", roleID: "", groupInfo: "{\"1\":\"\"}", allowPhone: "1" },
         allowNickNameRpt: false,
         menu: [
           { name: "desktop", type: "system", url: "desktop", target: "_self", use: "1" },

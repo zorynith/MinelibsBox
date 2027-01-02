@@ -102,7 +102,7 @@ function envList(lng: (k: string) => string) {
     allow_url_fopen: { title: "ALLOW_URL_FOPEN " + lng("common.extend"), text: lng("admin.install.mustOpen") },
     php_bit: {
       title: "PHP " + lng("common.sysVersion"),
-      text: lng("admin.install.phpBitTips") + '<br/><span class="bit-desc">(' + lng("admin.install.phpBitDesc") + ")</span>",
+      text: lng("admin.install.phpBitTips") + "<br/><span class=\"bit-desc\">(" + lng("admin.install.phpBitDesc") + ")</span>",
     },
     iconv: { title: "ICONV " + lng("common.extend"), text: lng("admin.install.suggestOpen") },
     mb_string: { title: "MB_STRING " + lng("common.extend"), text: lng("admin.install.suggestOpen") },
@@ -150,7 +150,7 @@ export async function renderInstallPage(c: Context<{ Bindings: Env }>): Promise<
     envItems += `<p class="${key}"><span class="w30 row-title">${opt.title}</span><span class="w20 row-value"></span><span class="w40 row-desc">${opt.text}</span><span class="w10 row-state"><i class="icon icon-loading"></i></span><span class="clear"></span></p>`;
   }
 
-  const jumpHtml = `${lng("explorer.jumpAfterWhile").replace("%s", '<em class="delay">5</em>')}`.replace("<a href='%s'>", "<a href='./'>");
+  const jumpHtml = `${lng("explorer.jumpAfterWhile").replace("%s", "<em class=\"delay\">5</em>")}`.replace("<a href='%s'>", "<a href='./'>");
 
   return c.html(`<!DOCTYPE html>
 <html>

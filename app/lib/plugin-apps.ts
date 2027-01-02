@@ -431,28 +431,28 @@ export async function bishengSaveHandler(c: any): Promise<Response> {
   const rawPath = c.req.query("path") || "";
   const api = c.req.query("api") || "";
   const user = c.get("currentUser") as AuthUser | undefined;
-  if (!user || !rawPath || !api) return c.text('{"error":0}', 200, { "Content-Type": "application/json" });
+  if (!user || !rawPath || !api) return c.text("{\"error\":0}", 200, { "Content-Type": "application/json" });
 
   let data: any = null;
   try {
     data = await c.req.json();
   } catch {
-    return c.text('{"error":0}', 200, { "Content-Type": "application/json" });
+    return c.text("{\"error\":0}", 200, { "Content-Type": "application/json" });
   }
   if (!data || !data.data || data.data.unchanged || !data.data.docURL) {
-    return c.text('{"error":0}', 200, { "Content-Type": "application/json" });
+    return c.text("{\"error\":0}", 200, { "Content-Type": "application/json" });
   }
 
   const src = await resolveFileSource(c.env, user, rawPath);
-  if (!src.ok) return c.text('{"error":0}', 200, { "Content-Type": "application/json" });
+  if (!src.ok) return c.text("{\"error\":0}", 200, { "Content-Type": "application/json" });
   if (!hasAuth(await sourceAuthOf(c.env, user, src.source), AUTH_EDIT)) {
-    return c.text('{"error":0}', 200, { "Content-Type": "application/json" });
+    return c.text("{\"error\":0}", 200, { "Content-Type": "application/json" });
   }
 
   const content = await fetch(api + data.data.docURL)
     .then((r) => (r.ok ? r.arrayBuffer() : null))
     .catch(() => null);
-  if (content === null) return c.text('{"error":0}', 200, { "Content-Type": "application/json" });
+  if (content === null) return c.text("{\"error\":0}", 200, { "Content-Type": "application/json" });
 
   const key = keyFromBase(src.source.baseKey, src.relPath);
   const s3 = s3ConfigOf(src.source);
@@ -461,5 +461,5 @@ export async function bishengSaveHandler(c: any): Promise<Response> {
   } else {
     await c.env.FILES.put(key, content).catch(() => {});
   }
-  return c.text('{"error":0}', 200, { "Content-Type": "application/json" });
+  return c.text("{\"error\":0}", 200, { "Content-Type": "application/json" });
 }

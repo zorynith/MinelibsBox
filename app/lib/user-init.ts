@@ -31,7 +31,7 @@ export const DEFAULT_USER_OPTIONS: Record<string, string> = {
   fileIconSizeDesktop: "70",
   fileIconSizePhoto: "120",
   photoConfig: "",
-  resizeConfig: '{"filename":250,"filetype":80,"filesize":80,"filetime":215,"editorTreeWidth":220,"explorerTreeWidth":220}',
+  resizeConfig: "{\"filename\":250,\"filetype\":80,\"filesize\":80,\"filetime\":215,\"editorTreeWidth\":220,\"explorerTreeWidth\":220}",
   imageThumb: "1",
   fileSelect: "1",
   displayHideFile: "0",

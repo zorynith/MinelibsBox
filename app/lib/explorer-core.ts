@@ -353,7 +353,7 @@ export async function listGroupSelf(env: Env, user: Vars["currentUser"], thisPat
 }
 
 export function pathAllowCheckName(name: string): string | null {
-  const notAllow = ["/", "\\", ":", "*", "?", '"', "<", ">", "|"];
+  const notAllow = ["/", "\\", ":", "*", "?", "\"", "<", ">", "|"];
   const trimmed = (name || "").trim();
   if (!trimmed) return null;
   let check = "";

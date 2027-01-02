@@ -43,7 +43,7 @@ async function adminerDebugOn(c: any): Promise<boolean> {
 
 /** SQLite 标识符引用(双引号, 内部双引号翻倍)。 */
 function qi(name: string): string {
-  return '"' + String(name).replace(/"/g, '""') + '"';
+  return "\"" + String(name).replace(/"/g, "\"\"") + "\"";
 }
 
 /** JS 值 -> D1 可绑定值。 */
@@ -143,8 +143,8 @@ function splitStatements(sql: string): string[] {
     }
     if (inDouble) {
       cur += ch;
-      if (ch === '"') {
-        if (next === '"') {
+      if (ch === "\"") {
+        if (next === "\"") {
           cur += next;
           i += 2;
           continue;
@@ -191,7 +191,7 @@ function splitStatements(sql: string): string[] {
       i++;
       continue;
     }
-    if (ch === '"') {
+    if (ch === "\"") {
       inDouble = true;
       cur += ch;
       i++;
@@ -491,9 +491,9 @@ function delimitedCell(v: any, sep: string): string {
   else if (typeof v === "object") s = JSON.stringify(v);
   else s = String(v);
   if (sep === "\t") {
-    if (/[\t\n\r"]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    if (/[\t\n\r"]/.test(s)) s = "\"" + s.replace(/"/g, "\"\"") + "\"";
   } else if (/[",\n\r]/.test(s)) {
-    s = '"' + s.replace(/"/g, '""') + '"';
+    s = "\"" + s.replace(/"/g, "\"\"") + "\"";
   }
   return s;
 }
@@ -571,13 +571,13 @@ async function adminerExport(c: any): Promise<Response> {
   } else if (format === "xml") {
     ext = "xml";
     contentType = "application/xml; charset=utf-8";
-    const out: string[] = ['<?xml version="1.0" encoding="utf-8"?>', "<database>"];
+    const out: string[] = ["<?xml version=\"1.0\" encoding=\"utf-8\"?>", "<database>"];
     for (const t of tables) {
       const { columns, rows } = await readRows(String(t.name));
-      out.push('  <table name="' + xmlEscape(t.name) + '">');
+      out.push("  <table name=\"" + xmlEscape(t.name) + "\">");
       for (const row of rows) {
         out.push("    <row>");
-        for (const col of columns) out.push('      <col name="' + xmlEscape(col) + '">' + xmlEscape(row[col]) + "</col>");
+        for (const col of columns) out.push("      <col name=\"" + xmlEscape(col) + "\">" + xmlEscape(row[col]) + "</col>");
         out.push("    </row>");
       }
       out.push("  </table>");
@@ -653,9 +653,9 @@ function parseCsv(text: string, sep: string): string[][] {
   while (i < n) {
     const ch = text[i];
     if (inQuotes) {
-      if (ch === '"') {
-        if (text[i + 1] === '"') {
-          cell += '"';
+      if (ch === "\"") {
+        if (text[i + 1] === "\"") {
+          cell += "\"";
           i += 2;
           continue;
         }
@@ -667,7 +667,7 @@ function parseCsv(text: string, sep: string): string[][] {
       i++;
       continue;
     }
-    if (ch === '"') {
+    if (ch === "\"") {
       inQuotes = true;
       i++;
       continue;

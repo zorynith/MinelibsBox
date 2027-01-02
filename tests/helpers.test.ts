@@ -42,7 +42,7 @@ test("sha256Hex supports strings and byte views", async () => {
 
 test("parseDataArr accepts JSON arrays, strings, objects and rejects garbage", () => {
   assert.deepEqual(
-    parseDataArr('["a",{"path":"/b","name":"b","type":"file"},{"name":"no-path"},null]'),
+    parseDataArr("[\"a\",{\"path\":\"/b\",\"name\":\"b\",\"type\":\"file\"},{\"name\":\"no-path\"},null]"),
     [{ path: "a" }, { path: "/b", name: "b", type: "file" }]
   );
   assert.deepEqual(parseDataArr("{bad json"), []);
@@ -56,7 +56,7 @@ test("jsEscape escapes quotes, backslashes and newlines", () => {
 });
 
 test("parseGroupInfo returns plain objects only", () => {
-  assert.deepEqual(parseGroupInfo('{"1":3}'), { "1": 3 });
+  assert.deepEqual(parseGroupInfo("{\"1\":3}"), { "1": 3 });
   assert.deepEqual(parseGroupInfo("[1,2]"), {});
   assert.deepEqual(parseGroupInfo("bad"), {});
   assert.deepEqual(parseGroupInfo(null), {});
@@ -128,7 +128,7 @@ test("fileStreamResponse preserves explorer download and plugin CORS behavior", 
 
   const res = fileStreamResponse({ req: { method: "GET" } }, obj, "a.txt", "attachment", true);
   assert.equal(res.headers.get("Content-Type"), "text/plain; charset=utf-8");
-  assert.equal(res.headers.get("Content-Disposition"), 'attachment; filename="a.txt"');
+  assert.equal(res.headers.get("Content-Disposition"), "attachment; filename=\"a.txt\"");
   assert.equal(res.headers.get("Accept-Ranges"), "bytes");
   assert.equal(res.headers.get("Content-Length"), "5");
   assert.equal(res.headers.get("Cache-Control"), "no-store");

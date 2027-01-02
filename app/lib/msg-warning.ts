@@ -26,7 +26,7 @@ const EVNT_KEY = "ntcEvntList";
 const TYPE_KEY = "ntcTypeList";
 
 export const MSG_WARNING_TASK_EVENT = "msgWarningPlugin.autoTask";
-const MSG_WARNING_TASK_TIME = '{"type":"minute","month":"1","week":"1","day":"08:00","minute":"1"}';
+const MSG_WARNING_TASK_TIME = "{\"type\":\"minute\",\"month\":\"1\",\"week\":\"1\",\"day\":\"08:00\",\"minute\":\"1\"}";
 
 // ---------- 静态默认值 (001 lib/data/ntc.evnt.php, 去掉暂未启用的 devChange/svrFileSysErr/sysStoreDefErr) ----------
 
@@ -71,21 +71,21 @@ const NTC_EVNT_LIST: EvntDef[] = [
     event: "devHealth", title: "NTC_EVNT_DEV_HEALTH", level: 3, class: "dev",
     desc: "NTC_EVNT_DEV_HEALTH_DESC", message: "msgWarning.dev.devHealth",
     system: 1, status: 1, hardware: true,
-    notice: { method: "ktips,email", target: '{"user":[1]}', cntMaxDay: 1, timeFreq: 60, timeFrom: "00:00", timeTo: "23:59" },
+    notice: { method: "ktips,email", target: "{\"user\":[1]}", cntMaxDay: 1, timeFreq: 60, timeFrom: "00:00", timeTo: "23:59" },
     toAll: 0, taskFreq: 60,
   },
   {
     event: "devDiskErr", title: "NTC_EVNT_DEV_DISK_ERR", level: 4, class: "dev",
     desc: "NTC_EVNT_DEV_DISK_ERR_DESC", message: "msgWarning.dev.devDiskErr",
     system: 1, status: 1, hardware: true,
-    notice: { method: "kwarn,email", target: '{"user":[1]}', cntMaxDay: 0, timeFreq: 60, timeFrom: "00:00", timeTo: "23:59" },
+    notice: { method: "kwarn,email", target: "{\"user\":[1]}", cntMaxDay: 0, timeFreq: 60, timeFrom: "00:00", timeTo: "23:59" },
     toAll: 1, taskFreq: 10,
   },
   {
     event: "devRaidErr", title: "NTC_EVNT_DEV_RAID_ERR", level: 4, class: "dev",
     desc: "NTC_EVNT_DEV_RAID_ERR_DESC", message: "msgWarning.dev.devRaidErr",
     system: 1, status: 1, hardware: true,
-    notice: { method: "kwarn,email", target: '{"user":[1]}', cntMaxDay: 0, timeFreq: 60, timeFrom: "00:00", timeTo: "23:59" },
+    notice: { method: "kwarn,email", target: "{\"user\":[1]}", cntMaxDay: 0, timeFreq: 60, timeFrom: "00:00", timeTo: "23:59" },
     toAll: 1, taskFreq: 10,
   },
   {
@@ -95,7 +95,7 @@ const NTC_EVNT_LIST: EvntDef[] = [
     policy: {
       sizeMin: { type: "number", value: 10, display: "admin.member.spaceSize", titleRight: "GB", require: 1 },
     },
-    notice: { method: "ktips", target: '{"user":[1]}', cntMaxDay: 0, timeFreq: 60, timeFrom: "00:00", timeTo: "23:59" },
+    notice: { method: "ktips", target: "{\"user\":[1]}", cntMaxDay: 0, timeFreq: 60, timeFrom: "00:00", timeTo: "23:59" },
     taskFreq: 5,
   },
   {
@@ -106,7 +106,7 @@ const NTC_EVNT_LIST: EvntDef[] = [
       useRatio: { type: "number", value: 80, display: "msgWarning.evnt.useRatio", titleRight: "&nbsp;%&nbsp;", desc: "msgWarning.evnt.useRatioDesc", require: 1 },
       useTime: { type: "number", value: 10, display: "msgWarning.evnt.useTime", desc: "msgWarning.evnt.useTimeDesc", require: 1 },
     },
-    notice: { method: "ktips", target: '{"user":[1]}', cntMaxDay: 0, timeFreq: 60, timeFrom: "00:00", timeTo: "23:59" },
+    notice: { method: "ktips", target: "{\"user\":[1]}", cntMaxDay: 0, timeFreq: 60, timeFrom: "00:00", timeTo: "23:59" },
     taskFreq: 1,
   },
   {
@@ -117,21 +117,21 @@ const NTC_EVNT_LIST: EvntDef[] = [
       useRatio: { type: "number", value: 80, display: "msgWarning.evnt.useRatio", titleRight: "&nbsp;%&nbsp;", desc: "msgWarning.evnt.useRatioDesc", require: 1 },
       useTime: { type: "number", value: 10, display: "msgWarning.evnt.useTime", desc: "msgWarning.evnt.useTimeDesc", require: 1 },
     },
-    notice: { method: "ktips", target: '{"user":[1]}', cntMaxDay: 0, timeFreq: 60, timeFrom: "00:00", timeTo: "23:59" },
+    notice: { method: "ktips", target: "{\"user\":[1]}", cntMaxDay: 0, timeFreq: 60, timeFrom: "00:00", timeTo: "23:59" },
     taskFreq: 1,
   },
   {
     event: "sysStoreErr", title: "NTC_EVNT_SYS_STORE_ERR", level: 4, class: "sys",
     desc: "NTC_EVNT_SYS_STORE_ERR_DESC", message: "msgWarning.sys.storeErr",
     system: 1, status: 1,
-    notice: { method: "kwarn,email", target: '{"user":[1]}', cntMaxDay: 0, timeFreq: 60, timeFrom: "00:00", timeTo: "23:59" },
+    notice: { method: "kwarn,email", target: "{\"user\":[1]}", cntMaxDay: 0, timeFreq: 60, timeFrom: "00:00", timeTo: "23:59" },
     toAll: 1, taskFreq: 10,
   },
   {
     event: "sysStoreBakErr", title: "NTC_EVNT_SYS_STORE_BAK_ERR", level: 3, class: "sys",
     desc: "NTC_EVNT_SYS_STORE_BAK_ERR_DESC", message: "msgWarning.sys.storeBakErr",
     system: 1, status: 1,
-    notice: { method: "ktips,email", target: '{"user":[1]}', cntMaxDay: 1, timeFreq: 60, timeFrom: "00:00", timeTo: "23:59" },
+    notice: { method: "ktips,email", target: "{\"user\":[1]}", cntMaxDay: 1, timeFreq: 60, timeFrom: "00:00", timeTo: "23:59" },
     taskFreq: 10,
   },
   {
@@ -141,21 +141,21 @@ const NTC_EVNT_LIST: EvntDef[] = [
     policy: {
       sizeMin: { type: "number", value: 10, display: "admin.member.spaceSize", titleRight: "GB", desc: "msgWarning.sys.storeSizeErrDesc", require: 1 },
     },
-    notice: { method: "ktips", target: '{"user":[1]}', cntMaxDay: 1, timeFreq: 60, timeFrom: "00:00", timeTo: "23:59" },
+    notice: { method: "ktips", target: "{\"user\":[1]}", cntMaxDay: 1, timeFreq: 60, timeFrom: "00:00", timeTo: "23:59" },
     taskFreq: 5,
   },
   {
     event: "sysBakTaskErr", title: "NTC_EVNT_SYS_BAKTASK_ERR", level: 2, class: "sys",
     desc: "NTC_EVNT_SYS_BAKTASK_ERR_DESC", message: "msgWarning.sys.bakTaskErr",
     system: 1, status: 0,
-    notice: { method: "ktips", target: '{"user":[1]}', cntMaxDay: 1, timeFreq: 60, timeFrom: "00:00", timeTo: "23:59" },
+    notice: { method: "ktips", target: "{\"user\":[1]}", cntMaxDay: 1, timeFreq: 60, timeFrom: "00:00", timeTo: "23:59" },
     taskFreq: 60,
   },
   {
     event: "opsUserAccErr", title: "NTC_EVNT_OPS_USER_ACC_ERR", level: 3, class: "ops",
     desc: "NTC_EVNT_OPS_USER_ACC_ERR_DESC", message: "msgWarning.ops.admEmlErr",
     system: 1, status: 1,
-    notice: { method: "ktips", target: '{"user":[1]}', cntMaxDay: 0, timeFreq: 30, timeFrom: "00:00", timeTo: "23:59" },
+    notice: { method: "ktips", target: "{\"user\":[1]}", cntMaxDay: 0, timeFreq: 30, timeFrom: "00:00", timeTo: "23:59" },
     taskFreq: 10,
   },
   {
@@ -167,7 +167,7 @@ const NTC_EVNT_LIST: EvntDef[] = [
       pol001: "<hr>",
       doAction: { type: "switch", value: 0, display: "msgWarning.evnt.downFileAct", desc: "msgWarning.evnt.downFileActDesc" },
     },
-    notice: { method: "ktips", target: '{"user":[1]}', cntMaxDay: 0, timeFreq: 60, timeFrom: "00:00", timeTo: "23:59" },
+    notice: { method: "ktips", target: "{\"user\":[1]}", cntMaxDay: 0, timeFreq: 60, timeFrom: "00:00", timeTo: "23:59" },
     taskFreq: 1,
   },
 ];

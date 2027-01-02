@@ -79,7 +79,7 @@ adminGroupApi.all("/group/get", async (c) => {
       disableSelect: true,
       nodeAddClass: "node-append-shareTarget",
       children: await shareTargetRecent(c, 10),
-      icon: '<i class="font-icon ri-star-fill"></i>',
+      icon: "<i class=\"font-icon ri-star-fill\"></i>",
     };
 
     // 权限设置时, parentID 为当前部门; 显示部门最上层

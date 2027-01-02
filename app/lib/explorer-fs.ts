@@ -222,7 +222,7 @@ export function normDirPath(p: string): string {
 }
 
 export function uploadPathAllowReplace(p: string): string {
-  const notAllow = ["\\", ":", "*", "?", '"', "<", ">", "|", "\r", "\n"];
+  const notAllow = ["\\", ":", "*", "?", "\"", "<", ">", "|", "\r", "\n"];
   let out = "";
   for (const ch of p) out += notAllow.includes(ch) ? "_" : ch;
   return out;

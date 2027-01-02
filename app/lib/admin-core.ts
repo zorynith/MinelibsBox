@@ -28,7 +28,7 @@ export async function shareTargetRecent(c: any, limit = 10): Promise<any[]> {
     const value = data[key];
     if (!value || typeof value !== "object") continue;
     value.nodeAddClass = "node-share-item-store";
-    value.icon = '<i class="font-icon ri-team-fill"></i>';
+    value.icon = "<i class=\"font-icon ri-team-fill\"></i>";
     list.push(value);
   }
   return list;

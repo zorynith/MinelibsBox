@@ -19,7 +19,7 @@ import { detectLang, loadLangPack } from "../lib/i18n-lang";
 
 type Vars = { currentUser: AuthUser };
 
-const DAV_XML_HEADER = '<?xml version="1.0" encoding="utf-8"?>\n';
+const DAV_XML_HEADER = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n";
 
 // ---------- 响应辅助 ----------
 
@@ -344,7 +344,7 @@ async function handleDav(request: Request, env: Env, _ctx: any, c?: any): Promis
     if (cmd.ok) {
       const headers = new Headers(cmd.headers);
       headers.set("Content-Type", "application/octet-stream");
-      headers.set("Content-Disposition", 'attachment; filename="webdav.cmd"');
+      headers.set("Content-Disposition", "attachment; filename=\"webdav.cmd\"");
       return new Response(cmd.body, { headers });
     }
     return davResponse(404);
@@ -363,7 +363,7 @@ async function handleDav(request: Request, env: Env, _ctx: any, c?: any): Promis
 
   const user = await webdavAuth(env, request);
   if (!user) {
-    return davResponse(401, undefined, { "WWW-Authenticate": 'Basic realm="kodbox"' });
+    return davResponse(401, undefined, { "WWW-Authenticate": "Basic realm=\"kodbox\"" });
   }
 
   const lang = c ? detectLang(c) : "zh-CN";

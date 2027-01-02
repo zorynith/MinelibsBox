@@ -375,7 +375,7 @@ shareApi.all("/share/pathRename", async (c) => {
   if (rel === null || !rel || !newName || newName.includes("/")) return c.json({ code: false, data: "参数错误" });
 
   // 001 explorerIndex::pathAllowCheck: 非法字符
-  const notAllow = ["/", "\\", ":", "*", "?", '"', "<", ">", "|"];
+  const notAllow = ["/", "\\", ":", "*", "?", "\"", "<", ">", "|"];
   const checkedName = [...newName].map((ch) => (notAllow.includes(ch) ? "_" : ch)).join("");
   if (checkedName !== newName) {
     return c.json({ code: false, data: t("explorer.charNoSupport") + notAllow.join(",") });

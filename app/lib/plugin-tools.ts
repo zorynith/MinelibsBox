@@ -239,7 +239,7 @@ export async function webdavDownloadHandler(c: any): Promise<Response> {
   if (!file) return c.json({ code: false, data: "webdav.cmd not found" });
   return c.body(file, 200, {
     "Content-Type": "application/octet-stream",
-    "Content-Disposition": 'attachment; filename="webdav.cmd"',
+    "Content-Disposition": "attachment; filename=\"webdav.cmd\"",
   });
 }
 

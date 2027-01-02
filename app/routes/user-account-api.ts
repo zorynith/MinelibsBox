@@ -46,7 +46,7 @@ async function getRegistConfig(db: D1Database) {
       return JSON.parse(row.value);
     } catch { /* fallthrough */ }
   }
-  return { openRegist: "0", checkRegist: "0", sizeMax: "0", roleID: "", groupInfo: '{"1":""}', allowPhone: "1" };
+  return { openRegist: "0", checkRegist: "0", sizeMax: "0", roleID: "", groupInfo: "{\"1\":\"\"}", allowPhone: "1" };
 }
 
 // ============ user/view - checkCode / sendCode / qrcode / pluginDesc ============
