@@ -10,12 +10,16 @@
  * 本接口只负责把消息送达收件人。
  */
 import { Hono } from "hono";
+import { authRequired } from "../lib/auth";
 import { getSetting } from "../lib/db";
 import { checkInputFormat } from "../lib/user-system";
 import { t } from "../lib/i18n";
 import { ok, fail, allParams } from "../lib/http";
 
 const msgApi = new Hono<{ Bindings: Env }>();
+
+// 001 user.msg.* 不在 authNotNeedLogin 白名单内, 消息发送接口必须登录
+msgApi.use("/msg/*", authRequired);
 
 async function md5hex(s: string): Promise<string> {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
