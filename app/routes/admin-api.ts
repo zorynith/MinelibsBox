@@ -740,7 +740,7 @@ adminApi.all("/storage/edit", async (c) => {
     values.push(id);
     await c.env.DB.prepare(`UPDATE io_source SET ${fields.join(", ")} WHERE id = ?`).bind(...values).run();
   }
-  storageUseCache.delete("ALL");
+  storageUseCache.clear();
   return c.json(ok("explorer.success"));
 });
 

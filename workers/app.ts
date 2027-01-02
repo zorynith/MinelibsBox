@@ -144,8 +144,9 @@ function staticAssetHeaders(src: Headers, rel: string): Headers {
 app.get("/static/*", async (c) => {
   const rel = c.req.path.replace(/^\/static\//, "");
   try {
-    const staticHost = c.env.STATIC_HOST;
-    if (staticHost) {
+    const staticHost = String(c.env.STATIC_HOST || "");
+    // 仅绝对 URL 视为独立静态域; "/" 或相对路径回退到本地 ASSETS (便于本地 dev 调试)
+    if (staticHost && staticHost !== "/" && !staticHost.startsWith("/")) {
       const res = await fetch(new URL(rel, staticHost));
       if (res.ok) {
         return new Response(res.body, { headers: staticAssetHeaders(res.headers, rel) });
