@@ -1,13 +1,18 @@
 /**
  * Explorer 文件系统公共辅助: 供 explorer-api 与拆分后的 explorer 子路由共用。
  */
+import JSZip from "jszip";
 import type { AuthUser } from "./auth";
 import { keyFromBase, listAllFiles } from "./r2";
 import { getSetting } from "./db";
 import { mcryptEncode } from "./mcrypt";
 import { getAppHost } from "./user-system";
+import { requireSourceAuth } from "./explorer-space";
+import { AUTH_VIEW } from "./source-auth";
+import { safeZipEntryName, zipDecodeFileName } from "./zip-path";
 import { ioClientOf } from "./io";
 import { pathSourceID, userSource } from "./source";
+import { resolveFileSource } from "./source";
 import type { SourceRef } from "./source";
 
 /** head 对象 (R2 或 io), 返回 size/contentType/lastModified; 不存在返回 null。 */
@@ -144,4 +149,29 @@ export async function listAllKeys(bucket: R2Bucket, prefix: string): Promise<str
     cursor = listed.truncated ? listed.cursor : undefined;
   } while (cursor);
   return keys;
+}
+
+/** Decode a base64 string into a UTF-8 string (Worker-safe, no Buffer). */
+export function decodeBase64(s: string): string {
+  const binary = atob(s);
+  const bytes = Uint8Array.from(binary, (ch) => ch.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+export async function readZipInnerEntry(c: AppContext, user: any, zipPath: string, indexArray: number[]): Promise<{ name: string; content: ArrayBuffer } | null> {
+  const src = await resolveFileSource(c.env, user, zipPath);
+  if (!src.ok) return null;
+  const zAuth = await requireSourceAuth(c.env, user, src.source, AUTH_VIEW, undefined, undefined, src.relPath);
+  if (!zAuth.ok) return null;
+  const bytes = await readObjectBytes(c, src.source, src.relPath);
+  if (!bytes) return null;
+  const zip = await JSZip.loadAsync(bytes, { decodeFileName: zipDecodeFileName });
+  const entries = Object.values(zip.files);
+  const last = indexArray[indexArray.length - 1];
+  const entry = entries[last];
+  if (!entry || entry.dir) return null;
+  const entryBytes = await entry.async("uint8array").catch(() => null);
+  if (!entryBytes) return null;
+  const content = new ArrayBuffer(entryBytes.byteLength);
+  new Uint8Array(content).set(entryBytes);
+  return { name: safeZipEntryName(entry.name), content };
 }
