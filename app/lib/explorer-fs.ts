@@ -10,9 +10,11 @@ import { getAppHost } from "./user-system";
 import { requireSourceAuth } from "./explorer-space";
 import { AUTH_VIEW } from "./source-auth";
 import { safeZipEntryName, zipDecodeFileName } from "./zip-path";
+import type { ZipCentralRangeResult } from "./zip-central";
 import { ioClientOf } from "./io";
 import { pathSourceID, userSource } from "./source";
-import { resolveFileSource } from "./source";
+import { resolveFileSource, toRealPath } from "./source";
+import type { IoClient } from "./io";
 import type { SourceRef } from "./source";
 
 /** head 对象 (R2 或 io), 返回 size/contentType/lastModified; 不存在返回 null。 */
@@ -174,4 +176,94 @@ export async function readZipInnerEntry(c: AppContext, user: any, zipPath: strin
   const content = new ArrayBuffer(entryBytes.byteLength);
   new Uint8Array(content).set(entryBytes);
   return { name: safeZipEntryName(entry.name), content };
+}
+
+
+export function normDirPath(p: string): string {
+  return toRealPath(p);
+}
+
+export function uploadPathAllowReplace(p: string): string {
+  const notAllow = ["\\", ":", "*", "?", '"', "<", ">", "|", "\r", "\n"];
+  let out = "";
+  for (const ch of p) out += notAllow.includes(ch) ? "_" : ch;
+  return out;
+}
+
+export function externalIoOf(source: SourceRef): IoClient | null {
+  return ioClientOf(source);
+}
+
+export async function uniqueNameInDirSrc(c: AppContext, src: SourceRef, destDir: string, name: string): Promise<string> {
+  const isFolder = name.endsWith("/");
+  const clean = isFolder ? name.slice(0, -1) : name;
+  let candidate = clean;
+  let i = 1;
+  for (;;) {
+    const exists = await headObject(c, src, destDir + candidate + (isFolder ? "/" : ""));
+    if (!exists) return candidate + (isFolder ? "/" : "");
+    candidate = isFolder ? `${clean}_${i}` : renameWithExt(clean, i);
+    i++;
+  }
+}
+
+export function renameWithExt(name: string, i: number): string {
+  const dot = name.lastIndexOf(".");
+  if (dot > 0) return name.slice(0, dot) + "_" + i + name.slice(dot);
+  return name + "_" + i;
+}
+
+
+export async function readObjectRangeWithTotal(c: AppContext, src: SourceRef, relPath: string, start: number, endInclusive: number, knownTotal?: number | null): Promise<ZipCentralRangeResult> {
+  const key = keyFromBase(src.baseKey, relPath);
+  const io = ioClientOf(src);
+  if (io) {
+    const g = await io.get(key, { range: [start, endInclusive] }).catch(() => null);
+    if (!g) return { bytes: null, totalSize: null };
+    return { bytes: await streamToBytes(g.body), totalSize: g.totalSize ?? null };
+  }
+  // 调用方已 head 过时直接复用 total, 避免同一 key 再打一次 R2 HEAD (视频拖动每次都触发)
+  let total = knownTotal ?? null;
+  if (total === null) {
+    const o = await c.env.FILES.head(key).catch(() => null);
+    if (!o) return { bytes: null, totalSize: null };
+    total = o.size;
+  }
+  const r = await c.env.FILES.get(key, { range: { offset: start, length: endInclusive - start + 1 } }).catch(() => null);
+  if (!r) return { bytes: null, totalSize: null };
+  return { bytes: new Uint8Array(await r.arrayBuffer()), totalSize: total };
+}
+
+export function toR2LikeObject(key: string, size: number, contentType?: string): R2Object {
+  return {
+    key,
+    size,
+    uploaded: new Date(),
+    httpMetadata: { contentType: contentType || "" } as R2HTTPMetadata,
+    customMetadata: {} as Record<string, string>,
+    version: "",
+    checksums: {} as R2Checksums,
+    httpEtag: "",
+    etag: "",
+    storageClass: "STANDARD" as const,
+    writeHttpMetadata(_headers: Headers) {},
+  } as unknown as R2Object;
+}
+
+export function parseDataArr(dataArr: any): { path: string; name?: string; type?: string }[] {
+  let arr = dataArr;
+  if (typeof arr === "string") {
+    try {
+      arr = JSON.parse(arr);
+    } catch {
+      return [];
+    }
+  }
+  if (!Array.isArray(arr)) return [];
+  const out: { path: string; name?: string; type?: string }[] = [];
+  for (const it of arr) {
+    if (typeof it === "string" && it) out.push({ path: it });
+    else if (it && typeof it.path === "string" && it.path) out.push({ path: it.path, name: it.name, type: it.type });
+  }
+  return out;
 }

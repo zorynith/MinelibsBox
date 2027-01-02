@@ -11,6 +11,8 @@ import { explorerAttachmentApi } from "./explorer-attachment-api";
 import { explorerHistoryApi } from "./explorer-history-api";
 import { explorerSearchApi } from "./explorer-search-api";
 import { explorerEditorApi } from "./explorer-editor-api";
+import { explorerUploadApi } from "./explorer-upload-api";
+import { explorerZipApi } from "./explorer-zip-api";
 import { tagGroupApi } from "./taggroup-api";
 import { shareApi } from "./share-api";
 import { publishApi } from "./publish-api";
@@ -119,6 +121,8 @@ apiRoutes.route("/explorer", explorerAttachmentApi);
 apiRoutes.route("/explorer", explorerHistoryApi);
 apiRoutes.route("/explorer", explorerSearchApi);
 apiRoutes.route("/explorer", explorerEditorApi);
+apiRoutes.route("/explorer", explorerUploadApi);
+apiRoutes.route("/explorer", explorerZipApi);
 // Mount explorer seo API (匿名: 独立 /seo 前缀, 避开 authRequired 前缀拦截)
 apiRoutes.route("/seo", seoApi);
 // Mount explorer shareOut API (站间联合分享, 匿名: 独立 /shareOut 前缀, 避开 authRequired 前缀拦截)
