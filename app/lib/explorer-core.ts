@@ -1525,11 +1525,14 @@ export function fileStreamResponse(c: AppContext, obj: any, name: string, dispos
 export async function fileOutHandler(
   c: AppContext,
   disposition: "inline" | "attachment",
-  overrides?: { path?: string; name?: string }
+  _opts?: { path?: string; name?: string }
 ) {
   const user = c.get("currentUser");
   const params = await reqParams(c);
-  const path = overrides?.path ?? (typeof params.path === "string" ? params.path : "");
+  // 使用 arguments[2] 读取可选覆盖参数：Vite/SSR 打包器会误判仅静态调用两参而裁掉对第三形参的读取
+  const opts = (arguments as unknown as Array<{ path?: string; name?: string } | undefined>)[2];
+  let path = typeof params.path === "string" ? params.path : "";
+  if (opts && typeof opts.path === "string" && opts.path) path = opts.path;
   if (!path) return c.json({ code: false, data: "参数错误" });
 
   // 分享给我的项: {shareItem:<id>}/... 下载/预览
@@ -1573,7 +1576,7 @@ export async function fileOutHandler(
   if (!dlAuth.ok) return c.json({ code: false, data: dlAuth.error });
   const key = keyFromBase(src.source.baseKey, src.relPath);
   const io = ioClientOf(src.source);
-  const fileName = overrides?.name || ((typeof params.name === "string" && params.name) ? params.name : path.split("/").filter(Boolean).pop() || "file");
+  const fileName = (opts && opts.name) || ((typeof params.name === "string" && params.name) ? params.name : path.split("/").filter(Boolean).pop() || "file");
   const noStore = /(^|\/)\.system\/avatar\//.test(src.relPath);
 
   // 001 index::fileDownload: HTTP Range 支持 (视频拖动进度 / 断点续传 / 下载器分段)
