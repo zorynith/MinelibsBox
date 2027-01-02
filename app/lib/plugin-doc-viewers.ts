@@ -2,6 +2,7 @@
  * Plugin 文档查看器：PDF / EPUB / OfficeViewer / EML / WebODF / 时钟。
  */
 import { renderOfficeLive } from "./plugin-office";
+import { renderYzOffice } from "./plugin-cloud";
 import JSZip from "jszip";
 import type { AuthUser } from "../lib/auth";
 import { loadLangPack } from "../lib/i18n-lang";
@@ -309,7 +310,6 @@ export async function officeViewerIndex(
       return renderOfficeLive(c, { rawPath: params.rawPath, fileName: params.fileName, appHost: params.appHost });
     }
     if (type === "yz") {
-      const { renderYzOffice } = await import("./plugin-cloud");
       return renderYzOffice(c, {
         rawPath: params.rawPath,
         fileName: params.fileName,

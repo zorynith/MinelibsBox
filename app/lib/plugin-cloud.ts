@@ -21,7 +21,8 @@ import { keyFromBase } from "../lib/r2";
 import { md5 } from "../lib/mcrypt";
 import { resolveFileSource } from "../lib/source";
 
-import { HTML_HEADERS, errorPage, htmlEscape, jsEscape, loadTemplate, realPathOf, replaceAll, s3ConfigOf } from "./plugin-core";
+import { HTML_HEADERS, errorPage, htmlEscape, loadTemplate, realPathOf, replaceAll, s3ConfigOf } from "./plugin-common";
+import { jsEscape } from "./plugins";
 
 export const YZ_OFFICE_UPLOAD = "https://www.yozodcs.com/fcscloud/file/upload";
 
