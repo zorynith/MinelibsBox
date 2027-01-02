@@ -29,7 +29,7 @@ import type { SourceRef } from "../lib/source";
 import { AUTH_DOWNLOAD, AUTH_EDIT, AUTH_VIEW, getGroupAuthValue, getPersonalAuthValue, hasAuth } from "../lib/source-auth";
 import { ioClientOf } from "../lib/io";
 import type { IoClient } from "../lib/io";
-import { parseShareLinkRel, joinShareRealPath } from "./share-api";
+import { parseShareLinkRel, joinShareRealPath } from "../lib/share-core";
 import { handleAdminer } from "./adminer";
 import {
   msgWarningTableHandler,

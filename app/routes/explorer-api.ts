@@ -38,7 +38,7 @@ import { isAdministrator, hasRolePermission, roleAllowsAction } from "../lib/aut
 import { taskResultSet } from "../lib/task-result-cache";
 import { listViewSave, listViewApply } from "../lib/list-view";
 import { mcryptEncode, mcryptDecode, hashSimpleBytes } from "../lib/mcrypt";
-import { parseShareItemPath, listUserShareVirtual, listShareItemDir, listShareToMeVirtual, shareItemFileOut, shareLinkPathInfo } from "./share-api";
+import { parseShareItemPath, listUserShareVirtual, listShareItemDir, listShareToMeVirtual, shareItemFileOut, shareLinkPathInfo } from "../lib/share-core";
 import { checkAllowPassword, folderPasswordNeed, folderPasswordChildNeed, parentVirtualDir } from "../lib/folder-password";
 import { t } from "../lib/i18n";
 import { nowSec, toUnix } from "../lib/time";

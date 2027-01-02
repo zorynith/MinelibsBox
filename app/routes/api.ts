@@ -15,6 +15,7 @@ import { explorerUploadApi } from "./explorer-upload-api";
 import { explorerZipApi } from "./explorer-zip-api";
 import { tagGroupApi } from "./taggroup-api";
 import { shareApi } from "./share-api";
+import { userShareApi } from "./share-user-api";
 import { publishApi } from "./publish-api";
 import { adminApi } from "./admin-api";
 import { repairApi } from "./repair-api";
@@ -112,6 +113,7 @@ apiRoutes.route("/user", userApi);
 apiRoutes.route("/user", ssoApi);
 // Mount explorer API
 apiRoutes.route("/explorer", shareApi);
+apiRoutes.route("/explorer", userShareApi);
 // Mount explorer publish API
 apiRoutes.route("/explorer", publishApi);
 // Mount explorer API
