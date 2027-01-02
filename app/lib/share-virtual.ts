@@ -47,8 +47,8 @@ import {
 import { parseAuthTo, getShareToList, replaceShareTo, removeShareToByShareIds } from "../lib/share-to";
 import { sendCheckAuth, sendShareSiteAppend } from "../routes/shareout-api";
 import { reqParams } from "../lib/http";
-import { decodeBase64, listAllKeys } from "../lib/explorer-fs";
-export { decodeBase64, listAllKeys };
+import { decodeBase64, listAllKeys, mergeChunks } from "../lib/explorer-fs";
+export { decodeBase64, listAllKeys, mergeChunks };
 import { L, authCheck, buildManageShareInfo, buildSharePageData, checkSetAuthAllow, decodeSharePassword, extractShareID, initShare, joinShareRealPath, maskName, myShareList, parseDataArr, parseShareID, parseShareLinkRel, resolveShareSourceForUser, shareCanEdit, shareError, shareFileGetZipInner, shareFileOutHandler, shareFolderStats, shareHeadOf, shareItemInfo, shareJoinRel, shareKeyOf, shareLinkPathInfo, shareListDir, shareRangeRead, shareReadBytes, shareStorageKey, shareStreamBytes, shareTargetMake, shareUnzipListHandler, shareUserInfo, shareZipList, shareZipObject, tipsHtml, toRealPath } from "./share-core";
 import type { AppContext, InitResult, Vars } from "./share-core";
 
@@ -817,41 +817,6 @@ export async function listShareItemDir(
   } catch {
     return null;
   }
-}
-
-export async function mergeChunks(bucket: R2Bucket, keys: string[], size: number, key: string, metadata: R2PutOptions): Promise<void> {
-  const fixed = new FixedLengthStream(size);
-  const writePromise = (async () => {
-    const writer = fixed.writable.getWriter();
-    try {
-      for (const k of keys) {
-        const obj = await bucket.get(k);
-        if (!obj) throw new Error(`missing chunk: ${k}`);
-        const reader = obj.body.getReader();
-        try {
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            await writer.write(value);
-          }
-        } finally {
-          reader.releaseLock();
-        }
-      }
-      await writer.close();
-    } catch (err) {
-      await writer.abort(err).catch(() => {});
-      throw err;
-    }
-  })();
-
-  try {
-    await bucket.put(key, fixed.readable, metadata);
-  } catch (err) {
-    await writePromise.catch(() => {});
-    throw err;
-  }
-  await writePromise;
 }
 
 export async function deleteR2Directory(bucket: R2Bucket, prefix: string): Promise<void> {

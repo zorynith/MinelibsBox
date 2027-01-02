@@ -9,6 +9,7 @@ import type { SourceRef } from "./source";
 import type { AuthUser } from "./auth";
 import { sha256Hex } from "./hash";
 import { normDirPath, uploadPathAllowReplace, externalIoOf, uniqueNameInDirSrc, headObject, uploadInfoJson, writeObject, listAllKeys, fileSourceID, displayPath, readObjectBytes } from "./explorer-fs";
+export { mergeChunks } from "./explorer-fs";
 import { saveFileHistory } from "./explorer-history";
 import { requireSourceAuth, checkSpaceQuota, invalidateSpaceUsageByBase } from "./explorer-space";
 import { addAuditLog } from "./db";
@@ -21,45 +22,6 @@ type AppContext = any;
 /** 001 契约: fileInfo=1 时 info 返回文件信息对象, 否则返回最终文件虚拟路径字符串。 */
 
 /** 列出某前缀下所有对象 key（处理 list 分页），用于收集 multipart part 或清理临时对象。 */
-
-/** 按序流式拼接多个 R2 对象的 body 写入目标 key。
- *  R2 put 要求 body 是已知长度的流, 用 FixedLengthStream 包装合并流,
- *  规避 multipart 每 part 最小 5MiB 的限制(前端默认分片仅 2MB)。 */
-export async function mergeChunks(bucket: R2Bucket, keys: string[], size: number, key: string, metadata: R2PutOptions): Promise<void> {
-  const fixed = new FixedLengthStream(size);
-  const writePromise = (async () => {
-    const writer = fixed.writable.getWriter();
-    try {
-      for (const k of keys) {
-        const obj = await bucket.get(k);
-        if (!obj) throw new Error(`missing chunk: ${k}`);
-        const reader = obj.body.getReader();
-        try {
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            await writer.write(value);
-          }
-        } finally {
-          reader.releaseLock();
-        }
-      }
-      await writer.close();
-    } catch (err) {
-      await writer.abort(err).catch(() => {});
-      throw err;
-    }
-  })();
-
-  try {
-    await bucket.put(key, fixed.readable, metadata);
-  } catch (err) {
-    // 消费失败(如并发合并时临时对象已被清理), 结束写入线程避免悬挂
-    await writePromise.catch(() => {});
-    throw err;
-  }
-  await writePromise;
-}
 
 // ============ 秒传 / 断点续传辅助 (001 explorer/upload::fileUploadCheckExist) ============
 

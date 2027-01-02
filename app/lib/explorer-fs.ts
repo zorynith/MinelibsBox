@@ -153,6 +153,44 @@ export async function listAllKeys(bucket: R2Bucket, prefix: string): Promise<str
   return keys;
 }
 
+/** 按序流式拼接多个 R2 对象的 body 写入目标 key。
+ *  R2 put 要求 body 是已知长度的流, 用 FixedLengthStream 包装合并流,
+ *  规避 multipart 每 part 最小 5MiB 的限制(前端默认分片仅 2MB)。 */
+export async function mergeChunks(bucket: R2Bucket, keys: string[], size: number, key: string, metadata: R2PutOptions): Promise<void> {
+  const fixed = new FixedLengthStream(size);
+  const writePromise = (async () => {
+    const writer = fixed.writable.getWriter();
+    try {
+      for (const k of keys) {
+        const obj = await bucket.get(k);
+        if (!obj) throw new Error(`missing chunk: ${k}`);
+        const reader = obj.body.getReader();
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            await writer.write(value);
+          }
+        } finally {
+          reader.releaseLock();
+        }
+      }
+      await writer.close();
+    } catch (err) {
+      await writer.abort(err).catch(() => {});
+      throw err;
+    }
+  })();
+
+  try {
+    await bucket.put(key, fixed.readable, metadata);
+  } catch (err) {
+    await writePromise.catch(() => {});
+    throw err;
+  }
+  await writePromise;
+}
+
 /** Decode a base64 string into a UTF-8 string (Worker-safe, no Buffer). */
 export function decodeBase64(s: string): string {
   const binary = atob(s);

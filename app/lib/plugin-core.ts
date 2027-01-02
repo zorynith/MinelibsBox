@@ -24,7 +24,8 @@ import type { AuthUser } from "../lib/auth";
 import { getAppHost, getStaticHost } from "../lib/user-system";
 import { detectLang, loadLangPack } from "../lib/i18n-lang";
 import { t } from "../lib/i18n";
-import { defaultPluginConfig, loadPluginLang, resolvePluginPackage } from "../lib/plugins";
+import { defaultPluginConfig, jsEscape, loadPluginLang, resolvePluginPackage } from "../lib/plugins";
+export { jsEscape };
 import { getFileMimeType, getUserFileKey, keyFromBase } from "../lib/r2";
 import { fileStreamResponse } from "../lib/file-stream";
 export { fileStreamResponse };
@@ -58,10 +59,6 @@ export function htmlEscape(s: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
-}
-
-export function jsEscape(s: string): string {
-  return s.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\n/g, "\\n").replace(/\r/g, "");
 }
 
 export async function loadTemplate(assets: Fetcher, path: string): Promise<string | null> {

@@ -1,4 +1,5 @@
 import type { IoGetOptions } from "./io";
+import { sha256Hex } from "./hash";
 
 export interface S3Config {
   scheme: "https" | "http";
@@ -25,11 +26,6 @@ function toBytes(data: string | ArrayBuffer | Uint8Array): Uint8Array {
     return copy;
   }
   return new Uint8Array(data);
-}
-
-async function sha256Hex(data: string | ArrayBuffer | Uint8Array): Promise<string> {
-  const bytes = toBytes(data);
-  return toHex(await crypto.subtle.digest("SHA-256", bytes as unknown as BufferSource));
 }
 
 async function hmac(key: ArrayBuffer | Uint8Array, data: string): Promise<ArrayBuffer> {

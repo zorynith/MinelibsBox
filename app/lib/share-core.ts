@@ -570,23 +570,7 @@ export async function tipsHtml(c: AppContext, res: Response): Promise<Response> 
   );
 }
 
-export function parseDataArr(dataArr: any): { path: string }[] {
-  let arr = dataArr;
-  if (typeof arr === "string") {
-    try {
-      arr = JSON.parse(arr);
-    } catch {
-      return [];
-    }
-  }
-  if (!Array.isArray(arr)) return [];
-  const out: { path: string }[] = [];
-  for (const it of arr) {
-    if (typeof it === "string" && it) out.push({ path: it });
-    else if (it && typeof it.path === "string" && it.path) out.push({ path: it.path });
-  }
-  return out;
-}
+export { parseDataArr } from "../lib/explorer-fs";
 
 export function extractShareID(item: any): number | null {
   if (typeof item === "number") return Number.isFinite(item) && item > 0 ? item : null;

@@ -49,7 +49,7 @@ function isPlainObj(v: any): boolean {
 }
 
 /** Encode for JS context (mirrors 001 parseLang str_replace escaping). */
-function jsEscape(s: string): string {
+export function jsEscape(s: string): string {
   return s.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\n/g, "\\n").replace(/\r/g, "");
 }
 

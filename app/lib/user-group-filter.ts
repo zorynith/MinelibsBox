@@ -365,7 +365,7 @@ export async function findRoleDefault(db: D1Database): Promise<number> {
   return Number(row?.id) || 3;
 }
 
-function parseGroupInfo(raw: unknown): Record<string, any> {
+export function parseGroupInfo(raw: unknown): Record<string, any> {
   try {
     const obj = JSON.parse(String(raw ?? "{}"));
     if (obj && typeof obj === "object" && !Array.isArray(obj)) return obj as Record<string, any>;

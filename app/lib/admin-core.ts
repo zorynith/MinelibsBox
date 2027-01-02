@@ -23,6 +23,7 @@ import { srvGetData, srvStateData } from "../routes/admin-server-api";
 import { allParams } from "../lib/http";
 import { ok, fail } from "../lib/admin-http";
 import { isoToUnix } from "../lib/time";
+export { parseGroupInfo } from "../lib/user-group-filter";
 import {
   userGroupFilter,
   filterGroupList,
@@ -142,14 +143,6 @@ export async function readStorageProgress(c: any, id: number): Promise<any | nul
 
 export async function writeStorageProgress(c: any, id: number, p: Record<string, unknown>): Promise<void> {
   await setSetting(c.env.DB, storageProgressKey(id), JSON.stringify(p)).catch(() => {});
-}
-
-export function parseGroupInfo(raw: string): Record<string, any> {
-  try {
-    const obj = JSON.parse(raw || "{}");
-    if (obj && typeof obj === "object" && !Array.isArray(obj)) return obj;
-  } catch { /* ignore */ }
-  return {};
 }
 
 export async function userGroupSet(c: any, userID: number, groupInfo: Record<string, any>, defaultAuth = 3) {
