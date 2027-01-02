@@ -9,7 +9,8 @@
     "deploy": "npm run build && wrangler deploy",
     "dev": "wrangler dev",
     "postinstall": "npm run cf-typegen",
-    "typecheck": "npm run cf-typegen && tsc -b"
+    "typecheck": "npm run cf-typegen && tsc -b",
+    "test": "node scripts/run-tests.mjs"
   },
   "dependencies": {
     "buffer": "^6.0.3",
