@@ -1,7 +1,7 @@
 /**
  * Admin Server API - 服务器信息与缓存/数据库配置 (复刻 001 admin/server)
  *  - srvGet: 服务器基础信息 + 缓存配置 + 数据库信息
- *  - getSrvState: CPU/内存/磁盘/存储状态 (Worker 环境无 OS, 结构占位)
+ *  - getSrvState: CPU/内存/磁盘/存储状态 (CPU/内存接 Cloudflare Analytics)
  *  - getServerInfo / getDbInfo: 服务器与数据库详情
  *  - dbSave: D1(sqlite) 场景提示不支持切换
  *  - cacheSave: file 缓存成功, redis/memcached 不支持
@@ -13,6 +13,7 @@ import { getTimezone } from "../lib/timezone";
 import { ok, fail, allParams } from "../lib/http";
 import { scanBucketUsed } from "../lib/r2";
 import { getDefaultIoSource } from "../lib/db";
+import { getWorkersMetrics } from "../lib/cf-analytics";
 import type { Vars } from "../lib/types";
 
 const adminServerApi = new Hono<{ Bindings: Env; Variables: Vars }>();
@@ -65,7 +66,9 @@ export async function srvGetData(c: any): Promise<Record<string, unknown>> {
 }
 
 /** CPU/内存/磁盘/存储状态 (001 adminServer::getSrvState)
- *  Workers 限制: /proc 不可读, CPU 无法采样;
+ *  Workers 限制: /proc 不可读; CPU/内存取自 Cloudflare Analytics (workersInvocationsAdaptive):
+ *  - cpu: CPU 时间 / 墙钟时间 (P50, 0~1), 最近 1 小时; 未配置 CF_ACCOUNT_ID + CF_ANALYTICS_TOKEN 时为 0
+ *  - memory: { sizeTotal: 128MB, sizeUse: 单次调用内存 P50 }
  *  真实数据: 默认存储(R2 用量/配额)、服务器(D1 数据库实际页数×页大小)、运行时长(isolate)。 */
 export async function srvStateData(c: any): Promise<Record<string, unknown>> {
   const tz = (await getTimezone(c.env, c.env.DB).catch(() => "")) || "Asia/Shanghai";
@@ -87,9 +90,15 @@ export async function srvStateData(c: any): Promise<Record<string, unknown>> {
     dbStore = { sizeTotal: 5 * 1024 * 1024 * 1024, sizeUse: sizeAfter };
   } catch { /* 保持 0 */ }
 
+  // CPU/内存: Cloudflare Analytics (未配置或查询失败时回退为 0)
+  const metrics = await getWorkersMetrics(c.env).catch(() => null);
+  const MEM_LIMIT = 128 * 1024 * 1024;
+  const memoryUse = metrics ? Math.min(metrics.memoryBytes, MEM_LIMIT) : 0;
+  const cpu = metrics ? Math.round(metrics.cpu * 10000) / 10000 : 0;
+
   return {
-    cpu: 0,
-    memory: { sizeTotal: 128 * 1024 * 1024, sizeUse: 0 },
+    cpu,
+    memory: { sizeTotal: MEM_LIMIT, sizeUse: memoryUse },
     server: dbStore,
     default: defStore,
     time: { time: nowStr(tz), upTime: isolateUpTime() },

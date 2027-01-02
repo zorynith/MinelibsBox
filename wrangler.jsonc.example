@@ -19,6 +19,12 @@
     // 时区: IANA 名 (Asia/Shanghai) 或 UTC 偏移小时 (8 / +8 / -5); 缺省 Asia/Shanghai。
     // 系统设置里的 settings.timezone 优先生效。
     "TIMEZONE": "Asia/Shanghai"
+    // 服务器状态页 CPU/内存 (可选, Cloudflare Analytics):
+    // 未配置时 CPU/内存显示 0。Token 请用 secret 注入 (wrangler secret put CF_ANALYTICS_TOKEN),
+    // 权限: Account Analytics: Read; CF_SCRIPT_NAME 可选, 留空聚合账号下全部 Worker。
+    // "CF_ACCOUNT_ID": "",
+    // "CF_ANALYTICS_TOKEN": "",
+    // "CF_SCRIPT_NAME": "minelibsbox"
   },
   "d1_databases": [
     {
