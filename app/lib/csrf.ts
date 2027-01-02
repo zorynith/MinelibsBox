@@ -67,6 +67,8 @@ const AUTH_NOT_NEED_LOGIN: string[] = [
   "user.view.*",
   "explorer.share.*",
   "explorer.shareout.*",
+  // worker 以 /seo 承载 001 sitemap.*（搜索引擎匿名抓取），免 CSRF 校验
+  "explorer.seo.*",
   "sitemap.*",
   "install.*",
   "plugin.*",

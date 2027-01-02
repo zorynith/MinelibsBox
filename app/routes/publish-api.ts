@@ -231,11 +231,23 @@ publishApi.all("/publish/finished", async (c) => {
   const tempPrefix = `__publish__/${m[1]}/${m[2]}`;
   const tempIsFolder = tempPath.endsWith("/");
   const tempName = tempPrefix.split("/").filter(Boolean).pop() || "temp";
+  // 临时目录名含时间戳防冲突, 发布到目标时还原为源文件名 (对齐 001 IO::copy 保留原名)
+  let publishData: { fromPath?: string; publishPath?: string } = {};
+  if (share) {
+    try {
+      publishData = (JSON.parse(share.options || "{}") as { publishData?: { fromPath?: string; publishPath?: string } }).publishData || {};
+    } catch {
+      // ignore malformed options
+    }
+  }
+  const fromPath = publishData.fromPath || "";
+  const origName = (fromPath.split("/").filter(Boolean).pop() || "").replace(/[\\/:*?"<>|]/g, "_");
+  const finalName = origName || tempName;
   const destKey = keyFromBase(destInfo.source.baseKey, destInfo.relPath);
   if (tempIsFolder) {
-    await copyPrefix(c.env.FILES, tempPrefix, keyFromBase(destKey, tempName));
+    await copyPrefix(c.env.FILES, tempPrefix, keyFromBase(destKey, finalName));
   } else {
-    await copyKey(c.env.FILES, tempPrefix, destKey + tempName);
+    await copyKey(c.env.FILES, tempPrefix, destKey + finalName);
   }
   if (share) {
     await removeShareToByShareIds(c.env.DB, [share.shareID]);
