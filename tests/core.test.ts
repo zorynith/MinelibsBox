@@ -7,6 +7,7 @@ import { md5, mcryptEncode, mcryptDecode, hashSimpleBytes } from "../app/lib/mcr
 import { sha256Hex } from "../app/lib/hash";
 import { parseSearchPathSpec, contentSearchSnippet, isSearchableTextFile } from "../app/lib/explorer-search";
 import { hasAuth } from "../app/lib/source-auth";
+import { SCHEMA_STATEMENTS } from "../app/lib/db-schema";
 
 test("zip path sanitize and inner path parse", () => {
   assert.equal(safeZipEntryName("../a/./b\\c.txt"), "a/b/c.txt");
@@ -66,4 +67,12 @@ test("auth bitmask", () => {
   assert.equal(hasAuth(3, 1), true);
   assert.equal(hasAuth(3, 2), true);
   assert.equal(hasAuth(3, 4), false);
+});
+
+test("db schema statements baseline", () => {
+  assert.ok(SCHEMA_STATEMENTS.length > 20);
+  assert.ok(SCHEMA_STATEMENTS.some((s) => s.includes("CREATE TABLE IF NOT EXISTS users")));
+  assert.ok(SCHEMA_STATEMENTS.some((s) => s.includes("CREATE TABLE IF NOT EXISTS source_history")));
+  const tables = SCHEMA_STATEMENTS.map((s) => /CREATE TABLE IF NOT EXISTS\s+([a-zA-Z0-9_]+)/.exec(s)?.[1]).filter(Boolean) as string[];
+  assert.equal(new Set(tables).size, tables.length);
 });
