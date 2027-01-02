@@ -14,6 +14,7 @@ import { md5 } from "./mcrypt";
 import { resolveFileSource } from "./source";
 import type { AuthUser } from "./auth";
 import { ioClientOf } from "./io";
+import { getUserFileKey, keyFromBase } from "./r2";
 import type { SourceRef } from "./source";
 
 export interface ShareRow {
@@ -282,7 +283,6 @@ export async function resolveShareStorage(
   if (path.startsWith("{source:") || path.startsWith("{io:")) {
     const r = await resolveFileSource(env, owner, path);
     if (!r.ok) return null;
-    const { keyFromBase } = await import("./r2");
     const rel = r.relPath;
     const key = keyFromBase(r.source.baseKey, rel);
     const io = ioClientOf(r.source);
@@ -308,7 +308,6 @@ export async function resolveShareStorage(
     const name = rel.split("/").filter(Boolean).pop() || rel;
     return { source: r.source, relPath: rel, type: "file", name, realPath: path };
   }
-  const { getUserFileKey } = await import("./r2");
   if (isFolder) {
     const key = getUserFileKey(owner.username, path);
     const listed = await env.FILES.list({ prefix: key, limit: 1 });

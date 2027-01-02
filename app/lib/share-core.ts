@@ -21,20 +21,17 @@ import type { SourceRef } from "../lib/source";
 import { ioClientOf } from "../lib/io";
 import { getGroupAuthValue } from "../lib/source-auth";
 import { roleAllowsAction } from "../lib/auth-role";
-import { md5, mcryptDecode } from "../lib/mcrypt";
-import JSZip from "jszip";
-import { readZipCentralDirectory } from "../lib/zip-central";
-import type { ZipCentralRangeResult } from "../lib/zip-central";
-import { safeZipEntryName, zipDecodeFileName, parseZipInnerPath } from "../lib/zip-path";
 import { toUnix } from "../lib/time";
 import type { ShareRow } from "../lib/share";
-import { shareOptions, getShareByHash, listUserShares, incNumDownload, normShareSourcePath, resolveShareSource, resolveShareStorage, shareLinkRoot, getUnlockedShares, setSharePassUnlocked, parsePublishPath } from "../lib/share";
+import { shareOptions, getShareByHash, listUserShares, incNumDownload, normShareSourcePath, resolveShareSource, resolveShareStorage, shareLinkRoot, getUnlockedShares, setSharePassUnlocked } from "../lib/share";
 import { getShareToList } from "../lib/share-to";
 import { sendCheckAuth, sendShareSiteAppend } from "../routes/share-out-api";
 import { reqParams } from "../lib/http";
 import type { AppContext } from "./types";
+import { shareJoinRel, shareKeyOf, shareHeadOf, shareFolderStats, shareStorageKey, parseShareLinkRel, decodeSharePassword, maskName } from "./share-storage";
 
 export type { AppContext, Vars } from "./types";
+export * from "./share-storage";
 
 export const L = {  notExist: "分享不存在！",
   expiredTips: "抱歉，该分享已过期,请联系分享者！",
@@ -51,93 +48,12 @@ export const L = {  notExist: "分享不存在！",
   success: "操作成功",
 };
 
-export async function shareStreamBytes(stream: ReadableStream<Uint8Array>): Promise<Uint8Array> {
-  const reader = stream.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    if (value) { chunks.push(value); total += value.byteLength; }
-  }
-  const out = new Uint8Array(total);
-  let off = 0;
-  for (const ch of chunks) { out.set(ch, off); off += ch.byteLength; }
-  return out;
-}
 
-export function shareJoinRel(baseRel: string, rel: string, isDir = false): string {
-  const base = baseRel.replace(/\/+$/, "");
-  if (!rel) return isDir ? base + "/" : base;
-  return isDir ? base + "/" + rel.replace(/\/+$/, "") + "/" : base + "/" + rel;
-}
 
-export function shareKeyOf(owner: AuthUser, source: SourceRef | null, relPath: string): string {
-  if (source) return keyFromBase(source.baseKey, relPath);
-  if (relPath.startsWith("__publish__/")) return relPath;
-  return getUserFileKey(owner.username, relPath);
-}
 
-export async function shareHeadOf(env: Env, owner: AuthUser, source: SourceRef | null, relPath: string): Promise<{ size: number; contentType: string; lastModified: string | null } | null> {
-  const key = shareKeyOf(owner, source, relPath);
-  const io = source ? ioClientOf(source) : null;
-  if (io) return io.head(key).catch(() => null);
-  const o = await env.FILES.head(key).catch(() => null);
-  if (!o) return null;
-  return { size: o.size, contentType: o.httpMetadata?.contentType || "", lastModified: o.uploaded ? o.uploaded.toISOString() : null };
-}
 
-export async function shareReadBytes(env: Env, owner: AuthUser, source: SourceRef | null, relPath: string): Promise<Uint8Array | null> {
-  const key = shareKeyOf(owner, source, relPath);
-  const io = source ? ioClientOf(source) : null;
-  if (io) {
-    const g = await io.get(key).catch(() => null);
-    if (!g) return null;
-    return shareStreamBytes(g.body);
-  }
-  const o = await env.FILES.get(key).catch(() => null);
-  if (!o) return null;
-  return new Uint8Array(await o.arrayBuffer());
-}
 
-export async function shareListDir(env: Env, owner: AuthUser, source: SourceRef | null, relPath: string): Promise<{ folders: { name: string }[]; files: { name: string; size: number; uploaded?: string }[] } | null> {
-  const key = shareKeyOf(owner, source, relPath);
-  const prefix = key.endsWith("/") ? key : key + "/";
-  const io = source ? ioClientOf(source) : null;
-  if (io) {
-    const listed = await io.list(prefix).catch(() => null);
-    if (!listed) return null;
-    const folders = listed.folders.map((k) => ({ name: k.split("/").filter(Boolean).pop() || k }));
-    // 过滤目录占位对象自身 (key 恰等于 prefix), 对齐 explorer list/path 的处理
-    const files = listed.files
-      .filter((f) => f.key !== prefix && f.key !== prefix.replace(/\/$/, ""))
-      .map((f) => ({ name: f.key.split("/").pop() || f.key, size: f.size }));
-    return { folders, files };
-  }
-  const listed = await env.FILES.list({ prefix, delimiter: "/" });
-  const folders = (listed.delimitedPrefixes || []).map((p) => ({ name: p.split("/").filter(Boolean).pop() || p }));
-  const files = listed.objects.filter((o) => o.key !== prefix).map((o) => ({ name: o.key.split("/").pop() || o.key, size: o.size, uploaded: o.uploaded ? o.uploaded.toISOString() : undefined }));
-  return { folders, files };
-}
 
-export async function shareFolderStats(env: Env, owner: AuthUser, source: SourceRef | null, relPath: string, depth = 0): Promise<{ files: number; bytes: number }> {
-  if (depth > 100) return { files: 0, bytes: 0 };
-  const dir = relPath.endsWith("/") ? relPath : relPath + "/";
-  const list = await shareListDir(env, owner, source, dir);
-  if (!list) return { files: 0, bytes: 0 };
-  let files = 0;
-  let bytes = 0;
-  for (const f of list.files) {
-    files += 1;
-    bytes += f.size || 0;
-  }
-  for (const sub of list.folders) {
-    const st = await shareFolderStats(env, owner, source, dir + sub.name + "/", depth + 1);
-    files += st.files;
-    bytes += st.bytes;
-  }
-  return { files, bytes };
-}
 
 export async function shareLinkPathInfo(c: AppContext, path: string): Promise<{ error: string } | { type: "folder" | "file"; fileNum: number }> {
   const m = (path || "").match(/^\{shareItemLink:([^}]+)\}/);
@@ -159,24 +75,7 @@ export async function shareLinkPathInfo(c: AppContext, path: string): Promise<{ 
   return { type: "folder", fileNum: stat.files };
 }
 
-export function shareStorageKey(username: string, realPath: string): string {
-  const pub = parsePublishPath(realPath);
-  if (pub) {
-    const rest = realPath.slice(realPath.indexOf("}") + 1).replace(/^\/+/, "");
-    return pub.key + (rest ? "/" + rest : "");
-  }
-  return getUserFileKey(username, realPath);
-}
 
-/** 分享路径归一化: 去掉 source 前缀并规范斜杠; 非 source 路径统一回落根目录。 */
-export function shareToRealPath(p: string): string {
-  let s = (p || "/").replace(/\\/g, "/").replace(/\/+/g, "/");
-  const src = s.match(/^\{source:(home|\d+)\}(.*)$/);
-  if (src) s = src[2].replace(/^\/+/, "") || "/";
-  if (s.startsWith("{")) return "/";
-  if (!s.startsWith("/")) s = "/" + s;
-  return s;
-}
 
 export function parseShareID(params: Record<string, any>): string {
   if (typeof params.shareID === "string" && params.shareID) return params.shareID;
@@ -197,27 +96,9 @@ export function parseShareID(params: Record<string, any>): string {
   return "";
 }
 
-export function parseShareLinkRel(share: ShareRow, path: string): string | null {
-  const prefix = `{shareItemLink:${share.shareHash}}`;
-  if (typeof path !== "string" || !path.startsWith(prefix)) return null;
-  return path.slice(prefix.length).replace(/^\/+/, "");
-}
 
-export function joinShareRealPath(sourcePath: string, rel: string, isDir = false): string {
-  const base = normShareSourcePath(sourcePath).replace(/\/+$/, "");
-  if (!rel) return isDir ? base + "/" : base;
-  return isDir ? base + "/" + rel.replace(/\/+$/, "") + "/" : base + "/" + rel;
-}
 
-export function decodeSharePassword(pwd: string): string {
-  const kodID = "DEV-MB-0001";
-  return mcryptDecode(pwd, md5(kodID));
-}
 
-export function maskName(name: string): string {
-  if (!name) return "";
-  return name.length > 3 ? name.slice(0, 3) + "***" : name;
-}
 
 export function shareUserInfo(user: AuthUser): Record<string, unknown> {
   const name = user.nickname || user.username;
@@ -630,119 +511,10 @@ export async function resolveShareSourceForUser(env: Env, user: AuthUser, path: 
   return { type: "file", name, realPath: filePath };
 }
 
-export function shareZipList(entries: Array<{ name: string; dir: boolean; size: number; mtimeSec: number }>): Record<string, unknown>[] {
-  const list: Record<string, unknown>[] = [];
-  for (let i = 0; i < entries.length; i++) {
-    const en = entries[i];
-    const filename = safeZipEntryName(en.name);
-    if (!filename) continue;
-    list.push({
-      filename,
-      stored_filename: filename,
-      folder: en.dir,
-      index: i,
-      mtime: en.mtimeSec,
-      size: en.size,
-    });
-  }
-  return list;
-}
 
-export async function shareRangeRead(c: AppContext, owner: AuthUser, source: SourceRef | null, relPath: string, start: number, endInclusive: number): Promise<ZipCentralRangeResult> {
-  const key = shareKeyOf(owner, source, relPath);
-  const io = source ? ioClientOf(source) : null;
-  if (io) {
-    const g = await io.get(key, { range: [start, endInclusive] }).catch(() => null);
-    if (!g) return { bytes: null, totalSize: null };
-    return { bytes: await shareStreamBytes(g.body), totalSize: g.totalSize ?? null };
-  }
-  const head = await c.env.FILES.head(key).catch(() => null);
-  if (!head) return { bytes: null, totalSize: null };
-  const r = await c.env.FILES.get(key, { range: { offset: start, length: endInclusive - start + 1 } }).catch(() => null);
-  if (!r) return { bytes: null, totalSize: null };
-  return { bytes: new Uint8Array(await r.arrayBuffer()), totalSize: head.size };
-}
 
-export async function shareZipObject(c: AppContext, owner: AuthUser, storage: { source: SourceRef | null; relPath: string }, rel: string): Promise<{ key: string; bytes: Uint8Array } | null> {
-  const fullRel = shareJoinRel(storage.relPath, rel);
-  const io = storage.source ? ioClientOf(storage.source) : null;
-  const key = shareKeyOf(owner, storage.source, fullRel);
-  if (io) {
-    const g = await io.get(key).catch(() => null);
-    if (!g) return null;
-    return { key, bytes: await shareStreamBytes(g.body) };
-  }
-  const obj = await c.env.FILES.get(key).catch(() => null);
-  if (!obj) return null;
-  const bytes = await obj.arrayBuffer().catch(() => null);
-  if (!bytes) return null;
-  return { key, bytes: new Uint8Array(bytes) };
-}
 
-export async function shareFileGetZipInner(c: AppContext, share: ShareRow, owner: AuthUser, storage: { source: SourceRef | null; relPath: string }, rawPath: string): Promise<Response | null> {
-  const zipInner = parseZipInnerPath(rawPath);
-  if (!zipInner) return null;
-  const rel = parseShareLinkRel(share, zipInner.zipPath);
-  if (rel === null) return null;
-  const zo = await shareZipObject(c, owner, storage, rel);
-  if (!zo) return null;
-  const zip = await JSZip.loadAsync(zo.bytes, { decodeFileName: zipDecodeFileName });
-  const entries = Object.values(zip.files);
-  const last = zipInner.indexArray[zipInner.indexArray.length - 1];
-  const entry = entries[last];
-  if (!entry || entry.dir) return null;
-  const entryBytes = await entry.async("uint8array").catch(() => null);
-  if (!entryBytes) return null;
-  const name = zipInner.name || safeZipEntryName(entry.name);
-  const content = new TextDecoder().decode(entryBytes);
-  return c.json({
-    code: true,
-    data: {
-      name,
-      path: rawPath,
-      pathDisplay: name,
-      ext: name.includes(".") ? name.split(".").pop()!.toLowerCase() : "",
-      size: entryBytes.byteLength,
-      charset: "utf-8",
-      base64: "0",
-      pageInfo: { page: 1, pageNum: 1, pageTotal: 1 },
-      content,
-    },
-  });
-}
 
-export async function shareUnzipListHandler(c: AppContext): Promise<Response> {
-  const params = await reqParams(c);
-  const init = await initShare(c, params);
-  if (!init.ok) return init.response;
-  const { share, owner, storage } = init;
-  const errMsg = authCheck(c, share, "fileget", params);
-  if (errMsg) return c.json({ code: false, data: errMsg });
-
-  const path = typeof params.path === "string" ? params.path : "";
-  const rel = parseShareLinkRel(share, path);
-  if (rel === null) return c.json({ code: false, data: L.pathNotExists });
-  const fullRel = shareJoinRel(storage.relPath, rel);
-
-  // 优先只读 central directory (Range 下载, 规避全量下载慢)
-  const central = await readZipCentralDirectory({
-    readRange: (s, e) => shareRangeRead(c, owner, storage.source, fullRel, s, e),
-  }).catch(() => null);
-  if (central && central.length > 0) return c.json({ code: true, data: shareZipList(central) });
-
-  // 回退: 全量下载 + JSZip 解析
-  const zo = await shareZipObject(c, owner, storage, rel);
-  if (!zo) return c.json({ code: false, data: L.pathNotExists });
-  const zip = await JSZip.loadAsync(zo.bytes, { decodeFileName: zipDecodeFileName });
-  const entries = Object.values(zip.files);
-  const list = shareZipList(entries.map((e: any) => ({
-    name: e.name,
-    dir: e.dir,
-    size: e.dir ? 0 : ((e._data?.uncompressedSize ?? 0)),
-    mtimeSec: e.date ? Math.floor(e.date.getTime() / 1000) : 0,
-  })));
-  return c.json({ code: true, data: list });
-}
 
 export async function shareTargetMake(env: Env, shareID: number): Promise<Record<string, unknown>[]> {
   const targets = await getShareToList(env.DB, shareID);

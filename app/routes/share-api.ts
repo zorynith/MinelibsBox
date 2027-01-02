@@ -27,7 +27,9 @@ import { mcryptDecode } from "../lib/mcrypt";
 import { applyEpubReaderCovers } from "../lib/file-thumb";
 import { shareOptions, incNumView, shareLinkRoot } from "../lib/share";
 import { reqParams } from "../lib/http";
-import { L, shareJoinRel, shareKeyOf, shareHeadOf, shareReadBytes, shareListDir, shareStorageKey, parseShareLinkRel, joinShareRealPath, shareCanEdit, shareItemInfo, buildSharePageData, initShare, authCheck, shareFileOutHandler, tipsHtml, parseDataArr, shareFileGetZipInner, shareUnzipListHandler } from "../lib/share-core";
+import { L, shareJoinRel, shareKeyOf, shareHeadOf, shareReadBytes, shareListDir, shareStorageKey, parseShareLinkRel, joinShareRealPath, shareCanEdit, shareItemInfo, buildSharePageData, initShare, authCheck, shareFileOutHandler, tipsHtml, parseDataArr } from "../lib/share-core";
+import { shareFileGetZipInner, shareUnzipListHandler } from "../lib/share-zip";
+import { fileOutHandler } from "../lib/explorer-core";
 import { link, linkFile, linkSafe, linkOut, decodeBase64, mergeChunks, listAllKeys, deleteR2Directory, getShareClip, setShareClip, clearShareClip, runSharePaste, shareZipCollect } from "../lib/share-virtual";
 import type { Vars } from "../lib/share-core";
 
@@ -46,7 +48,6 @@ shareApi.all("/share/file", async (c) => {
   const downFilename = typeof params.downFilename === "string" ? params.downFilename : "";
   const rawName = typeof params.name === "string" ? params.name.replace(/^\/+/, "") : "";
   const name = downFilename || rawName || undefined;
-  const { fileOutHandler } = await import("../lib/explorer-core");
   return fileOutHandler(c, isDownload ? "attachment" : "inline", { path, name });
 });
 

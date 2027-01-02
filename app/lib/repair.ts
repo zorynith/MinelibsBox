@@ -3,6 +3,7 @@
  * 路由层 repair-api.ts 仅保留鉴权、HTTP 输出与路由分发。
  */
 import { getIoSourceList } from "./db";
+import { dbAll, dbRun } from "./d1";
 import { deleteDirectory, keyFromBase } from "./r2";
 import { ioClientOf, type IoClient } from "./io";
 import { resolveFileSource, pathSourceID, type SourceRef } from "./source";
@@ -22,17 +23,15 @@ export type BaseRef = { base: string; io: IoClient | null; vpath: string };
  */
 export async function storageBases(env: Env, users?: RepairUser[]): Promise<BaseRef[]> {
   const list: BaseRef[] = [];
-  const rows = users ?? ((await env.DB.prepare("SELECT id, username, role FROM users").all()) as any).results as RepairUser[];
+  const rows = users ?? (await dbAll<RepairUser>(env.DB, "SELECT id, username, role FROM users"));
   for (const u of rows) {
     list.push({ base: `${u.username}/`, io: null, vpath: "{source:home}/" });
     // 001 私密保险箱: 独立前缀 __safe__/<userID>/, 虚拟路径 {block:safe}/
     list.push({ base: `__safe__/${u.id}/`, io: null, vpath: "{block:safe}/" });
   }
   // 001 部门空间: __group__/<groupID>/, 虚拟路径 {source:<groupID>}/
-  const groups = (await env.DB.prepare("SELECT id FROM groups").all().catch(() => ({ results: [] }))) as unknown as {
-    results: { id: number }[];
-  };
-  for (const g of groups.results || []) {
+  const groups = await dbAll<{ id: number }>(env.DB, "SELECT id FROM groups").catch(() => []);
+  for (const g of groups) {
     list.push({ base: `__group__/${g.id}/`, io: null, vpath: `{source:${g.id}}/` });
   }
   for (const s of await getIoSourceList(env.DB)) {
@@ -157,7 +156,7 @@ export async function resetShareTo(db: D1Database, pathPrefix?: string): Promise
     // 001 pathWhere(shareTo): 仅处理该目录下 share 的记录; share 存在则不会删除, 结果与无 path 时该范围内一致。
     return 0;
   }
-  const res = await db.prepare("DELETE FROM share_to WHERE shareID NOT IN (SELECT shareID FROM share)").run();
+  const res = await dbRun(db, "DELETE FROM share_to WHERE shareID NOT IN (SELECT shareID FROM share)");
   return res.meta.changes ?? 0;
 }
 
@@ -179,11 +178,10 @@ export function effectiveShareSourceID(share: { sourceID: string; sourcePath: st
 export type ShareRowFull = import("../lib/share").ShareRow & { username: string; ownerID: number; ownerRole: string };
 
 export async function resetShare(env: Env, pathPrefix?: string): Promise<{ share: number; shareTo: number }> {
-  const rows = (await env.DB.prepare(
-    "SELECT s.*, u.username, u.id AS ownerID, u.role AS ownerRole FROM share s JOIN users u ON u.id = s.userID"
-  ).all()) as unknown as { results: ShareRowFull[] };
+  const rows = await dbAll<ShareRowFull>(env.DB,
+    "SELECT s.*, u.username, u.id AS ownerID, u.role AS ownerRole FROM share s JOIN users u ON u.id = s.userID");
   const removedIds: number[] = [];
-  for (const share of rows.results) {
+  for (const share of rows) {
     // 001: sourceID == '0' (io/URL 分享) 不处理
     if (effectiveShareSourceID(share) === "0") continue;
     if (pathPrefix && !(share.sourcePath === pathPrefix || share.sourcePath.startsWith(pathPrefix.endsWith("/") ? pathPrefix : pathPrefix + "/"))) continue;
@@ -198,13 +196,13 @@ export async function resetShare(env: Env, pathPrefix?: string): Promise<{ share
   for (let i = 0; i < removedIds.length; i += 500) {
     const chunk = removedIds.slice(i, i + 500);
     const ph = chunk.map(() => "?").join(",");
-    const r = await env.DB.prepare(`DELETE FROM share_to WHERE shareID IN (${ph})`).bind(...chunk).run();
+    const r = await dbRun(env.DB, `DELETE FROM share_to WHERE shareID IN (${ph})`, chunk);
     shareToNum += r.meta.changes ?? 0;
   }
   for (let i = 0; i < removedIds.length; i += 500) {
     const chunk = removedIds.slice(i, i + 500);
     const ph = chunk.map(() => "?").join(",");
-    await env.DB.prepare(`DELETE FROM share WHERE shareID IN (${ph})`).bind(...chunk).run();
+    await dbRun(env.DB, `DELETE FROM share WHERE shareID IN (${ph})`, chunk);
   }
   return { share: removedIds.length, shareTo: shareToNum };
 }
@@ -212,14 +210,12 @@ export async function resetShare(env: Env, pathPrefix?: string): Promise<{ share
 // ============ resetSourceHistory - 历史版本不存在的数据清理 ============
 
 export async function resetSourceHistory(env: Env, bases: BaseRef[], pathPrefix?: string): Promise<number> {
-  const rows = (await env.DB.prepare("SELECT id, path, fileKey FROM source_history").all()) as unknown as {
-    results: { id: number; path: string; fileKey: string }[];
-  };
+  const rows = await dbAll<{ id: number; path: string; fileKey: string }>(env.DB, "SELECT id, path, fileKey FROM source_history");
   let removed = 0;
-  for (const row of rows.results) {
+  for (const row of rows) {
     if (pathPrefix && !(row.path === pathPrefix || row.path.startsWith(pathPrefix.endsWith("/") ? pathPrefix : pathPrefix + "/"))) continue;
     if (await historyFileKeyExists(env, bases, row.fileKey)) continue;
-    await env.DB.prepare("DELETE FROM source_history WHERE id = ?").bind(row.id).run();
+    await dbRun(env.DB, "DELETE FROM source_history WHERE id = ?", [row.id]);
     removed++;
   }
   return removed;
@@ -228,9 +224,9 @@ export async function resetSourceHistory(env: Env, bases: BaseRef[], pathPrefix?
 // ============ 回收站 ============
 
 export async function usersById(env: Env): Promise<Map<number, RepairUser>> {
-  const rows = (await env.DB.prepare("SELECT id, username, role FROM users").all()) as unknown as { results: RepairUser[] };
+  const rows = await dbAll<RepairUser>(env.DB, "SELECT id, username, role FROM users");
   const map = new Map<number, RepairUser>();
-  for (const u of rows.results) map.set(u.id, u);
+  for (const u of rows) map.set(u.id, u);
   return map;
 }
 
@@ -338,13 +334,10 @@ export async function clearEmptyFiles(env: Env, bases: BaseRef[]): Promise<numbe
 
 export async function listFileNotExists(env: Env, bases: BaseRef[]): Promise<string[]> {
   const out: string[] = [];
-  const rows = (await env.DB.prepare(
-    "SELECT s.shareID, s.title, s.sourceID, s.sourcePath, u.username, u.id AS ownerID, u.role AS ownerRole FROM share s JOIN users u ON u.id = s.userID"
-  ).all()) as unknown as {
-    results: { shareID: number; title: string; sourceID: string; sourcePath: string; username: string; ownerID: number; ownerRole: string }[];
-  };
+  const rows = await dbAll<{ shareID: number; title: string; sourceID: string; sourcePath: string; username: string; ownerID: number; ownerRole: string }>(env.DB,
+    "SELECT s.shareID, s.title, s.sourceID, s.sourcePath, u.username, u.id AS ownerID, u.role AS ownerRole FROM share s JOIN users u ON u.id = s.userID");
   const seen = new Set<string>();
-  for (const r of rows.results) {
+  for (const r of rows) {
     if (effectiveShareSourceID(r) === "0") continue;
     const share = {
       shareID: r.shareID,
@@ -371,10 +364,8 @@ export async function listFileNotExists(env: Env, bases: BaseRef[]): Promise<str
     }
   }
   // 历史版本实体缺失的记录
-  const hist = (await env.DB.prepare("SELECT path, fileKey FROM source_history").all()) as unknown as {
-    results: { path: string; fileKey: string }[];
-  };
-  for (const h of hist.results) {
+  const hist = await dbAll<{ path: string; fileKey: string }>(env.DB, "SELECT path, fileKey FROM source_history");
+  for (const h of hist) {
     if (!(await historyFileKeyExists(env, bases, h.fileKey)) && !seen.has(h.path)) {
       seen.add(h.path);
       out.push(h.path);

@@ -15,6 +15,10 @@ import { Hono } from "hono";
 import { authRequired, isAdmin, type AuthUser } from "../lib/auth";
 import { getSetting, setSetting } from "../lib/db";
 import { ok, fail } from "../lib/admin-http";
+import { registerMethodTask, taskNextTime, parseTaskTime, checkTaskEvent, runTask, runDueTasks as runDueTasksCore, type TaskRow } from "../lib/autotask";
+import { runMsgWarningTasks } from "../lib/msg-warning";
+import { runDbBackup, runFileBackup, runSystemRecycleClear } from "../lib/backup";
+import type { Vars } from "../lib/types";
 
 
 const autoTaskApi = new Hono<{ Bindings: Env; Variables: Vars }>();
@@ -52,33 +56,27 @@ function adminGuard(c: any): boolean {
 }
 
 // ============ 计划任务执行器 (核心逻辑在 lib/autotask.ts) ============
-import { registerMethodTask, taskNextTime, parseTaskTime, checkTaskEvent, runTask, runDueTasks as runDueTasksCore, type TaskRow } from "../lib/autotask";
-import type { Vars } from "../lib/types";
 
 // 通知中心计划任务 (plugin/msgWarning/taskInfo 建的任务, event 固定为 msgWarningPlugin.autoTask)。
 // 001 由 msgWarningSysTask::autoTask 分发通知; worker 侧执行真实巡检
 // (管理员未绑定邮箱、当日下载超限), 其余宿主指标类事件无数据源。
 registerMethodTask("msgWarningPlugin.autoTask", async (c) => {
-  const { runMsgWarningTasks } = await import("../lib/msg-warning");
   const summary = await runMsgWarningTasks(c);
   return summary.events >= 0;
 });
 
 // 数据备份计划任务 (001 adminBackup::autoTask / fileTask)
 registerMethodTask("admin.backup.autoTask", async (c) => {
-  const { runDbBackup } = await import("../lib/backup");
   const r = await runDbBackup(c.env);
   return r.ok;
 });
 registerMethodTask("admin.backup.fileTask", async (c) => {
-  const { runFileBackup } = await import("../lib/backup");
   const r = await runFileBackup(c.env);
   return r.ok;
 });
 
 // 系统回收站自动清空计划任务 (001 adminStorage::systemRecycleClear)
 registerMethodTask("admin.storage.systemRecycleClear", async (c) => {
-  const { runSystemRecycleClear } = await import("../lib/backup");
   await runSystemRecycleClear(c.env);
   return true;
 });
