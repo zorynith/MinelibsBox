@@ -12,11 +12,10 @@
 import { Hono } from "hono";
 import type { AuthUser } from "../lib/auth";
 import { verifyPassword } from "../lib/auth";
-import { getUserByUsername, getUserById, getSession, getPluginMeta, getFavorites } from "../lib/db";
+import { getUserByUsername, getSession, getPluginMeta, getFavorites } from "../lib/db";
 import { resolveFileSource } from "../lib/source";
 import { keyFromBase, listDirectory, deleteDirectory, getFileMimeType } from "../lib/r2";
 import { detectLang, loadLangPack } from "../lib/i18n-lang";
-import { getSessionId } from "../lib/auth";
 
 type Vars = { currentUser: AuthUser };
 
@@ -115,11 +114,6 @@ function davRelPath(url: URL): string {
     /* keep raw */
   }
   return rel.replace(/\/+/g, "/");
-}
-
-/** 个人空间根虚拟路径。 */
-function personalRoot(): string {
-  return "{source:home}/";
 }
 
 /** {block:files} 第一层: 收藏夹/个人空间/我所在的部门/与我协作 + 企业网盘(部门)。返回 [{name, path}]。 */
@@ -414,8 +408,6 @@ async function handleDav(request: Request, env: Env, ctx: any, c?: any): Promise
 
   const source = resolved.source;
   const relPath = resolved.relPath;
-  const isRoot = relPath === "/" || relPath === "";
-
   switch (method) {
     case "PROPFIND": {
       const depth = request.headers.get("Depth") || "0";

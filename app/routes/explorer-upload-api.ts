@@ -12,7 +12,7 @@ import { addAuditLog, getSetting, getUserOption, getSourceMeta } from "../lib/db
 import { sizeFormat, gbLimit } from "../lib/limit";
 import { hashSimpleBytes } from "../lib/mcrypt";
 import { requireSourceAuth, checkSpaceQuota, invalidateSpaceUsageByBase } from "../lib/explorer-space";
-import { normDirPath, uploadPathAllowReplace, fileSourceID, externalIoOf, uniqueNameInDirSrc, readObjectBytes, writeObject, headObject, uploadInfoJson, listAllKeys, decodeBase64 } from "../lib/explorer-fs";
+import { normDirPath, uploadPathAllowReplace, fileSourceID, externalIoOf, uniqueNameInDirSrc, writeObject, headObject, uploadInfoJson, listAllKeys } from "../lib/explorer-fs";
 import { mergeChunks, findFileHash, recordFileHash, readChunkHashMap, fastUploadCopy } from "../lib/explorer-upload";
 import { saveFileHistory } from "../lib/explorer-history";
 import { reqParams } from "../lib/http";

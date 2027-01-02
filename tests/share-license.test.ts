@@ -11,6 +11,7 @@ import {
 } from "../app/lib/share-core";
 import { b64decode, b64encode, parseJsonArray, parseShareItemPath } from "../app/lib/share-virtual";
 import { DEV_KOD, devLicenseHashes, devLicenseItem } from "../app/lib/license";
+import { md5, rc4Crypt, bytesToBinaryStr, base64ToBytes } from "../app/lib/mcrypt";
 
 test("license dev items and hashes keep the development contract", () => {
   const item = devLicenseItem(5);
@@ -28,6 +29,16 @@ test("license dev items and hashes keep the development contract", () => {
   assert.match(hashes.systemHash, /^[A-Za-z0-9._-]+$/);
   const decodedVh = atob(hashes.versionHash.split("").reverse().join(""));
   assert.match(decodedVh, /^[A-Za-z0-9._-]+$/);
+  // versionHash 可被前端相同算法还原为规定明文结构 (前10 + versionType + 后16)
+  const sec = decodedVh.slice(0, 4);
+  const cipherB64 = decodedVh.slice(4).replace(/-/g, "+").replace(/_/g, "/").replace(/\./g, "=");
+  const cipher = base64ToBytes(cipherB64);
+  const keyMd5 = md5("@dfq[-)&*^*%(_90");
+  const keya = md5(keyMd5.slice(0, 16));
+  const keyb = md5(keyMd5.slice(16));
+  const vhPlain = bytesToBinaryStr(rc4Crypt(cipher, keya + md5(keya + sec)));
+  assert.equal(decodeURIComponent(vhPlain.slice(26)), "0123456789Babcdefghijklmnop");
+  assert.equal(vhPlain.slice(10, 26), md5(vhPlain.slice(26) + keyb).slice(0, 16));
   const decodedVhu = atob(hashes.versionHashUser).split("").reverse().join("");
   assert.match(decodedVhu, /^[A-Za-z0-9._-]+$/);
 });

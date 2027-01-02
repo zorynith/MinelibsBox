@@ -17,20 +17,17 @@
  */
 import { sha256Hex } from "../lib/hash";
 import { STATIC_VERSION } from "../lib/version";
-import { Hono } from "hono";
 import JSZip from "jszip";
-import { authRequired } from "../lib/auth";
 import type { AuthUser } from "../lib/auth";
-import { getAppHost, getStaticHost } from "../lib/user-system";
-import { detectLang, loadLangPack } from "../lib/i18n-lang";
-import { t } from "../lib/i18n";
+import { getAppHost } from "../lib/user-system";
+import { loadLangPack } from "../lib/i18n-lang";
 import { defaultPluginConfig, jsEscape, loadPluginLang, resolvePluginPackage } from "../lib/plugins";
 export { jsEscape };
 import { getFileMimeType, getUserFileKey, keyFromBase } from "../lib/r2";
 import { fileStreamResponse } from "../lib/file-stream";
 export { fileStreamResponse };
 import { getShareByHash, resolveShareStorage } from "../lib/share";
-import { getPluginMeta, getUserById, setPluginConfig, getAllUserOptions, deleteUserOption } from "../lib/db";
+import { getPluginMeta, getUserById, setPluginConfig, getAllUserOptions } from "../lib/db";
 import { AUTO_VIEWER_CAD_FONTS } from "../lib/autoviewer-fonts";
 import { md5, hmacMd5 } from "../lib/mcrypt";
 import { resolveFileSource } from "../lib/source";
@@ -39,16 +36,6 @@ import { AUTH_DOWNLOAD, AUTH_EDIT, AUTH_VIEW, getGroupAuthValue, getPersonalAuth
 import { ioClientOf } from "../lib/io";
 import type { IoClient } from "../lib/io";
 import { parseShareLinkRel, joinShareRealPath } from "../lib/share-core";
-import { handleAdminer } from "../routes/adminer";
-import {
-  msgWarningTableHandler,
-  msgWarningActionHandler,
-  msgWarningNoticeHandler,
-  msgWarningAutoTaskHandler,
-  msgWarningTaskInfoHandler,
-  msgWarningMessageHandler,
-  msgWarningSendTypeHandler,
-} from "../lib/msg-warning";
 
 export type Vars = { currentUser: AuthUser };
 
@@ -627,7 +614,7 @@ export async function renderSimpleClock(c: any, params: { staticPath: string }) 
 }
 
 export async function renderWebodf(c: any, params: { rawPath: string; fileName: string; ext: string; appHost: string; staticPath: string; lang: string }) {
-  const { rawPath, fileName, ext, appHost, staticPath, lang } = params;
+  const { rawPath, fileName, ext, staticPath, lang } = params;
   const title = "Opendocument Viewer";
 
   // 文件检查：不存在或空文件直接报错
@@ -1161,7 +1148,7 @@ export async function renderKodApp(
 }
 
 export async function renderDrawio(c: any, params: { rawPath: string; fileName: string; appHost: string; staticPath: string; lang: string }) {
-  const { rawPath, fileName, appHost, staticPath, lang } = params;
+  const { rawPath, staticPath, lang } = params;
   const lng = await loadPluginLang(c.env.ASSETS, "drawio", lang);
   const title = lng["drawio.meta.title"] || "Draw.io";
   const isShare = rawPath.indexOf("{shareItemLink:") === 0;
@@ -1245,7 +1232,7 @@ export async function drawioSaveHandler(c: any): Promise<Response> {
 }
 
 export async function renderPhotopea(c: any, params: { rawPath: string; fileName: string; ext: string; appHost: string; staticPath: string; lang: string }) {
-  const { rawPath, fileName, ext, appHost, staticPath, lang } = params;
+  const { rawPath, fileName, ext, appHost, lang } = params;
   const lng = await loadPluginLang(c.env.ASSETS, "Photopea", lang);
   const title = lng["Photopea.meta.title"] || "Photopea";
   const isShare = rawPath.indexOf("{shareItemLink:") === 0;
@@ -1272,7 +1259,6 @@ export async function renderPhotopea(c: any, params: { rawPath: string; fileName
     const src = await resolveFileSource(c.env, user as AuthUser, rawPath);
     if (src.ok) canWrite = hasAuth(await sourceAuthOf(c.env, user as AuthUser, src.source), AUTH_EDIT);
   }
-  const enc = encodeURIComponent;
   const saveUrl = canWrite
     ? await fileViewSaveUrl(c, rawPath, user as AuthUser, "saveImg")
     : `/index.php?plugin/Photopea/saveImg&unwritable=1`;
@@ -1353,7 +1339,7 @@ export function b64Decode(b64: string): string {
 }
 
 export async function renderBisheng(c: any, params: { rawPath: string; fileName: string; ext: string; appHost: string; staticPath: string; lang: string }) {
-  const { rawPath, fileName, ext, appHost, staticPath, lang } = params;
+  const { rawPath, fileName, appHost, lang } = params;
   const lng = await loadPluginLang(c.env.ASSETS, "bisheng", lang);
   const title = lng["bisheng.meta.title"] || "Bisheng Office";
   const isShare = rawPath.indexOf("{shareItemLink:") === 0;

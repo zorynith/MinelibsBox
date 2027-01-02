@@ -10,7 +10,7 @@
  *    列表项点击后进入 {shareItem:<shareID>}/ 目录。
  *  - 外链落地页根路径 {shareItemLink:<shareHash>}/。
  */
-import { md5, mcryptDecode } from "./mcrypt";
+import { md5 } from "./mcrypt";
 import { resolveFileSource } from "./source";
 import type { AuthUser } from "./auth";
 import { ioClientOf } from "./io";

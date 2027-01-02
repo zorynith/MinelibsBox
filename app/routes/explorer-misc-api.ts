@@ -4,7 +4,7 @@
  */
 import { Hono } from "hono";
 import { authRequired } from "../lib/auth";
-import { addAuditLog, getFavorites, addFavorite, removeFavoriteByName, renameFavorite, favMoveTop, favMoveBottom, favResetSort, getUserTags, addTag, editTag, removeTag, tagMoveTop, tagMoveBottom, tagResetSort, getTagSources, tagAddSources, tagRemoveSources, getLightApps, addLightApp, updateLightApp, removeLightApp } from "../lib/db";
+import { addAuditLog, getFavorites, addFavorite, removeFavoriteByName, renameFavorite, favMoveTop, favMoveBottom, favResetSort, getUserTags, addTag, editTag, removeTag, tagMoveTop, tagMoveBottom, tagResetSort, tagAddSources, tagRemoveSources, getLightApps, addLightApp, updateLightApp, removeLightApp } from "../lib/db";
 import type { LightAppItem } from "../lib/db";
 import { keyFromBase } from "../lib/r2";
 import { resolveFileSource } from "../lib/source";

@@ -14,54 +14,22 @@
  */
 import { sha256Hex } from "../lib/hash";
 import { Hono } from "hono";
-import { authOptional, authRequired, getSessionId } from "../lib/auth";
+import { authOptional } from "../lib/auth";
 import type { AuthUser } from "../lib/auth";
-import { getUserById, addAuditLog, getSetting, getUserOption, setUserOption } from "../lib/db";
+import { addAuditLog, getSetting } from "../lib/db";
 import { getAppHost } from "../lib/user-system";
-import { apiSignMake } from "../lib/api-sign";
 import { t } from "../lib/i18n";
-import { getUserFileKey, listDirectory, getFileMimeType, keyFromBase } from "../lib/r2";
-import { resolveFileSource, pathSourceID } from "../lib/source";
-import type { SourceRef } from "../lib/source";
+import { getUserFileKey, getFileMimeType, keyFromBase } from "../lib/r2";
+import { resolveFileSource } from "../lib/source";
 import { ioClientOf } from "../lib/io";
-import { getGroupAuthValue, hasAuth, sourceAuthValueOf, AUTH_SHARE } from "../lib/source-auth";
-import { roleAllowsAction } from "../lib/auth-role";
 import { sizeFormat, gbLimit } from "../lib/limit";
-import { md5, mcryptDecode, mcryptEncode } from "../lib/mcrypt";
-import JSZip from "jszip";
-import { readZipCentralDirectory } from "../lib/zip-central";
-import type { ZipCentralRangeResult } from "../lib/zip-central";
-import { safeZipEntryName, zipDecodeFileName, parseZipInnerPath } from "../lib/zip-path";
+import { mcryptDecode } from "../lib/mcrypt";
 import { applyEpubReaderCovers } from "../lib/file-thumb";
-import { nowSec, toUnix } from "../lib/time";
-import type { ShareRow } from "../lib/share";
-import {
-  shareOptions,
-  getShareByHash,
-  getShareById,
-  getShareBySourcePath,
-  listUserShares,
-  addShare,
-  editShare,
-  removeShares,
-  incNumView,
-  incNumDownload,
-  generateShareHash,
-  normShareSourcePath,
-  resolveShareSource,
-  resolveShareStorage,
-  shareLinkRoot,
-  getUnlockedShares,
-  setSharePassUnlocked,
-  parsePublishPath,
-} from "../lib/share";
-import { parseAuthTo, getShareToList, replaceShareTo, removeShareToByShareIds } from "../lib/share-to";
-import { sendCheckAuth, sendShareSiteAppend } from "./shareout-api";
+import { shareOptions, incNumView, shareLinkRoot } from "../lib/share";
 import { reqParams } from "../lib/http";
-import { L, shareStreamBytes, shareJoinRel, shareKeyOf, shareHeadOf, shareReadBytes, shareListDir, shareFolderStats, shareLinkPathInfo, shareStorageKey, toRealPath, parseShareID, parseShareLinkRel, joinShareRealPath, decodeSharePassword, maskName, shareUserInfo, shareCanEdit, shareItemInfo, buildSharePageData, buildManageShareInfo, shareError, initShare, authCheck, shareFileOutHandler, tipsHtml, parseDataArr, extractShareID, checkSetAuthAllow, resolveShareSourceForUser, shareZipList, shareRangeRead, shareZipObject, shareFileGetZipInner, shareUnzipListHandler, shareTargetMake, myShareList } from "../lib/share-core";
-import { parseShareItemPath, listUserShareVirtual, getUserGroupIds, getUserRootGroup, getUserGroupTree, listShareToMeForUser, shareToMeItemMake, shareToMeUserItem, shareToMeGroupUserItem, listShareToMeRoot, listShareToMeByUser, listShareToMeByGroup, listShareToMeVirtual, parseJsonArray, getUserShareHide, shareToMeListMake, listShareToMeUserRoot, userShareGroupGet, userShareUserGet, shareToMeDispatch, link, linkFile, linkSafe, linkOut, shareItemFileOut, listShareItemDir, decodeBase64, mergeChunks, listAllKeys, deleteR2Directory, SHARE_CLIP_COOKIE, b64encode, b64decode, getShareClip, setShareClip, clearShareClip, shareRelKey, shareDestConflict, uniqueShareName, deleteShareEntry, copyShareEntry, moveShareEntry, runSharePaste, shareZipCollect } from "../lib/share-virtual";
-import type { Vars, AppContext, InitResult } from "../lib/share-core";
-import type { ShareItemUser, ShareListItem } from "../lib/share-virtual";
+import { L, shareJoinRel, shareKeyOf, shareHeadOf, shareReadBytes, shareListDir, shareStorageKey, parseShareLinkRel, joinShareRealPath, shareCanEdit, shareItemInfo, buildSharePageData, initShare, authCheck, shareFileOutHandler, tipsHtml, parseDataArr, shareFileGetZipInner, shareUnzipListHandler } from "../lib/share-core";
+import { link, linkFile, linkSafe, linkOut, decodeBase64, mergeChunks, listAllKeys, deleteR2Directory, getShareClip, setShareClip, clearShareClip, runSharePaste, shareZipCollect } from "../lib/share-virtual";
+import type { Vars } from "../lib/share-core";
 
 const shareApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 

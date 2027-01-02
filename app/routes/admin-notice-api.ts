@@ -20,29 +20,6 @@ adminNoticeApi.use("*", async (c, next) => {
 // ============ admin/notice 公告管理 ============
 // 复刻 001 adminNotice 控制器; 用户端展示见 user/setting/notice。
 
-function noticeAuthCheck(user: import("../lib/auth").AuthUser, auth: string): boolean {
-  if (isAdmin(user)) return true;
-  if (!auth) return true;
-  let obj: Record<string, any> = {};
-  try {
-    const parsed = JSON.parse(auth);
-    if (parsed && typeof parsed === "object") obj = parsed;
-  } catch {
-    return true; // 非法 JSON 按全用户可见处理
-  }
-  if (obj.all === "1" || obj.all === 1) return true;
-  if (obj.user === "all") return true;
-  if (obj.user === "admin") return isAdmin(user);
-  const users = String(obj.user || "").split(",").filter(Boolean);
-  if (users.map(Number).includes(user.id)) return true;
-  // role / group 匹配 (worker roles 表 id 对齐 001 roleID)
-  const roles = String(obj.role || "").split(",").filter(Boolean).map(Number);
-  const groups = String(obj.group || "").split(",").filter(Boolean).map(Number);
-  const roleID = user.role === "admin" ? 1 : 3;
-  if (roles.includes(roleID)) return true;
-  return false;
-}
-
 function noticeRow(r: Record<string, unknown>): Record<string, unknown> {
   return {
     id: Number(r.id),

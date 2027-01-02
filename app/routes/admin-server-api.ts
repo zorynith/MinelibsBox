@@ -41,8 +41,6 @@ function nowStr(tz = "Asia/Shanghai"): string {
 // Worker 环境无操作系统信息(/proc 不可读);
 // upTime 以当前 isolate (模块加载) 时刻为基准, 真实反映本轮运行时长。
 const ISOLATE_BOOT_AT = Date.now();
-const UPTIME_UNAVAILABLE = "N/A";
-
 function isolateUpTime(): string {
   const ms = Date.now() - ISOLATE_BOOT_AT;
   const s = Math.floor(ms / 1000);

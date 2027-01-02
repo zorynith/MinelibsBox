@@ -1,17 +1,15 @@
 /**
  * Explorer 上传/秒传/分片公共辅助 (从 explorer-api 拆出)。
  */
-import { getSetting, getSourceMeta, getUserOption } from "./db";
-import { keyFromBase, getFileMimeType } from "./r2";
-import { ioClientOf } from "./io";
-import { resolveFileSource, toRealPath, userSource } from "./source";
+import { getUserOption } from "./db";
+import { keyFromBase } from "./r2";
+import { resolveFileSource } from "./source";
 import type { SourceRef } from "./source";
 import type { AuthUser } from "./auth";
-import { sha256Hex } from "./hash";
-import { normDirPath, uploadPathAllowReplace, externalIoOf, uniqueNameInDirSrc, headObject, uploadInfoJson, writeObject, listAllKeys, fileSourceID, displayPath, readObjectBytes } from "./explorer-fs";
+import { normDirPath, uploadPathAllowReplace, uniqueNameInDirSrc, headObject, uploadInfoJson } from "./explorer-fs";
 export { mergeChunks } from "./explorer-fs";
 import { saveFileHistory } from "./explorer-history";
-import { requireSourceAuth, checkSpaceQuota, invalidateSpaceUsageByBase } from "./explorer-space";
+import { invalidateSpaceUsageByBase } from "./explorer-space";
 import { addAuditLog } from "./db";
 import { nowSec } from "./time";
 

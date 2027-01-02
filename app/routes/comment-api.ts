@@ -25,8 +25,6 @@ const commentApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 
 const TYPE_SOURCE = 1;
 const TYPE_SHARE = 2;
-const TYPE_USER = 3;
-const TYPE_GROUP = 4;
 
 // ============ helpers ============
 
@@ -73,26 +71,6 @@ async function checkEdit(env: Env, user: import("../lib/auth").AuthUser, targetT
 /** 编辑/删除评论: 本人或 admin。 */
 function checkSelf(user: import("../lib/auth").AuthUser, commentUserID: number): boolean {
   return isAdmin(user) || user.id === commentUserID;
-}
-
-/** 轻量用户对象 (001 评论 user 字段)。 */
-async function commentUser(env: Env, userID: number): Promise<Record<string, unknown>> {
-  const row: any = await env.DB.prepare("SELECT id, username, nickname, email, phone, avatar FROM users WHERE id = ?")
-    .bind(userID)
-    .first()
-    .catch(() => null);
-  if (!row) {
-    return { userID: 0, name: "", nickName: "", avatar: "" };
-  }
-  return {
-    userID: row.id,
-    name: row.username,
-    nickName: row.nickname || row.username,
-    nickname: row.nickname || row.username,
-    email: row.email || "",
-    phone: row.phone || "",
-    avatar: row.avatar || "",
-  };
 }
 
 /** 批量用户 Map (评论列表 user 信息)。 */

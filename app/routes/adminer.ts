@@ -10,11 +10,7 @@
  */
 import type { AuthUser } from "../lib/auth";
 import { getPluginMeta } from "../lib/db";
-import { loadPluginPackage } from "../lib/plugins";
 import { renderAdminer } from "../lib/adminer-page";
-
-// no-store: 页面里的资源版本号随插件版本变化, HTML 若被浏览器缓存会导致仍引用旧版本资源
-const HTML_HEADERS = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" };
 
 function adminerIsAdmin(user: AuthUser | undefined): boolean {
   return !!user && (user.role === "admin" || user.role === "root");

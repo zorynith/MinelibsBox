@@ -483,9 +483,6 @@ accountApi.post("/setting/uploadHeadImage", authRequired, async (c) => {
 
 // userChart - personal space usage statistics
 accountApi.post("/setting/userChart", authRequired, async (c) => {
-  const user = c.get("currentUser");
-  const row = await getUserById(c.env.DB, user.id);
-  const sizeMax = row?.size_max || 0;
   const chart = {
     fileTypeAll: { title: "All", size: 0 },
     others: { title: "其他", size: 0 },

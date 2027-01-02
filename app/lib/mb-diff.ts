@@ -12,12 +12,6 @@ type ObjDiff = {
   val?: any;
   _clearAll?: boolean;
 };
-type ArrayDiff = {
-  add: { beforeID: string; val: any }[];
-  remove: string[];
-  edit: Record<string, ObjDiff>;
-  sort: { isChange: boolean; idArr: string[] };
-};
 type AnyDiff = Record<string, any>;
 
 function isObject(v: any): v is Record<string, any> {
@@ -26,26 +20,6 @@ function isObject(v: any): v is Record<string, any> {
 function isArray(v: any): v is any[] {
   return Array.isArray(v);
 }
-function isEqual(a: any, b: any): boolean {
-  if (typeof a !== typeof b) return false;
-  if (isArray(a)) {
-    if (!isArray(b) || a.length !== b.length) return false;
-    for (let i = 0; i < a.length; i++) if (!isEqual(a[i], b[i])) return false;
-    return true;
-  }
-  if (isObject(a)) {
-    if (!isObject(b)) return false;
-    const ak = Object.keys(a);
-    const bk = Object.keys(b);
-    if (ak.length !== bk.length) return false;
-    for (const k of ak) {
-      if (!Object.prototype.hasOwnProperty.call(b, k) || !isEqual(a[k], b[k])) return false;
-    }
-    return true;
-  }
-  return a === b;
-}
-
 /** 构造不重复 id: number 类型取 max+1; string 类型生成随机 6 位字符串。 */
 function makeID(idArr: string[], type: string): string {
   if (type !== "string") {

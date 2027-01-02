@@ -9,6 +9,7 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "strict": true,
+    "noUnusedLocals": true,
     "noEmit": true,
     "types": [
       "./worker-configuration.d.ts"

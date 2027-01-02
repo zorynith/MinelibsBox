@@ -1,56 +1,23 @@
 /**
  * Share virtual path / zip / clipboard helpers (extracted from share-core.ts).
  */
-import { sha256Hex } from "../lib/hash";
-import { Hono } from "hono";
-import { authOptional, authRequired, getSessionId } from "../lib/auth";
+import { getSessionId } from "../lib/auth";
 import type { AuthUser } from "../lib/auth";
-import { getUserById, addAuditLog, getSetting, getUserOption, setUserOption } from "../lib/db";
+import { getUserById, addAuditLog, getSetting, getUserOption } from "../lib/db";
 import { getAppHost } from "../lib/user-system";
 import { apiSignMake } from "../lib/api-sign";
 import { t } from "../lib/i18n";
-import { getUserFileKey, listDirectory, getFileMimeType, keyFromBase } from "../lib/r2";
-import { resolveFileSource, pathSourceID } from "../lib/source";
+import { listDirectory } from "../lib/r2";
 import type { SourceRef } from "../lib/source";
-import { ioClientOf } from "../lib/io";
-import { getGroupAuthValue, hasAuth, sourceAuthValueOf, AUTH_SHARE } from "../lib/source-auth";
-import { roleAllowsAction } from "../lib/auth-role";
-import { sizeFormat, gbLimit } from "../lib/limit";
-import { md5, mcryptDecode, mcryptEncode } from "../lib/mcrypt";
-import JSZip from "jszip";
-import { readZipCentralDirectory } from "../lib/zip-central";
-import type { ZipCentralRangeResult } from "../lib/zip-central";
-import { safeZipEntryName, zipDecodeFileName, parseZipInnerPath } from "../lib/zip-path";
-import { applyEpubReaderCovers } from "../lib/file-thumb";
+import { md5, mcryptEncode } from "../lib/mcrypt";
 import { nowSec, toUnix } from "../lib/time";
 import type { ShareRow } from "../lib/share";
-import {
-  shareOptions,
-  getShareByHash,
-  getShareById,
-  getShareBySourcePath,
-  listUserShares,
-  addShare,
-  editShare,
-  removeShares,
-  incNumView,
-  incNumDownload,
-  generateShareHash,
-  normShareSourcePath,
-  resolveShareSource,
-  resolveShareStorage,
-  shareLinkRoot,
-  getUnlockedShares,
-  setSharePassUnlocked,
-  parsePublishPath,
-} from "../lib/share";
-import { parseAuthTo, getShareToList, replaceShareTo, removeShareToByShareIds } from "../lib/share-to";
-import { sendCheckAuth, sendShareSiteAppend } from "../routes/shareout-api";
-import { reqParams } from "../lib/http";
+import { shareOptions, getShareById, listUserShares, resolveShareSource, shareLinkRoot, parsePublishPath } from "../lib/share";
+import { getShareToList } from "../lib/share-to";
 import { decodeBase64, listAllKeys, mergeChunks } from "../lib/explorer-fs";
 export { decodeBase64, listAllKeys, mergeChunks };
-import { L, authCheck, buildManageShareInfo, buildSharePageData, checkSetAuthAllow, decodeSharePassword, extractShareID, initShare, joinShareRealPath, maskName, myShareList, parseDataArr, parseShareID, parseShareLinkRel, resolveShareSourceForUser, shareCanEdit, shareError, shareFileGetZipInner, shareFileOutHandler, shareFolderStats, shareHeadOf, shareItemInfo, shareJoinRel, shareKeyOf, shareLinkPathInfo, shareListDir, shareRangeRead, shareReadBytes, shareStorageKey, shareStreamBytes, shareTargetMake, shareUnzipListHandler, shareUserInfo, shareZipList, shareZipObject, tipsHtml, toRealPath } from "./share-core";
-import type { AppContext, InitResult, Vars } from "./share-core";
+import { L, joinShareRealPath, parseShareLinkRel, shareHeadOf, shareJoinRel, shareListDir, shareStorageKey, shareUserInfo } from "./share-core";
+import type { AppContext, InitResult } from "./share-core";
 
 export function parseShareItemPath(p: string): { shareID: number; rel: string } | null {
   const m = p.match(/^\{shareItem:(\d+)\}(.*)$/);

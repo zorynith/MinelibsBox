@@ -63,10 +63,7 @@ function adminGuard(c: any): boolean {
 }
 
 // ============ 计划任务执行器 (核心逻辑在 lib/autotask.ts) ============
-import {
-  METHOD_HANDLERS, registerMethodTask, taskDue, taskNextTime, parseTaskTime, checkTaskEvent, runTask, runDueTasks as runDueTasksCore,
-  type TaskRow,
-} from "../lib/autotask";
+import { registerMethodTask, taskNextTime, parseTaskTime, checkTaskEvent, runTask, runDueTasks as runDueTasksCore, type TaskRow } from "../lib/autotask";
 
 // 通知中心计划任务 (plugin/msgWarning/taskInfo 建的任务, event 固定为 msgWarningPlugin.autoTask)。
 // 001 由 msgWarningSysTask::autoTask 分发通知; worker 侧执行真实巡检
@@ -98,21 +95,6 @@ registerMethodTask("admin.storage.systemRecycleClear", async (c) => {
 
 async function getTask(db: D1Database, id: number): Promise<TaskRow | null> {
   return (await db.prepare("SELECT * FROM system_task WHERE id = ?").bind(id).first()) as unknown as TaskRow | null;
-}
-
-/** add/edit 时校验任务值: url 类型校验地址, method 类型校验处理器存在。 */
-function checkEvent(c: any, type: string, event: string): string | null {
-  if (type === "url") {
-    try {
-      const u = new URL(event);
-      if (u.protocol !== "http:" && u.protocol !== "https:") return "url error!";
-      return null;
-    } catch {
-      return "url error!";
-    }
-  }
-  if (!METHOD_HANDLERS[event]) return `[${event}] method not exists!`;
-  return null;
 }
 
 // ============ admin/autoRun ============

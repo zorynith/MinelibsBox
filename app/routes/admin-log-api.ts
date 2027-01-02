@@ -84,7 +84,7 @@ adminLogApi.all("/log/typeList", async (c) => {
   ];
   // 001 admin/log::typeListAll: file.view 仅在 fileViewLog=1 时展示
   const fileViewLog = await getSetting(c.env.DB, "fileViewLog");
-  for (const [action, m] of Object.entries(LOG_ACTION_MAP)) {
+  for (const m of Object.values(LOG_ACTION_MAP)) {
     if (m.type === "file.view" && fileViewLog !== "1") continue;
     const group = m.type.startsWith("explorer.") ? "file" : m.type.startsWith("admin.") ? "admin" : "user";
     const target = list.find((x) => x.id === group)!;

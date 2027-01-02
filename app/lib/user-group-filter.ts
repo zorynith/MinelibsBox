@@ -15,7 +15,6 @@
  *  - findRoleDefault    : 默认角色(最小普通用户角色)
  */
 import type { AuthUser } from "./auth";
-import { getSetting } from "./db";
 import { t } from "./i18n";
 import { AUTH_ROOT } from "./source-auth";
 import { isAdminUser } from "./source";

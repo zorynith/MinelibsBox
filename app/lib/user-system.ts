@@ -3,7 +3,6 @@
  * Re-implements 001 user controllers (setting/regist/bind/view) for 003
  */
 
-import type { Context } from "hono";
 import { md5 } from "./mcrypt";
 import { hashPassword } from "./auth";
 import { getVerifyCode, setVerifyCode, deleteVerifyCode, updateVerifyCodeCnt, userSearch, userEdit, getUserOption, setUserOption } from "./db";

@@ -41,62 +41,9 @@ export const DEV_KOD = {
  * 这些值由前端 `encodeString`（3 次迭代 + authCrypt）生成，后端这里按同一
  * 算法（等价实现）生成，保证前端解码后取出的 versionType 与下发值一致。
  */
-import { md5 } from "./mcrypt";
+import { md5, bytesToBinaryStr, binaryStrToBytes, bytesToBase64 as b64Encode, base64ToBytes as b64Decode, rc4Crypt } from "./mcrypt";
 
-// ---------- base64 / RC4（与前端 Base64Hex + authcode 等价） ----------
-
-function bytesToBinaryStr(bytes: Uint8Array): string {
-  let s = "";
-  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
-  return s;
-}
-
-function binaryStrToBytes(str: string): Uint8Array {
-  const bytes = new Uint8Array(str.length);
-  for (let i = 0; i < str.length; i++) bytes[i] = str.charCodeAt(i) & 0xff;
-  return bytes;
-}
-
-// 标准 base64（带 padding），对应前端 Base64Hex.encode（对 ASCII 内容等价）
-function b64Encode(bytes: Uint8Array): string {
-  return btoa(bytesToBinaryStr(bytes));
-}
-
-// 标准 base64 解码，容忍被去掉 padding 的串（authcode 内部会去掉 "="）
-function b64Decode(str: string): Uint8Array {
-  const mod = str.length % 4;
-  if (mod === 2) str += "==";
-  else if (mod === 3) str += "=";
-  return binaryStrToBytes(atob(str));
-}
-
-// RC4（加密与解密同构）
-function rc4Crypt(data: Uint8Array, cryptkey: string): Uint8Array {
-  const keyLength = cryptkey.length;
-  const rndkey: number[] = new Array(256);
-  for (let i = 0; i < 256; i++) rndkey[i] = cryptkey.charCodeAt(i % keyLength);
-
-  const box: number[] = new Array(256);
-  for (let i = 0; i < 256; i++) box[i] = i;
-  for (let j = 0, i = 0; i < 256; i++) {
-    j = (j + box[i] + rndkey[i]) % 256;
-    const tmp = box[i];
-    box[i] = box[j];
-    box[j] = tmp;
-  }
-
-  const out = new Uint8Array(data.length);
-  let a = 0, j = 0;
-  for (let i = 0; i < data.length; i++) {
-    a = (a + 1) % 256;
-    j = (j + box[a]) % 256;
-    const tmp = box[a];
-    box[a] = box[j];
-    box[j] = tmp;
-    out[i] = data[i] ^ box[(box[a] + box[j]) % 256];
-  }
-  return out;
-}
+// base64 / RC4 复用 mcrypt.ts 的公共实现（与前端 Base64Hex + authcode 等价）
 
 // ---------- authcode / authCrypt（等价前端实现） ----------
 

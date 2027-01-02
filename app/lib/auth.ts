@@ -2,8 +2,8 @@
  * Authentication middleware and helpers
  */
 
-import type { Context, Next, MiddlewareHandler } from "hono";
-import { getSession, getUserById, getSetting, deleteSession } from "./db";
+import type { Context, Next } from "hono";
+import { getSession, getSetting, deleteSession } from "./db";
 import { t } from "./i18n";
 
 /** 001 SystemOption sessionTime (秒, 默认 4 小时); 60s 内存缓存, 避免每次请求都查库 */

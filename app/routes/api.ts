@@ -160,8 +160,7 @@ apiRoutes.route("/user", authPluginApi);
 
 // Catch-all for other MOD/ST/ACT patterns
 apiRoutes.all("/:mod/:st/:act", async (c) => {
-  const { mod, st, act } = c.req.param();
-  const query = c.req.query();
+  const { mod, st } = c.req.param();
 
   // Return appropriate default responses based on the module
   // This prevents the SPA from crashing on unimplemented features

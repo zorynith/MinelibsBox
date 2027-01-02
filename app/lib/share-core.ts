@@ -12,50 +12,24 @@
  *  - 管理 API：userShare/get|add|edit|del|shareDisplay|shareExit（POST form，accessToken 自动带上）。
  *  - 错误码：30100 不存在、30101 过期、30102 下载超限、30103 需登录、30104 需密码。
  */
-import { sha256Hex } from "../lib/hash";
-import { Hono } from "hono";
-import { authOptional, authRequired, getSessionId } from "../lib/auth";
 import type { AuthUser } from "../lib/auth";
-import { getUserById, addAuditLog, getSetting, getUserOption, setUserOption } from "../lib/db";
-import { getAppHost } from "../lib/user-system";
-import { apiSignMake } from "../lib/api-sign";
+import { getUserById, getSetting } from "../lib/db";
 import { t } from "../lib/i18n";
-import { getUserFileKey, listDirectory, getFileMimeType, keyFromBase } from "../lib/r2";
-import { resolveFileSource, pathSourceID } from "../lib/source";
+import { getUserFileKey, getFileMimeType, keyFromBase } from "../lib/r2";
+import { resolveFileSource } from "../lib/source";
 import type { SourceRef } from "../lib/source";
 import { ioClientOf } from "../lib/io";
-import { getGroupAuthValue, hasAuth, sourceAuthValueOf, AUTH_SHARE } from "../lib/source-auth";
+import { getGroupAuthValue } from "../lib/source-auth";
 import { roleAllowsAction } from "../lib/auth-role";
-import { sizeFormat, gbLimit } from "../lib/limit";
-import { md5, mcryptDecode, mcryptEncode } from "../lib/mcrypt";
+import { md5, mcryptDecode } from "../lib/mcrypt";
 import JSZip from "jszip";
 import { readZipCentralDirectory } from "../lib/zip-central";
 import type { ZipCentralRangeResult } from "../lib/zip-central";
 import { safeZipEntryName, zipDecodeFileName, parseZipInnerPath } from "../lib/zip-path";
-import { applyEpubReaderCovers } from "../lib/file-thumb";
-import { nowSec, toUnix } from "../lib/time";
+import { toUnix } from "../lib/time";
 import type { ShareRow } from "../lib/share";
-import {
-  shareOptions,
-  getShareByHash,
-  getShareById,
-  getShareBySourcePath,
-  listUserShares,
-  addShare,
-  editShare,
-  removeShares,
-  incNumView,
-  incNumDownload,
-  generateShareHash,
-  normShareSourcePath,
-  resolveShareSource,
-  resolveShareStorage,
-  shareLinkRoot,
-  getUnlockedShares,
-  setSharePassUnlocked,
-  parsePublishPath,
-} from "../lib/share";
-import { parseAuthTo, getShareToList, replaceShareTo, removeShareToByShareIds } from "../lib/share-to";
+import { shareOptions, getShareByHash, listUserShares, incNumDownload, normShareSourcePath, resolveShareSource, resolveShareStorage, shareLinkRoot, getUnlockedShares, setSharePassUnlocked, parsePublishPath } from "../lib/share";
+import { getShareToList } from "../lib/share-to";
 import { sendCheckAuth, sendShareSiteAppend } from "../routes/shareout-api";
 import { reqParams } from "../lib/http";
 

@@ -22,7 +22,6 @@ explorerAttachmentApi.use("*", authRequired);
 // ============ explorer/attachment (图片附件上传/关联) ============
 const ATTACH_IMAGE_EXT = ["png", "jpg", "jpeg", "gif", "webp", "bmp", "ico"];
 const ATTACH_LOCAL_PREFIX = ["http://127.0.0.1/", "https://127.0.0.1/", "//127.0.0.1/", "http://localhost/", "https://localhost/", "//localhost/"];
-const ATTACH_PROXY_DOMAINS = ["douban.com", "doubanio.com", "qq.com"];
 
 function attachRandString(len: number): string {
   const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";

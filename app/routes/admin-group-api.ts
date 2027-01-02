@@ -6,38 +6,13 @@
  * Mirrors 001 adminGroup/adminMember/adminRole/adminJob/adminAuth controllers.
  */
 import { Hono } from "hono";
-import { authRequired, hashPassword, isAdmin } from "../lib/auth";
-import { getUserByUsername, getUserOption, userSearch, setSetting, getSetting, addAuditLog, getPluginMeta, setPluginStatus, setPluginConfig, getIoSourceList, getIoSourceById, parseSettingValue, normalizeSettingValue } from "../lib/db";
-import { parseKodPassword } from "../lib/mcrypt";
+import { authRequired, isAdmin } from "../lib/auth";
 import { t } from "../lib/i18n";
-import { userDefaultInit } from "../lib/user-init";
-import { deleteDirectory, purgeTempFiles, scanBucketUsed } from "../lib/r2";
-import { BACKUP_TABLES, runDbBackup, runFileBackup, restoreFileBackup, runSystemRecycleClear, syncBackupTasks, syncRecycleTask } from "../lib/backup";
-import { ioClientFromConfig } from "../lib/io";
-import { loadPluginPackage, loadPluginLang, buildPluginAppList, defaultPluginConfig, resolvePluginPackage, normalizePluginConfig, resolveLngRaw } from "../lib/plugins";
-import { detectLang, loadLangPack } from "../lib/i18n-lang";
-import { getStaticHost } from "../lib/user-system";
-import { getTimezone, isValidTimezone, DEFAULT_TIMEZONE } from "../lib/timezone";
-import { passwordError } from "../lib/user-check";
-import { srvGetData, srvStateData } from "./admin-server-api";
+import { deleteDirectory } from "../lib/r2";
 import { allParams } from "../lib/http";
-import { ok, fail } from "../lib/admin-http";
-import { isoToUnix } from "../lib/time";
-import { adminLogApi } from "./admin-log-api";
-import { adminJobApi } from "./admin-job-api";
-import { adminNoticeApi } from "./admin-notice-api";
-import {
-  userGroupFilter,
-  filterGroupList,
-  filterUserList,
-  filterConfig,
-  userGroupAdmin,
-  userGroupAt,
-  userGroupRootShow,
-  allowChangeUserRole,
-  groupParents,
-} from "../lib/user-group-filter";
-import { shareTargetRecent, buildGroupItems, groupListByID, OBJ_DRIVERS, NET_DRIVERS, ioGroupType, isTrue, storageUseCache, r2TotalUsed, maskSecret, storageProgressKey, readStorageProgress, writeStorageProgress, parseGroupInfo, userGroupSet, memberListByGroup, buildMemberItem, roleFields, countWhere, analysisFileType, ANALYSIS_TYPE_TITLES, bucketStatsCache, BUCKET_STATS_TTL_MS, scanBucketStats, groupSizeCache, scanGroupSizes, scanUserFileTypes, pluginNeedConfig } from "../lib/admin-core";
+import { ok } from "../lib/admin-http";
+import { userGroupFilter, filterGroupList, filterConfig, userGroupAdmin, userGroupAt, userGroupRootShow, groupParents } from "../lib/user-group-filter";
+import { shareTargetRecent, buildGroupItems, groupListByID } from "../lib/admin-core";
 import type { Vars } from "../lib/admin-core";
 
 const adminGroupApi = new Hono<{ Bindings: Env; Variables: Vars }>();

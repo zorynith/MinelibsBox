@@ -125,7 +125,6 @@ adminShareApi.all("/share/get", async (c) => {
     const base = `FROM share_report r JOIN share s ON r.shareID = s.shareID JOIN users u ON r.userID = u.id WHERE 1=1 ${where.length ? "AND " + where.join(" AND ") : ""} ${stSql} ${wsql}`;
     const page = Math.max(parseInt(params.page || "1", 10) || 1, 1);
     const pageNum = Math.max(parseInt(params.pageNum || "20", 10) || 20, 1);
-    const tc = buildTimeClause(params);
     const countRow: any = await c.env.DB.prepare(`SELECT COUNT(*) AS total ${base}`).bind(...binds, ...stBinds, ...wbinds).first().catch(() => null);
     const total = parseInt(countRow?.total ?? "0", 10) || 0;
     const pageTotal = Math.max(1, Math.ceil(total / pageNum));

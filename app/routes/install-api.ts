@@ -94,42 +94,6 @@ function showJson(data: unknown, code = true, info?: number | string) {
   return Response.json(body);
 }
 
-/** 001 show_tips(): 输出 HTML 提示页 (非 JSON) */
-function showTips(message: string, title = "出错了! (warning!)", url = "", time = 3): Response {
-  const info = url ? `${time}s 后自动跳转, <a href='${url}'>立即跳转</a>` : "";
-  const refresh = url ? `<meta http-equiv='refresh' content='${time};url=${url}' charset="utf-8">` : "";
-  const html = `<html>
-	<head>
-	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, shrink-to-fit=no" />
-${refresh}
-	<style>
-	body{background: #f6f6f6;}
-	#msgbox{box-shadow: 0px 10px 40px rgba(0, 0, 0, 0.1);border-radius: 5px;border-radius: 5px;background:#fff;
-    font-family: "Lantinghei SC","Hiragino Sans GB","Microsoft Yahei",Helvetica,arial,sans-serif;line-height: 1.5em;
-	color:888;margin:10% auto;width:500px;font-size:13px;color:#666;word-wrap: break-word;word-break: break-all;max-width: 90%;box-sizing: border-box;max-height:90%;overflow: auto;padding:30px 30px;position: relative;}
-	#msgbox #info{margin-top: 10px;color:#aaa;}
-	#msgbox #title{color: #333;border-bottom: 1px solid #eee;padding: 10px 0;margin:0 0 15px;font-size:22px;font-weight:200;}
-	#msgbox #info a{color: #64b8fb;text-decoration: none;padding: 2px 0px;border-bottom: 1px solid;}
-	#msgbox a{text-decoration:none;color:#2196F3;}
-	#msgbox a:hover{color:#f60;border-bottom:1px solid}
-	#msgbox .desc{color:#f60;font-weight: 600;padding: 10px 0 10px;}
-	#msgbox pre{word-break: break-all;word-wrap: break-word;white-space: pre-wrap;
-		background: #002b36;padding:1em;color: #839496;border-left: 6px solid #8e8e8e;border-radius: 3px;}
-	</style>
-	</head>
-
-	<body>
-	<div id="msgbox">
-		<div id="title">${title}</div>
-		<div id="message">${message}</div>
-		<div id="info">${info}</div>
-	</div>
-	</body>
-</html>`;
-  return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });
-}
-
 /** 001 envList(): 环境检测项 (title/text 均可为空, 由前端按扩展名补齐) */
 function envList(lng: (k: string) => string) {
   return {

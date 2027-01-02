@@ -145,26 +145,33 @@ export function hmacMd5(key: string, msg: string): string {
 
 // ---------- Base64 helpers ----------
 
-function base64ToBytes(b64: string): Uint8Array {
+export function base64ToBytes(b64: string): Uint8Array {
   // Restore padding stripped by the client's url-safe base64 encoder
   const mod = b64.length % 4;
   if (mod === 2) b64 += "==";
   else if (mod === 3) b64 += "=";
-  const bin = atob(b64);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return bytes;
+  return binaryStrToBytes(atob(b64));
 }
 
-function bytesToBinaryStr(bytes: Uint8Array): string {
+export function bytesToBinaryStr(bytes: Uint8Array): string {
   let s = "";
   for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
   return s;
 }
 
+export function binaryStrToBytes(str: string): Uint8Array {
+  const bytes = new Uint8Array(str.length);
+  for (let i = 0; i < str.length; i++) bytes[i] = str.charCodeAt(i) & 0xff;
+  return bytes;
+}
+
+export function bytesToBase64(bytes: Uint8Array): string {
+  return btoa(bytesToBinaryStr(bytes));
+}
+
 // ---------- RC4 (authcode) ----------
 
-function rc4Crypt(data: Uint8Array, cryptkey: string): Uint8Array {
+export function rc4Crypt(data: Uint8Array, cryptkey: string): Uint8Array {
   const keyLength = cryptkey.length;
   const rndkey: number[] = new Array(256);
   for (let i = 0; i < 256; i++) rndkey[i] = cryptkey.charCodeAt(i % keyLength);
@@ -244,7 +251,7 @@ export function mcryptEncode(input: string, key: string, expiry = 0): string {
   const encoded = encodeURIComponent(input);
   const plain = String(theTime).padStart(10, "0") + md5(encoded + keyb).substring(0, 16) + encoded;
   const cipher = rc4Crypt(new TextEncoder().encode(plain), cryptkey);
-  const b64 = btoa(bytesToBinaryStr(cipher)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, ".");
+  const b64 = bytesToBase64(cipher).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, ".");
   return keyc + b64;
 }
 

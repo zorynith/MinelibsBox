@@ -301,8 +301,6 @@ shareOutRouter.post("/shareMake", async (c) => {
     sourceInfo: data.sourceInfo,
     shareTarget: data._shareTarget,
   };
-  const authToJson = JSON.stringify(data._authTo);
-
   let shareID: number;
   if (shareFind) {
     shareID = shareFind.shareID as number;
