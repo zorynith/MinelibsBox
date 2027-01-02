@@ -21,14 +21,12 @@ import { resolveFileSource, userSource, toRealPath, groupChainMeta, pathSourceID
 import type { SourceRef } from "../lib/source";
 import { getGroupAuthValue, getPersonalAuthValue, hasAuth, sourceAuthValueOf, AUTH_SHOW, AUTH_VIEW, AUTH_DOWNLOAD, AUTH_UPLOAD, AUTH_EDIT, AUTH_REMOVE, AUTH_SHARE, AUTH_ROOT } from "../lib/source-auth";
 import { sizeFormat, gbLimit } from "../lib/limit";
-import { addAuditLog, getFavorites, addFavorite, removeFavoriteByName, renameFavorite, favMoveTop, favMoveBottom, favResetSort, getUserOption, setUserOption, deleteUserOption, getUserTags, addTag, editTag, removeTag, tagMoveTop, tagMoveBottom, tagResetSort, getTagSources, tagAddSources, tagRemoveSources, getSetting, getLightApps, addLightApp, updateLightApp, removeLightApp, getDefaultIoSource, getIoSourceById, getIoSourceList, getPluginMeta, setVerifyCode, getVerifyCode, deleteVerifyCode, getSourceMeta, setSourceMeta, setSourceMetaBulk } from "../lib/db";
-import type { LightAppItem } from "../lib/db";
+import { addAuditLog, getFavorites, getUserOption, setUserOption, deleteUserOption, getUserTags, getTagSources, getSetting, getDefaultIoSource, getIoSourceById, getIoSourceList, getPluginMeta, setVerifyCode, getVerifyCode, deleteVerifyCode, getSourceMeta, setSourceMeta, setSourceMetaBulk } from "../lib/db";
 import { getGroupTag, sourceTagMap, getTags, isGroupAdmin } from "../lib/group-tag";
 import { ioClientOf } from "../lib/io";
 import type { IoClient } from "../lib/io";
 import { readZipCentralDirectory } from "../lib/zip-central";
 import type { ZipCentralRangeResult } from "../lib/zip-central";
-import { BUILTIN_LIGHT_APPS } from "../lib/light-apps-data";
 import { ALL_PLUGINS, loadPluginPackage, defaultPluginConfig, normalizePluginConfig } from "../lib/plugins";
 import { getStaticHost, getAppHost } from "../lib/user-system";
 import { applyPathInfoCover, applyPathInfoCoverBatch } from "../lib/user-view";
@@ -47,6 +45,8 @@ import { safeZipEntryName, zipDecodeFileName, parseZipInnerPath } from "../lib/z
 import { decodeBytesToUtf8, encodeUtf8ToBytes } from "../lib/charset";
 import { buildS3Config, s3PresignPut, s3CreateMultipart, s3ListParts, s3SignedHeaders, s3ObjectUrl } from "../lib/s3";
 import { reqParams } from "../lib/http";
+import { headObject, mapSourceIDToPaths } from "../lib/explorer-fs";
+import { explorerRoleGuard } from "./explorer-guard";
 
 export { nowSec, toUnix };
 
@@ -57,17 +57,7 @@ const explorerApi = new Hono<{ Bindings: Env; Variables: Vars }>();
  * 001 explorer/auth.class.php::autoCheck → Action('user.authRole')->canCheckRole($action):
  * 角色权限点拦截。未登记在 AUTH_ROLE_ACTION 的动作不拦; 管理员直接放行。
  */
-explorerApi.use("*", async (c, next) => {
-  const user = c.get("currentUser");
-  if (!user) return next();
-  const segs = new URL(c.req.url).pathname.split("/").filter(Boolean);
-  const act = segs[segs.length - 1] || "";
-  const st = segs[segs.length - 2] || "";
-  if (!act || !st) return next();
-  const allowed = await roleAllowsAction(c.env.DB, user, `explorer.${st}`, act);
-  if (!allowed) return c.json({ code: false, data: t("explorer.noPermissionAction") });
-  return next();
-});
+explorerApi.use("*", explorerRoleGuard);
 
 // All explorer routes require auth
 explorerApi.use("*", authRequired);
@@ -191,15 +181,6 @@ async function writeObject(c: AppContext, src: SourceRef, relPath: string, body:
   return true;
 }
 
-/** head 对象 (R2 或 io), 返回 size/contentType/lastModified; 不存在返回 null。 */
-async function headObject(c: AppContext, src: SourceRef, relPath: string): Promise<{ size: number; contentType: string; lastModified: string | null } | null> {
-  const key = keyFromBase(src.baseKey, relPath);
-  const io = ioClientOf(src);
-  if (io) return io.head(key);
-  const o = await c.env.FILES.head(key).catch(() => null);
-  if (!o) return null;
-  return { size: o.size, contentType: o.httpMetadata?.contentType || "", lastModified: o.uploaded ? o.uploaded.toISOString() : null };
-}
 
 /** 计算目标目录内不冲突名 (R2 或 io), name, name_1, name_2, ... */
 async function uniqueNameInDirSrc(c: AppContext, src: SourceRef, destDir: string, name: string): Promise<string> {
@@ -427,24 +408,6 @@ function ioTypeLabel(driver: string): string {
  * 故对每个文件/文件夹注入稳定 sourceID, 供评论面板 targetID 使用。
  */
 const fileSourceID = pathSourceID;
-
-/**
- * 将 sourceID（path 的 FNV-1a hash，前端 filesAddToTag/filesRemoveFromTag 传的是 sourceID）
- * 反查为用户空间内的真实虚拟路径。仅用于普通数字 sourceID；非数字视为 path 原样返回。
- */
-async function mapSourceIDToPaths(env: Env, user: Vars["currentUser"], ids: number[]): Promise<Map<number, string>> {
-  const map = new Map<number, string>();
-  if (ids.length === 0) return map;
-  const wanted = new Set(ids);
-  const all = await listAllFiles(env.FILES, userSource(user).baseKey).catch(() => [] as R2Object[]);
-  for (const o of all) {
-    const rel = o.key.slice(o.key.indexOf("/") + 1);
-    const path = "{source:home}/" + rel;
-    const h = fileSourceID(path);
-    if (wanted.has(h)) map.set(h, path.replace(/\/+$/, ""));
-  }
-  return map;
-}
 
 function folderItem(name: string, dirPath: string, targetID?: string | number, pathDisplayBase?: string, targetType: string = "user"): Record<string, unknown> {
   const path = dirPath + name + "/";
@@ -5753,396 +5716,6 @@ async function attachClearTarget(c: Context, id: number, targetType: string): Pr
 explorerApi.all("/download", (c) => fileOutHandler(c, "attachment"));
 explorerApi.all("/fileProxy", (c) => fileOutHandler(c, "inline"));
 explorerApi.all("/image", (c) => fileOutHandler(c, "inline"));
-
-// ============ lightApp (轻应用) ============
-
-/** Seed built-in light apps when the table is empty (mirrors 001 initApp). */
-async function seedLightAppsIfEmpty(db: D1Database) {
-  const row = await db.prepare("SELECT COUNT(*) AS c FROM light_app").first<{ c: number }>();
-  if ((row?.c ?? 0) > 0) return;
-  for (const app of BUILTIN_LIGHT_APPS) {
-    await addLightApp(db, app);
-  }
-}
-
-/**
- * Parse the front-end light app form payload into the stored structure.
- * Front end submits a flat object: { name, group, desc, type, value, icon, openType, width, height, resize, simple, ... }
- * Stored structure nests everything except name/group/desc into content: { type, value, icon, options }.
- */
-function parseLightAppData(raw: unknown): LightAppItem | null {
-  if (typeof raw !== "string" || !raw) return null;
-  let d: any;
-  try {
-    d = JSON.parse(raw);
-  } catch {
-    return null;
-  }
-  if (!d || typeof d !== "object" || Array.isArray(d) || !d.name) return null;
-  // 前端实际提交的是嵌套结构 { name, group, desc, content: { type, value, icon, options } }
-  // （见 static main.js parseData: t.content = _.pick(e, "type","value","icon")）；
-  // 这里展平 content 到顶层，兼容扁平结构与嵌套结构两种格式，避免 value/icon 丢失。
-  const content = d.content && typeof d.content === "object" ? d.content : {};
-  const flat = { ...d, ...content };
-  const options: Record<string, any> = {};
-  const skip = new Set(["name", "group", "desc", "type", "value", "icon", "content", "options"]);
-  for (const [k, v] of Object.entries(flat)) {
-    if (!skip.has(k)) options[k] = v;
-  }
-  if (content.options && typeof content.options === "object") {
-    Object.assign(options, content.options);
-  }
-  return {
-    name: String(flat.name),
-    group: typeof flat.group === "string" && flat.group ? flat.group : "tools",
-    desc: typeof flat.desc === "string" ? flat.desc : "",
-    content: {
-      type: typeof flat.type === "string" ? flat.type : "url",
-      value: typeof flat.value === "string" ? flat.value : "",
-      icon: typeof flat.icon === "string" ? flat.icon : "",
-      options,
-    },
-  };
-}
-
-explorerApi.all("/lightApp/get", async (c) => {
-  const params = await reqParams(c);
-  const group = typeof params.group === "string" && params.group ? params.group : "all";
-  await seedLightAppsIfEmpty(c.env.DB);
-  const list = await getLightApps(c.env.DB, group);
-  return c.json({ code: true, data: list });
-});
-
-explorerApi.all("/lightApp/add", async (c) => {
-  const params = await reqParams(c);
-  const app = parseLightAppData(params.data);
-  if (!app) return c.json({ code: false, data: "explorer.error" });
-  const id = await addLightApp(c.env.DB, app);
-  if (!id) return c.json({ code: false, data: "explorer.repeatError" });
-  return c.json({ code: true, data: t("explorer.success") });
-});
-
-explorerApi.all("/lightApp/edit", async (c) => {
-  const params = await reqParams(c);
-  const beforeName = typeof params.beforeName === "string" && params.beforeName
-    ? params.beforeName
-    : typeof params.name === "string" ? params.name : "";
-  const app = parseLightAppData(params.data);
-  if (!app || !beforeName) return c.json({ code: false, data: "explorer.error" });
-  const dup = await c.env.DB.prepare("SELECT id FROM light_app WHERE name = ? AND name != ?").bind(app.name, beforeName).first();
-  if (dup) return c.json({ code: false, data: "explorer.repeatError" });
-  const updated = await updateLightApp(c.env.DB, beforeName, app);
-  if (!updated) return c.json({ code: false, data: "common.notExists" });
-  return c.json({ code: true, data: t("explorer.success") });
-});
-
-explorerApi.all("/lightApp/del", async (c) => {
-  const params = await reqParams(c);
-  const name = typeof params.name === "string" ? params.name : "";
-  if (!name) return c.json({ code: false, data: "explorer.error" });
-  const removed = await removeLightApp(c.env.DB, name);
-  if (!removed) return c.json({ code: false, data: "common.notExists" });
-  return c.json({ code: true, data: t("explorer.success") });
-});
-
-/** Base64-encode an ArrayBuffer (Worker-safe). */
-function encodeBase64(buf: ArrayBuffer): string {
-  const bytes = new Uint8Array(buf);
-  let bin = "";
-  const chunk = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunk) {
-    bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
-  }
-  return btoa(bin);
-}
-
-explorerApi.all("/lightApp/getUrlContent", async (c) => {
-  const params = await reqParams(c);
-  const url = typeof params.url === "string" ? params.url : "";
-  if (!/^https?:\/\//i.test(url)) return c.json({ code: false, data: {} });
-  try {
-    const res = await fetch(url, { redirect: "follow" });
-    const header: Record<string, string> = {};
-    res.headers.forEach((v, k) => { header[k] = v; });
-    const ct = (res.headers.get("content-type") || "").toLowerCase();
-    const headerAll = { all: header };
-    if (ct.includes("text/html")) {
-      const html = await res.text();
-      return c.json({ code: true, data: { html, header: headerAll } });
-    }
-    if (ct.includes("image")) {
-      const buf = await res.arrayBuffer();
-      return c.json({ code: true, data: { content: encodeBase64(buf), isBase64: true, header: headerAll } });
-    }
-    return c.json({ code: true, data: { header: headerAll } });
-  } catch {
-    return c.json({ code: false, data: {} });
-  }
-});
-
-// ============ fav (favorites) ============
-
-async function favParams(c: AppContext): Promise<any> {
-  return reqParams(c);
-}
-
-explorerApi.all("/fav/get", async (c) => {
-  const user = c.get("currentUser");
-  const list = await getFavorites(c.env.DB, user.id);
-
-  const items: any[] = [];
-  for (const item of list as any[]) {
-    const path = item.path;
-    const name = item.name;
-    const isFolder = item.type === "folder" || path.endsWith("/");
-
-    let info: any = {
-      name,
-      path,
-      type: item.type === "file" ? "file" : "folder",
-      modifyTime: toUnix(item.modifyTime),
-      createTime: toUnix(item.createTime),
-      isFolder: isFolder,
-    };
-    info.sourceInfo = { isFav: 1, favName: name, favID: item.id };
-
-    const src = await resolveFileSource(c.env, user, path);
-    let key: string | null = null;
-    if (src.ok) key = keyFromBase(src.source.baseKey, src.relPath);
-    if (!key || !src.ok) {
-      info.exists = false;
-      items.push(info);
-      continue;
-    }
-    if (isFolder) {
-      const prefix = key.endsWith("/") ? key : key + "/";
-      const io = ioClientOf(src.source);
-      if (io) {
-        const listed = await io.list(prefix);
-        if (listed.folders.length === 0 && listed.files.length === 0) info.exists = false;
-      } else {
-        const listed = await c.env.FILES.list({ prefix, limit: 1 });
-        if (listed.objects.length === 0 && (listed.delimitedPrefixes?.length ?? 0) === 0) {
-          info.exists = false;
-        }
-      }
-    } else {
-      const obj = await headObject(c, src.source, src.relPath);
-      if (!obj) {
-        info.exists = false;
-      } else {
-        info.type = "file";
-        info.size = obj.size;
-        info.ext = name.includes(".") ? name.split(".").pop()?.toLowerCase() || "" : "";
-      }
-    }
-    items.push(info);
-  }
-
-  return c.json({ code: true, data: items });
-});
-
-explorerApi.all("/fav/add", async (c) => {
-  const user = c.get("currentUser");
-  const body = await favParams(c);
-  const path = body.path;
-  const name = body.name;
-  const favType = body.type || "folder";
-
-  if (!path || !name) return c.json({ code: false, data: "参数错误" });
-
-  const list = await getFavorites(c.env.DB, user.id);
-  if (list.length > 1000) return c.json({ code: false, data: "数量已达上限" });
-  for (const item of list as any[]) {
-    if (item.path === path) return c.json({ code: false, data: "该路径已收藏" });
-  }
-
-  await addFavorite(c.env.DB, user.id, path, name, favType);
-  await addAuditLog(c.env.DB, "fav.add", user.id, path, null, null, name);
-  return c.json({ code: true, data: "添加收藏成功" });
-});
-
-explorerApi.all("/fav/del", async (c) => {
-  const user = c.get("currentUser");
-  const body = await favParams(c);
-  const name = body.name;
-  if (!name) return c.json({ code: false, data: "参数错误" });
-
-  await removeFavoriteByName(c.env.DB, user.id, name);
-  await addAuditLog(c.env.DB, "fav.del", user.id, null, null, null, name);
-  return c.json({ code: true, data: "取消收藏成功" });
-});
-
-explorerApi.all("/fav/rename", async (c) => {
-  const user = c.get("currentUser");
-  const body = await favParams(c);
-  const name = body.name;
-  const newName = body.newName;
-  if (!name || !newName) return c.json({ code: false, data: "参数错误" });
-
-  const list = await getFavorites(c.env.DB, user.id);
-  for (const item of list as any[]) {
-    if (item.name === newName && item.name !== name) return c.json({ code: false, data: "名称已存在" });
-  }
-
-  await renameFavorite(c.env.DB, user.id, name, newName);
-  return c.json({ code: true, data: body.path || false });
-});
-
-explorerApi.all("/fav/moveTop", async (c) => {
-  const user = c.get("currentUser");
-  const body = await favParams(c);
-  const name = body.name;
-  if (!name) return c.json({ code: false, data: "参数错误" });
-
-  await favMoveTop(c.env.DB, user.id, name);
-  return c.json({ code: true, data: "success" });
-});
-
-explorerApi.all("/fav/moveBottom", async (c) => {
-  const user = c.get("currentUser");
-  const body = await favParams(c);
-  const name = body.name;
-  if (!name) return c.json({ code: false, data: "参数错误" });
-
-  await favMoveBottom(c.env.DB, user.id, name);
-  return c.json({ code: true, data: "success" });
-});
-
-explorerApi.all("/fav/resetSort", async (c) => {
-  const user = c.get("currentUser");
-  const body = await favParams(c);
-  const favList = body.favList;
-  if (!favList) return c.json({ code: false, data: "参数错误" });
-
-  const idArray = String(favList).split(",").filter(Boolean);
-  if (idArray.length === 0) return c.json({ code: false, data: "参数错误" });
-
-  await favResetSort(c.env.DB, user.id, idArray);
-  return c.json({ code: true, data: "success" });
-});
-
-// ============ tag (个人标签) ============
-
-/** 解析 tag/files 请求体（POST 或 GET，含 __*@*__ 逗号转义）。 */
-async function tagParams(c: AppContext): Promise<Record<string, any>> {
-  return reqParams(c);
-}
-
-function parseTagFiles(raw: any): string[] {
-  const s = String(raw || "").replace(/__\*@\*__/g, ",");
-  return s.split(",").map((x) => x.trim()).filter(Boolean);
-}
-
-explorerApi.all("/tag/get", async (c) => {
-  const user = c.get("currentUser");
-  const list = await getUserTags(c.env.DB, user.id);
-  return c.json({ code: true, data: list });
-});
-
-explorerApi.all("/tag/add", async (c) => {
-  const user = c.get("currentUser");
-  const body = await tagParams(c);
-  const name = String(body.name || "").trim();
-  const style = String(body.style || "label-grey-normal");
-  if (!name) return c.json({ code: false, data: "参数错误" });
-  const id = await addTag(c.env.DB, user.id, name, style);
-  if (id === null) return c.json({ code: false, data: "标签已存在" });
-  const list = await getUserTags(c.env.DB, user.id);
-  return c.json({ code: true, data: "success", info: list });
-});
-
-explorerApi.all("/tag/edit", async (c) => {
-  const user = c.get("currentUser");
-  const body = await tagParams(c);
-  const tagID = parseInt(String(body.tagID ?? ""), 10);
-  if (!Number.isInteger(tagID) || tagID <= 0) return c.json({ code: false, data: "参数错误" });
-  const data: { name?: string; style?: string } = {};
-  if (body.name !== undefined && body.name !== null && String(body.name).trim() !== "") data.name = String(body.name).trim();
-  if (body.style !== undefined && body.style !== null) data.style = String(body.style);
-  await editTag(c.env.DB, user.id, tagID, data);
-  const list = await getUserTags(c.env.DB, user.id);
-  return c.json({ code: true, data: "success", info: list });
-});
-
-explorerApi.all("/tag/remove", async (c) => {
-  const user = c.get("currentUser");
-  const body = await tagParams(c);
-  const tagID = parseInt(String(body.tagID ?? ""), 10);
-  if (!Number.isInteger(tagID) || tagID <= 0) return c.json({ code: false, data: "参数错误" });
-  await removeTag(c.env.DB, user.id, tagID);
-  const list = await getUserTags(c.env.DB, user.id);
-  return c.json({ code: true, data: "success", info: list });
-});
-
-explorerApi.all("/tag/moveTop", async (c) => {
-  const user = c.get("currentUser");
-  const body = await tagParams(c);
-  const tagID = parseInt(String(body.tagID ?? ""), 10);
-  if (!Number.isInteger(tagID) || tagID <= 0) return c.json({ code: false, data: "参数错误" });
-  await tagMoveTop(c.env.DB, user.id, tagID);
-  const list = await getUserTags(c.env.DB, user.id);
-  return c.json({ code: true, data: "success", info: list });
-});
-
-explorerApi.all("/tag/moveBottom", async (c) => {
-  const user = c.get("currentUser");
-  const body = await tagParams(c);
-  const tagID = parseInt(String(body.tagID ?? ""), 10);
-  if (!Number.isInteger(tagID) || tagID <= 0) return c.json({ code: false, data: "参数错误" });
-  await tagMoveBottom(c.env.DB, user.id, tagID);
-  const list = await getUserTags(c.env.DB, user.id);
-  return c.json({ code: true, data: "success", info: list });
-});
-
-explorerApi.all("/tag/resetSort", async (c) => {
-  const user = c.get("currentUser");
-  const body = await tagParams(c);
-  const idArray = String(body.tagList || "").split(",").map((x: string) => x.trim()).filter(Boolean);
-  if (idArray.length === 0) return c.json({ code: false, data: "参数错误" });
-  await tagResetSort(c.env.DB, user.id, idArray);
-  const list = await getUserTags(c.env.DB, user.id);
-  return c.json({ code: true, data: "success", info: list });
-});
-
-explorerApi.all("/tag/filesAddToTag", async (c) => {
-  const user = c.get("currentUser");
-  const body = await tagParams(c);
-  const tagID = parseInt(String(body.tagID ?? ""), 10);
-  const files = parseTagFiles(body.files);
-  if (!Number.isInteger(tagID) || tagID <= 0 || files.length === 0) return c.json({ code: false, data: "参数错误" });
-  // 保险箱内容不支持添加标签 (001 listSafe.authCheckAllow)
-  if (files.some((f) => f.startsWith("{block:safe}"))) return c.json({ code: false, data: "explorer.pathNotSupport" });
-  const numericIds: number[] = [];
-  const plain: string[] = [];
-  for (const f of files) {
-    if (/^\d+$/.test(f)) numericIds.push(parseInt(f, 10));
-    else plain.push(f);
-  }
-  const map = numericIds.length > 0 ? await mapSourceIDToPaths(c.env, user, numericIds) : new Map<number, string>();
-  const resolved = plain.concat(numericIds.map((n) => map.get(n)).filter((p): p is string => !!p));
-  await tagAddSources(c.env.DB, user.id, tagID, resolved);
-  return c.json({ code: true, data: "success" });
-});
-
-explorerApi.all("/tag/filesRemoveFromTag", async (c) => {
-  const user = c.get("currentUser");
-  const body = await tagParams(c);
-  const tagID = parseInt(String(body.tagID ?? ""), 10);
-  const files = parseTagFiles(body.files);
-  if (!Number.isInteger(tagID) || tagID <= 0 || files.length === 0) return c.json({ code: false, data: "参数错误" });
-  const numericIds: number[] = [];
-  const plain: string[] = [];
-  for (const f of files) {
-    if (/^\d+$/.test(f)) numericIds.push(parseInt(f, 10));
-    else plain.push(f);
-  }
-  const map = numericIds.length > 0 ? await mapSourceIDToPaths(c.env, user, numericIds) : new Map<number, string>();
-  // 删除时同时按真实 path 与原始 sourceID 处理，兼容历史脏数据（path 被写成 sourceID）
-  const resolved = plain.concat(numericIds.map((n) => map.get(n) || String(n)));
-  await tagRemoveSources(c.env.DB, user.id, tagID, resolved);
-  return c.json({ code: true, data: "success" });
-});
 
 // ============ explorer/shareOut (站间联合分享, 匿名) ============
 // 挂载于独立 /shareOut 前缀(见 api.ts), 规避 /explorer 下 authRequired 前缀传播
