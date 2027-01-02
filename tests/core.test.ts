@@ -8,6 +8,8 @@ import { sha256Hex } from "../app/lib/hash";
 import { parseSearchPathSpec, contentSearchSnippet, isSearchableTextFile } from "../app/lib/explorer-search";
 import { hasAuth } from "../app/lib/source-auth";
 import { SCHEMA_STATEMENTS } from "../app/lib/db-schema";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 
 test("zip path sanitize and inner path parse", () => {
   assert.equal(safeZipEntryName("../a/./b\\c.txt"), "a/b/c.txt");
@@ -75,4 +77,21 @@ test("db schema statements baseline", () => {
   assert.ok(SCHEMA_STATEMENTS.some((s) => s.includes("CREATE TABLE IF NOT EXISTS source_history")));
   const tables = SCHEMA_STATEMENTS.map((s) => /CREATE TABLE IF NOT EXISTS\s+([a-zA-Z0-9_]+)/.exec(s)?.[1]).filter(Boolean) as string[];
   assert.equal(new Set(tables).size, tables.length);
+});
+
+test("migrations tables covered by db-schema", () => {
+  const dir = join(process.cwd(), "migrations");
+  const files = readdirSync(dir).filter((f) => f.endsWith(".sql"));
+  const schemaTables = new Set(
+    SCHEMA_STATEMENTS.map((s) => /CREATE TABLE IF NOT EXISTS\s+([a-zA-Z0-9_]+)/i.exec(s)?.[1]).filter(Boolean) as string[]
+  );
+  const legacy = new Set(["favorites"]); // 0001_initial 遗留表，当前代码不使用
+  for (const file of files) {
+    const sql = readFileSync(join(dir, file), "utf8");
+    for (const m of sql.matchAll(/CREATE TABLE IF NOT EXISTS\s+([a-zA-Z0-9_]+)/gi)) {
+      const name = m[1];
+      if (legacy.has(name)) continue;
+      assert.ok(schemaTables.has(name), `${file} creates ${name} not present in SCHEMA_STATEMENTS`);
+    }
+  }
 });
