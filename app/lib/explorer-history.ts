@@ -11,8 +11,7 @@ import { readObjectBytes, writeObject, headObject, fileSourceID, displayPath, ko
 import { requireSourceAuth } from "./explorer-space";
 import { AUTH_EDIT } from "./source-auth";
 import { nowSec, toUnix } from "./time";
-
-type AppContext = any;
+import type { AppContext } from "./types";
 
 // ============ 文件历史版本 (001 explorer/history + historyLocal) ============
 

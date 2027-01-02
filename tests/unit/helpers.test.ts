@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { decodeBase64, parseDataArr, uniqueNameInDir, uniqueNameInDirSrc, mergeChunks } from "../app/lib/explorer-fs";
-import { decodeBase64 as shareDecodeBase64 } from "../app/lib/share-virtual";
-import { parseDataArr as shareParseDataArr } from "../app/lib/share-core";
-import { fileStreamResponse } from "../app/lib/file-stream";
-import { jsEscape } from "../app/lib/plugins";
-import { parseGroupInfo } from "../app/lib/user-group-filter";
-import { sha256Hex } from "../app/lib/hash";
+import { decodeBase64, parseDataArr, uniqueNameInDir, uniqueNameInDirSrc, mergeChunks } from "../../app/lib/explorer-fs";
+import { decodeBase64 as shareDecodeBase64 } from "../../app/lib/share-virtual";
+import { parseDataArr as shareParseDataArr } from "../../app/lib/share-core";
+import { fileStreamResponse } from "../../app/lib/file-stream";
+import { jsEscape } from "../../app/lib/plugins";
+import { parseGroupInfo } from "../../app/lib/user-group-filter";
+import { sha256Hex } from "../../app/lib/hash";
 
 test("decodeBase64 decodes UTF-8 and shares one implementation", () => {
   const encoded = Buffer.from("中文abc", "utf8").toString("base64");

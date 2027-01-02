@@ -19,8 +19,8 @@ import { authRequired, isAdmin } from "../lib/auth";
 import { getShareById } from "../lib/share";
 import { htmlOnlyImage } from "../lib/html-filter";
 import { parseBody } from "../lib/http";
+import type { Vars } from "../lib/types";
 
-type Vars = { currentUser: import("../lib/auth").AuthUser };
 const commentApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 
 const TYPE_SOURCE = 1;

@@ -5,9 +5,9 @@ import { Hono } from "hono";
 import { authRequired } from "../lib/auth";
 import { reqParams } from "../lib/http";
 import { runListSearch } from "../lib/explorer-search";
-import { explorerRoleGuard } from "./explorer-guard";
+import { explorerRoleGuard } from "../lib/explorer-guard";
+import type { Vars } from "../lib/types";
 
-type Vars = { currentUser: import("../lib/auth").AuthUser };
 const explorerSearchApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 explorerSearchApi.use("*", explorerRoleGuard);
 explorerSearchApi.use("*", authRequired);

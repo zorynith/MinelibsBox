@@ -3,7 +3,6 @@
  */
 import { Hono } from "hono";
 import { authRequired } from "../lib/auth";
-import type { AuthUser } from "../lib/auth";
 import { resolveFileSource } from "../lib/source";
 import { keyFromBase, getFileMimeType, cleanupStaleUploadTmp } from "../lib/r2";
 import { ioClientOf } from "../lib/io";
@@ -21,9 +20,9 @@ import { AUTH_UPLOAD } from "../lib/source-auth";
 import { getSourceMeta as _getSourceMeta } from "../lib/db";
 import { t } from "../lib/i18n";
 import { nowSec } from "../lib/time";
-import { explorerRoleGuard } from "./explorer-guard";
+import { explorerRoleGuard } from "../lib/explorer-guard";
+import type { Vars } from "../lib/types";
 
-type Vars = { currentUser: AuthUser };
 const explorerUploadApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 explorerUploadApi.use("*", explorerRoleGuard);
 explorerUploadApi.use("*", authRequired);

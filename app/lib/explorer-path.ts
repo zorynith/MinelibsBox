@@ -1,7 +1,6 @@
 /**
  * Explorer 路径解析、列表项构造与跨源复制等基础辅助。
  */
-import type { AuthUser } from "./auth";
 import { deleteDirectory, keyFromBase } from "./r2";
 import { toRealPath } from "./source";
 import type { SourceRef } from "./source";
@@ -10,10 +9,9 @@ import { ioClientOf } from "./io";
 import { t } from "./i18n";
 import { nowSec, toUnix } from "./time";
 import { displayPath, fileSourceID, kodFileType, listAllKeys, readObjectBytes, writeObject } from "./explorer-fs";
+import type { AppContext, Vars } from "./types";
 
-export type Vars = { currentUser: AuthUser };
-
-export type AppContext = any;
+export type { AppContext, Vars } from "./types";
 
 export function htmlEntities(s: string): string {
   return (s || "")

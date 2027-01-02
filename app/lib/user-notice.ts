@@ -7,8 +7,9 @@
 import type { Context } from "hono";
 import type { AuthUser } from "./auth";
 import { t } from "./i18n";
+import type { Vars } from "./types";
 
-type NoticeContext = Context<{ Bindings: Env; Variables: { currentUser: AuthUser } }>;
+type NoticeContext = Context<{ Bindings: Env; Variables: Vars }>;
 
 function ok(data: any) {
   return { code: true, data: typeof data === "string" ? t(data) : data };

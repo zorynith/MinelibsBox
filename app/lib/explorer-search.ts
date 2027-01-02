@@ -8,8 +8,7 @@ import { keyFromBase } from "./r2";
 import { toUnix } from "./time";
 import { kodFileType } from "./explorer-fs";
 import { AUTH_VIEW } from "./source-auth";
-
-type AppContext = any;
+import type { AppContext } from "./types";
 
 // ============ search ============
 

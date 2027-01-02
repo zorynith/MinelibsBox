@@ -12,8 +12,7 @@ import { saveFileHistory } from "./explorer-history";
 import { invalidateSpaceUsageByBase } from "./explorer-space";
 import { addAuditLog } from "./db";
 import { nowSec } from "./time";
-
-type AppContext = any;
+import type { AppContext } from "./types";
 
 // ============ upload ============
 

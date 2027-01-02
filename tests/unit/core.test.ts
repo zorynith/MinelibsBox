@@ -1,13 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { safeZipEntryName, parseZipInnerPath, zipDecodeFileName } from "../app/lib/zip-path";
-import { toUnix, toUnixCN, isoToUnix, nowSec } from "../app/lib/time";
-import { sizeFormat } from "../app/lib/limit";
-import { md5, mcryptEncode, mcryptDecode, hashSimpleBytes } from "../app/lib/mcrypt";
-import { sha256Hex } from "../app/lib/hash";
-import { parseSearchPathSpec, contentSearchSnippet, isSearchableTextFile } from "../app/lib/explorer-search";
-import { hasAuth } from "../app/lib/source-auth";
-import { SCHEMA_STATEMENTS } from "../app/lib/db-schema";
+import { safeZipEntryName, parseZipInnerPath, zipDecodeFileName } from "../../app/lib/zip-path";
+import { toUnix, toUnixCN, isoToUnix, nowSec } from "../../app/lib/time";
+import { sizeFormat } from "../../app/lib/limit";
+import { md5, mcryptEncode, mcryptDecode, hashSimpleBytes } from "../../app/lib/mcrypt";
+import { sha256Hex } from "../../app/lib/hash";
+import { parseSearchPathSpec, contentSearchSnippet, isSearchableTextFile } from "../../app/lib/explorer-search";
+import { hasAuth } from "../../app/lib/source-auth";
+import { SCHEMA_STATEMENTS } from "../../app/lib/db-schema";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 

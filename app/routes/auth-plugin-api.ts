@@ -7,8 +7,8 @@ import { reqParamsQueryFirst as reqParams } from "../lib/http";
 import { Hono } from "hono";
 import { authRequired } from "../lib/auth";
 import { getPluginMeta } from "../lib/db";
+import type { Vars } from "../lib/types";
 
-type Vars = { currentUser: import("../lib/auth").AuthUser };
 
 const authPluginApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 

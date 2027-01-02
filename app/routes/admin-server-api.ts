@@ -9,13 +9,12 @@
  */
 import { Hono } from "hono";
 import { authRequired, isAdmin } from "../lib/auth";
-import type { AuthUser } from "../lib/auth";
 import { getTimezone } from "../lib/timezone";
 import { ok, fail, allParams } from "../lib/http";
 import { scanBucketUsed } from "../lib/r2";
 import { getDefaultIoSource } from "../lib/db";
+import type { Vars } from "../lib/types";
 
-type Vars = { currentUser: AuthUser };
 const adminServerApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 
 adminServerApi.use("*", authRequired);

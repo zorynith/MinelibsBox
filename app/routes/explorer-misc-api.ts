@@ -14,10 +14,9 @@ import { t } from "../lib/i18n";
 import { toUnix } from "../lib/time";
 import { reqParams } from "../lib/http";
 import { headObject, mapSourceIDToPaths } from "../lib/explorer-fs";
-import { explorerRoleGuard } from "./explorer-guard";
+import { explorerRoleGuard } from "../lib/explorer-guard";
+import type { Vars, AppContext } from "../lib/types";
 
-type Vars = { currentUser: import("../lib/auth").AuthUser };
-type AppContext = any;
 const explorerMiscApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 
 explorerMiscApi.use("*", explorerRoleGuard);

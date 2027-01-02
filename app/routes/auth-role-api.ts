@@ -13,8 +13,8 @@ import {
   AUTH_ALIAS,
   AUTH_ACTION_MAP,
 } from "../lib/auth-role-config";
+import type { Vars } from "../lib/types";
 
-type Vars = { currentUser: import("../lib/auth").AuthUser };
 
 const authRoleApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 

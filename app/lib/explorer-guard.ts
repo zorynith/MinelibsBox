@@ -2,8 +2,8 @@
  * Explorer 路由通用中间件: 复刻 001 explorer/auth.class.php::autoCheck 的角色权限点拦截。
  * 供 explorer-api 与拆分出的 explorer 子路由共用。
  */
-import { roleAllowsAction } from "../lib/auth-role";
-import { t } from "../lib/i18n";
+import { roleAllowsAction } from "./auth-role";
+import { t } from "./i18n";
 
 export async function explorerRoleGuard(c: any, next: any) {
   const user = c.get("currentUser");

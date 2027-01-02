@@ -9,7 +9,7 @@ import { getUserOption, setSetting, getSetting } from "../lib/db";
 import { scanBucketUsed } from "../lib/r2";
 export { parseGroupInfo } from "../lib/user-group-filter";
 
-export type Vars = { currentUser: import("../lib/auth").AuthUser };
+export type { Vars } from "./types";
 
 export async function shareTargetRecent(c: any, limit = 10): Promise<any[]> {
   const user = c.get("currentUser");

@@ -1,10 +1,10 @@
 import { Hono } from "hono";
 import type { Context } from "hono";
 import { getSetting } from "../lib/db";
+import type { Vars } from "../lib/types";
 
 // 站间联合分享 (explorer/shareOut): 匿名接口, 均通过签名/密钥校验。
 // 密钥交换方案对齐 001 Mcrypt 语义(明文+过期时间戳+HMAC), worker 间可互操作。
-type Vars = { currentUser: import("../lib/auth").AuthUser };
 export const shareOutRouter = new Hono<{ Bindings: Env; Variables: Vars }>();
 
 const MCRYPT_SECRET = "kodShareOut";

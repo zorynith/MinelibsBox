@@ -8,8 +8,8 @@ import { ok, fail } from "../lib/admin-http";
 import { htmlClean } from "../lib/html-filter";
 import { toUnixCN } from "../lib/time";
 import { handleUserNotice } from "../lib/user-notice";
+import type { Vars } from "../lib/types";
 
-type Vars = { currentUser: import("../lib/auth").AuthUser };
 const adminNoticeApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 adminNoticeApi.use("*", authRequired);
 adminNoticeApi.use("*", async (c, next) => {

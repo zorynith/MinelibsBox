@@ -1,22 +1,27 @@
 /**
- * Admin API aggregator: middleware + split subrouters (group/member/role/storage/system/job/notice/log).
- * Mirrors 001 admin controllers.
- */
-/**
- * Admin API - 用户管理 (admin/group, admin/member, admin/role, admin/job, admin/auth)
+ * Admin 领域聚合入口。
+ * 所有 /admin/* 子路由统一在此挂载，api.ts 仅挂载一次 /admin。
+ * 各子路由自带 authRequired 中间件；本文件负责聚合与后台操作审计。
  * Mirrors 001 adminGroup/adminMember/adminRole/adminJob/adminAuth controllers.
  */
 import { Hono } from "hono";
-import { authRequired } from "../lib/auth";
 import { addAuditLog } from "../lib/db";
-import { adminLogApi } from "./admin-log-api";
+import type { Vars } from "../lib/types";
 import { adminJobApi } from "./admin-job-api";
 import { adminNoticeApi } from "./admin-notice-api";
+import { adminLogApi } from "./admin-log-api";
+import { adminGroupApi } from "./admin-group-api";
+import { adminMemberApi } from "./admin-member-api";
+import { adminRoleAuthApi } from "./admin-role-auth-api";
+import { adminStorageApi } from "./admin-storage-api";
+import { adminSystemApi } from "./admin-system-api";
+import { adminShareApi } from "./admin-share-api";
+import { adminTaskApi } from "./admin-task-api";
+import { adminServerApi } from "./admin-server-api";
+import { repairApi } from "./repair-api";
+import { autoTaskApi } from "./auto-task-api";
 
-type Vars = { currentUser: import("../lib/auth").AuthUser };
 const adminApi = new Hono<{ Bindings: Env; Variables: Vars }>();
-
-adminApi.use("*", authRequired);
 
 const ADMIN_AUDITED_ROUTES = new Set([
   "group/add", "group/edit", "group/remove", "group/status", "group/sort",
@@ -52,20 +57,17 @@ adminApi.use("*", async (c, next) => {
 });
 
 adminApi.route("/", adminJobApi);
-
 adminApi.route("/", adminNoticeApi);
-
 adminApi.route("/", adminLogApi);
-
-import { adminGroupApi } from "./admin-group-api";
-import { adminMemberApi } from "./admin-member-api";
-import { adminRoleAuthApi } from "./admin-role-auth-api";
-import { adminStorageApi } from "./admin-storage-api";
-import { adminSystemApi } from "./admin-system-api";
 adminApi.route("/", adminGroupApi);
 adminApi.route("/", adminMemberApi);
 adminApi.route("/", adminRoleAuthApi);
 adminApi.route("/", adminStorageApi);
 adminApi.route("/", adminSystemApi);
+adminApi.route("/", adminShareApi);
+adminApi.route("/", adminTaskApi);
+adminApi.route("/", adminServerApi);
+adminApi.route("/", repairApi);
+adminApi.route("/", autoTaskApi);
 
 export { adminApi };

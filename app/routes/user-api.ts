@@ -12,12 +12,18 @@ import { detectLang, loadLangPack, normalizeLang } from "../lib/i18n-lang";
 import { renderPluginsJs, mergePluginLang } from "../lib/plugins";
 import { taskResultGet } from "../lib/task-result-cache";
 import { accountApi } from "./user-account-api";
+import { ssoApi } from "./sso-api";
+import { msgApi } from "./msg-api";
+import { viewImageApi } from "./view-image-api";
+import { authRoleApi } from "./auth-role-api";
+import { authPluginApi } from "./auth-plugin-api";
 import { taskListData } from "./admin-task-api";
 import { getAppHost, getStaticHost, checkImgCode } from "../lib/user-system";
 import { clientIp, loginLockCheck, userLoginCheck, platformJsonOf } from "../lib/user-check";
 import { loginStateCheck } from "../lib/login-state";
+import type { Vars } from "../lib/types";
 
-const userApi = new Hono<{ Bindings: Env; Variables: { currentUser: import("../lib/auth").AuthUser } }>();
+const userApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 
 // Keys persisted in the `settings` table that mirror 001 language-pack keys.
 // When the admin edits enterprise info (copyright/powerBy/desc/contact/...), the
@@ -985,5 +991,11 @@ userApi.all("/setting/taskKillAll", authRequired, async (c) => {
 
 // ============ account (setting/regist/bind/view) ============
 userApi.route("/", accountApi);
+// ============ 其他 user 域子路由 (统一在此聚合) ============
+userApi.route("/", ssoApi);
+userApi.route("/", msgApi);
+userApi.route("/", viewImageApi);
+userApi.route("/", authRoleApi);
+userApi.route("/", authPluginApi);
 
 export { userApi };

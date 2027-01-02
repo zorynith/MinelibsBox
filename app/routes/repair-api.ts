@@ -14,8 +14,9 @@ import { resolveFileSource, pathSourceID, type SourceRef } from "../lib/source";
 import { resolveShareSource } from "../lib/share";
 import { invalidateAllSpaceUsage, invalidateSpaceUsageByBase } from "../lib/explorer-space";
 import { allParams } from "../lib/http";
+import type { Vars } from "../lib/types";
 
-const repairApi = new Hono<{ Bindings: Env; Variables: { currentUser: import("../lib/auth").AuthUser } }>();
+const repairApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 
 repairApi.use("*", authRequired);
 

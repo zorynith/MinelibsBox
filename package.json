@@ -10,7 +10,8 @@
     "dev": "wrangler dev",
     "postinstall": "npm run cf-typegen",
     "typecheck": "npm run cf-typegen && tsc -b",
-    "test": "node scripts/run-tests.mjs"
+    "test": "node scripts/run-tests.mjs",
+    "test:e2e": "node scripts/run-e2e.mjs"
   },
   "dependencies": {
     "buffer": "^6.0.3",

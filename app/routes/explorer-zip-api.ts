@@ -4,7 +4,6 @@
 import { Hono } from "hono";
 import JSZip from "jszip";
 import { authRequired } from "../lib/auth";
-import type { AuthUser } from "../lib/auth";
 import { resolveFileSource, toRealPath } from "../lib/source";
 import type { SourceRef } from "../lib/source";
 import { keyFromBase, getFileMimeType, listDirectory } from "../lib/r2";
@@ -22,10 +21,9 @@ import { toUnix } from "../lib/time";
 import { t } from "../lib/i18n";
 import { nowSec } from "../lib/time";
 import { safeZipEntryName, zipDecodeFileName, parseZipInnerPath } from "../lib/zip-path";
-import { explorerRoleGuard } from "./explorer-guard";
+import { explorerRoleGuard } from "../lib/explorer-guard";
+import type { Vars, AppContext } from "../lib/types";
 
-type Vars = { currentUser: AuthUser };
-type AppContext = any;
 const explorerZipApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 explorerZipApi.use("*", explorerRoleGuard);
 explorerZipApi.use("*", authRequired);

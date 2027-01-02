@@ -211,7 +211,7 @@ function expandBracketParams(params: Record<string, any>): Record<string, any> {
   return out;
 }
 
-async function readParams(c: any): Promise<Record<string, any>> {
+async function msgParamsOf(c: any): Promise<Record<string, any>> {
   const params: Record<string, any> = {};
   new URL(c.req.url).searchParams.forEach((v, k) => {
     params[k] = v;
@@ -628,7 +628,7 @@ export async function msgWarningTableHandler(c: any): Promise<Response> {
   // 事件/网关/日志只在后台管理页使用, 非管理员不下发(日志含其它用户信息)
   const curUser: any = c.get("currentUser");
   if (!curUser || !isAdmin(curUser)) return c.json({ code: false, data: t("explorer.noPermissionAction") });
-  const params = await readParams(c);
+  const params = await msgParamsOf(c);
   const tab = String(params.tab || "");
   const lng = await pluginLng(c);
   const L = translator(lng);
@@ -686,7 +686,7 @@ export async function msgWarningActionHandler(c: any): Promise<Response> {
   // 事件规则/邮件网关配置属于管理操作
   const curUser: any = c.get("currentUser");
   if (!curUser || !isAdmin(curUser)) return c.json({ code: false, data: t("explorer.noPermissionAction") });
-  const params = await readParams(c);
+  const params = await msgParamsOf(c);
   const tab = String(params.tab || "");
   const action = String(params.action || "");
   const lng = await pluginLng(c);

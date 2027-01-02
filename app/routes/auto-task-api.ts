@@ -16,7 +16,6 @@ import { authRequired, isAdmin, type AuthUser } from "../lib/auth";
 import { getSetting, setSetting } from "../lib/db";
 import { t } from "../lib/i18n";
 
-type Vars = { currentUser: AuthUser };
 
 const autoTaskApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 
@@ -64,6 +63,7 @@ function adminGuard(c: any): boolean {
 
 // ============ 计划任务执行器 (核心逻辑在 lib/autotask.ts) ============
 import { registerMethodTask, taskNextTime, parseTaskTime, checkTaskEvent, runTask, runDueTasks as runDueTasksCore, type TaskRow } from "../lib/autotask";
+import type { Vars } from "../lib/types";
 
 // 通知中心计划任务 (plugin/msgWarning/taskInfo 建的任务, event 固定为 msgWarningPlugin.autoTask)。
 // 001 由 msgWarningSysTask::autoTask 分发通知; worker 侧执行真实巡检

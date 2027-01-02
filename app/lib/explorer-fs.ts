@@ -16,6 +16,7 @@ import { pathSourceID, userSource } from "./source";
 import { resolveFileSource, toRealPath } from "./source";
 import type { IoClient } from "./io";
 import type { SourceRef } from "./source";
+import type { AppContext } from "./types";
 
 /** head 对象 (R2 或 io), 返回 size/contentType/lastModified; 不存在返回 null。 */
 export async function headObject(c: { env: Env }, src: SourceRef, relPath: string): Promise<{ size: number; contentType: string; lastModified: string | null } | null> {
@@ -44,8 +45,6 @@ export async function mapSourceIDToPaths(env: Env, user: AuthUser, ids: number[]
   return map;
 }
 
-
-type AppContext = any;
 
 export const fileSourceID = pathSourceID;
 

@@ -22,8 +22,9 @@ import {
 import { parseAuthTo, replaceShareTo, removeShareToByShareIds } from "../lib/share-to";
 import type { AuthToItem } from "../lib/share-to";
 import { allParams } from "../lib/http";
+import type { Vars } from "../lib/types";
 
-const publishApi = new Hono<{ Bindings: Env; Variables: { currentUser: AuthUser } }>();
+const publishApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 
 publishApi.use("*", authRequired);
 

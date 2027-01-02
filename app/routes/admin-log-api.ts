@@ -7,8 +7,8 @@ import { allParams } from "../lib/http";
 import { ok, fail } from "../lib/admin-http";
 import { getSetting, addAuditLog } from "../lib/db";
 import { isoToUnix } from "../lib/time";
+import type { Vars } from "../lib/types";
 
-type Vars = { currentUser: import("../lib/auth").AuthUser };
 const adminLogApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 adminLogApi.use("*", authRequired);
 

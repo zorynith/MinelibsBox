@@ -28,7 +28,7 @@ import { toUnix } from "../lib/time";
 import { reqParams } from "../lib/http";
 import { parseDataArr, normDirPath, externalIoOf, fileSourceID, writeObject, decodeBase64 } from "../lib/explorer-fs";
 import { requireSourceAuth, invalidateSpaceUsageByBase, rootDisabledActions } from "../lib/explorer-space";
-import { explorerRoleGuard } from "./explorer-guard";
+import { explorerRoleGuard } from "../lib/explorer-guard";
 import { saveFileHistory } from "../lib/explorer-history";
 import { copyRelCross, moveRelCross, RECYCLE_FOLDER, readRecycleList, writeRecycleList, moveToRecycle, pathAllowCheckName, metaSourceID, updateLastOpen, metaTruthy, SOURCE_META_KEYS, findRecycleEntry, relDirOf, movePathSafe } from "../lib/explorer-core";
 import type { Vars, RecycleMap } from "../lib/explorer-core";

@@ -171,7 +171,7 @@ export async function apiSignMake(
 }
 
 /** 读取 query + body 参数 (等价 001 $this->in) */
-async function readParams(c: Context): Promise<Record<string, string>> {
+async function signedParamsOf(c: Context): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(c.req.query())) out[k] = v;
   const method = c.req.method.toUpperCase();
@@ -195,7 +195,7 @@ async function readParams(c: Context): Promise<Record<string, string>> {
 }
 
 /** 由请求路径解析 001 的 action (mod/st/act, 与签名一致的小写形式) */
-function actionOf(c: Context): string {
+function signedActionOf(c: Context): string {
   const clean = c.req.path.replace(/^\/+|\/+$/g, "");
   let segs = clean.split("/");
   if (segs[0] === "api") segs = segs.slice(1);
@@ -234,7 +234,7 @@ export async function apiSignCheck(c: Context): Promise<ApiSignResult> {
     if (method === "GET" || method === "HEAD") return { signed: false };
     const len = parseInt(c.req.header("content-length") || "0", 10);
     if (len > 200000) return { signed: false };
-    params = await readParams(c);
+    params = await signedParamsOf(c);
   }
 
   const actionToken = params.actionToken || "";
@@ -246,7 +246,7 @@ export async function apiSignCheck(c: Context): Promise<ApiSignResult> {
   const appSecret = await appKeySecret(c.env.DB, appKey);
   if (!appSecret) return { signed: false };
 
-  const action = actionOf(c);
+  const action = signedActionOf(c);
   const keyList = hashDecode(actionKey).split(";");
   const signArr = [action, appSecret];
   if (keyList[0] !== action) return { signed: true, error: "" };

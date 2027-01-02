@@ -22,7 +22,7 @@ const IGNORE_ACTIONS = new Set([
 
 const WINDOW_SECONDS = 5;
 
-function actionOf(path: string): string {
+function rateLimitActionOf(path: string): string {
   let clean = path.replace(/^\/+|\/+$/g, "");
   let segs = clean.split("/");
   if (segs[0] === "api") segs = segs.slice(1);
@@ -87,7 +87,7 @@ export async function requestRateLimited(c: any): Promise<boolean> {
   const sessionId = sessionIdOf(req);
   if (await isRootSession(db, sessionId)) return false;
 
-  const action = actionOf(c.req.path);
+  const action = rateLimitActionOf(c.req.path);
   const key = IGNORE_ACTIONS.has(action) ? "userRequestAllow" : "userRequest";
   const max = key === "userRequestAllow" ? allowMax : normalMax;
   const owner = sessionId ? `s:${sessionId}` : `ip:${clientIp(req)}`;

@@ -6,11 +6,10 @@
  */
 import { Hono } from "hono";
 import { authRequired, isAdmin } from "../lib/auth";
-import type { AuthUser } from "../lib/auth";
 import { getUserById } from "../lib/db";
 import { ok, fail, allParams } from "../lib/http";
+import type { Vars } from "../lib/types";
 
-type Vars = { currentUser: AuthUser };
 const adminTaskApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 
 adminTaskApi.use("*", authRequired);

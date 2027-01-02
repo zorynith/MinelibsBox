@@ -20,8 +20,8 @@ import { sendEmail, sendSms } from "./msg-api";
 import { handleUserNotice } from "../lib/user-notice";
 import { passwordError } from "../lib/user-check";
 import { parseBody } from "../lib/http";
+import type { Vars } from "../lib/types";
 
-type Vars = { currentUser: import("../lib/auth").AuthUser };
 const accountApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 
 // ============ shared helpers ============

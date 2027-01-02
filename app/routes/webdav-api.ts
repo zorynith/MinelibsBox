@@ -16,8 +16,8 @@ import { getUserByUsername, getSession, getPluginMeta, getFavorites } from "../l
 import { resolveFileSource } from "../lib/source";
 import { keyFromBase, listDirectory, deleteDirectory, getFileMimeType } from "../lib/r2";
 import { detectLang, loadLangPack } from "../lib/i18n-lang";
+import type { Vars } from "../lib/types";
 
-type Vars = { currentUser: AuthUser };
 
 const DAV_XML_HEADER = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n";
 

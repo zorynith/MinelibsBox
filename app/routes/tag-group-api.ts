@@ -19,8 +19,8 @@ import {
 import type { GroupTagData } from "../lib/group-tag";
 import { diffApply } from "../lib/mb-diff";
 import { parseBody } from "../lib/http";
+import type { Vars } from "../lib/types";
 
-type Vars = { currentUser: import("../lib/auth").AuthUser };
 const tagGroupApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 tagGroupApi.use("*", authRequired);
 

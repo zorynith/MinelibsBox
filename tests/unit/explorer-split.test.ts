@@ -15,15 +15,15 @@ import {
   pathAllowCheckName,
   photoImageTime,
   relDirOf,
-} from "../app/lib/explorer-core";
+} from "../../app/lib/explorer-core";
 import {
   parseExplorerPath as parseExplorerPathDirect,
   htmlEntities as htmlEntitiesDirect,
-} from "../app/lib/explorer-path";
-import { relDirOf as relDirOfDirect } from "../app/lib/explorer-fileops";
-import { findRecycleEntry as findRecycleEntryDirect } from "../app/lib/explorer-recycle";
-import { FILE_TYPE_BLOCKS as blocksDirect } from "../app/lib/explorer-block";
-import { PHOTO_DEFAULT_EXT as photoExtDirect } from "../app/lib/explorer-photo";
+} from "../../app/lib/explorer-path";
+import { relDirOf as relDirOfDirect } from "../../app/lib/explorer-fileops";
+import { findRecycleEntry as findRecycleEntryDirect } from "../../app/lib/explorer-recycle";
+import { FILE_TYPE_BLOCKS as blocksDirect } from "../../app/lib/explorer-block";
+import { PHOTO_DEFAULT_EXT as photoExtDirect } from "../../app/lib/explorer-photo";
 
 test("explorer-core keeps re-exported helpers identical to split modules", () => {
   assert.equal(parseExplorerPath, parseExplorerPathDirect);

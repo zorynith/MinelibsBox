@@ -5,6 +5,7 @@
 import type { Context, Next } from "hono";
 import { getSession, getSetting, deleteSession } from "./db";
 import { t } from "./i18n";
+import type { Vars } from "./types";
 
 /** 001 SystemOption sessionTime (秒, 默认 4 小时); 60s 内存缓存, 避免每次请求都查库 */
 let sessionTtlCache: { at: number; hours: number } | null = null;
@@ -36,7 +37,7 @@ export interface AuthUser {
   config_json: string;
 }
 
-type AppContext = Context<{ Bindings: Env; Variables: { currentUser: AuthUser } }>;
+type AppContext = Context<{ Bindings: Env; Variables: Vars }>;
 
 /** 将 getSession() 的联表结果转换为 AuthUser，authRequired/authOptional 共用。 */
 function sessionToAuthUser(session: Record<string, any>): AuthUser {

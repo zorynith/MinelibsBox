@@ -16,10 +16,9 @@ import { reqParams } from "../lib/http";
 import { nowSec } from "../lib/time";
 import { addAuditLog } from "../lib/db";
 import { rootDisabledActions } from "../lib/explorer-space";
-import { explorerRoleGuard } from "./explorer-guard";
+import { explorerRoleGuard } from "../lib/explorer-guard";
+import type { Vars, AppContext } from "../lib/types";
 
-type AppContext = any;
-type Vars = { currentUser: import("../lib/auth").AuthUser };
 const explorerEditorApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 explorerEditorApi.use("*", explorerRoleGuard);
 explorerEditorApi.use("*", authRequired);

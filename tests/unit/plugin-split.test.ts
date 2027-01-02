@@ -24,13 +24,13 @@ import {
   renderOfficeLive,
   jsEscape,
   fileStreamResponse,
-} from "../app/lib/plugin-core";
-import { htmlEscape as htmlEscapeDirect, replaceAll as replaceAllDirect } from "../app/lib/plugin-common";
-import { renderPdfjs as renderPdfjsDirect } from "../app/lib/plugin-doc-viewers";
-import { renderOnlyOffice as renderOnlyOfficeDirect } from "../app/lib/plugin-office";
-import { renderKodApp as renderKodAppDirect } from "../app/lib/plugin-apps";
-import { ok as httpOk, fail as httpFail } from "../app/lib/http";
-import { ok as adminOk, fail as adminFail } from "../app/lib/admin-http";
+} from "../../app/lib/plugin-core";
+import { htmlEscape as htmlEscapeDirect, replaceAll as replaceAllDirect } from "../../app/lib/plugin-common";
+import { renderPdfjs as renderPdfjsDirect } from "../../app/lib/plugin-doc-viewers";
+import { renderOnlyOffice as renderOnlyOfficeDirect } from "../../app/lib/plugin-office";
+import { renderKodApp as renderKodAppDirect } from "../../app/lib/plugin-apps";
+import { ok as httpOk, fail as httpFail } from "../../app/lib/http";
+import { ok as adminOk, fail as adminFail } from "../../app/lib/admin-http";
 
 test("plugin-core keeps re-exported symbols identical to split modules", () => {
   assert.equal(htmlEscape, htmlEscapeDirect);

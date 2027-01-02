@@ -5,12 +5,12 @@ import { join, basename, extname } from "node:path";
 import { spawnSync } from "node:child_process";
 
 const root = process.cwd();
-const testsDir = join(root, "tests");
+const testsDir = join(root, "tests", "unit");
 const outDir = join(root, ".wrangler", "tmp", "tests");
 rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
 
-const files = readdirSync(testsDir).filter((f) => f.endsWith(".test.ts"));
+const files = readdirSync(testsDir).filter((f) => f.endsWith(".test.ts")).sort();
 if (files.length === 0) {
   console.error("no test files found");
   process.exit(1);

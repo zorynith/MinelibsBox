@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { csrfCheck } from "../app/lib/csrf";
-import { publishFinalName } from "../app/routes/publish-api";
+import { csrfCheck } from "../../app/lib/csrf";
+import { publishFinalName } from "../../app/routes/publish-api";
 
 function csrfContext(path: string) {
   const req = { path, method: "POST", header: () => "", query: (_key?: string) => undefined, raw: new Request("http://local" + path, { method: "POST" }) };

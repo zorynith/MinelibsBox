@@ -17,7 +17,7 @@ import { ioClientOf } from "../lib/io";
 import type { IoClient } from "../lib/io";
 import { parseShareLinkRel, joinShareRealPath } from "../lib/share-core";
 
-export type Vars = { currentUser: AuthUser };
+export type { Vars } from "./types";
 
 export function htmlEscape(s: string): string {
   return s

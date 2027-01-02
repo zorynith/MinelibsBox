@@ -35,7 +35,7 @@ import { nowSec, toUnix } from "../lib/time";
 import { reqParams } from "../lib/http";
 import { toR2LikeObject, parseDataArr, normDirPath, externalIoOf, fileSourceID, displayPath, kodFileType, fileHashLink } from "../lib/explorer-fs";
 import { requireSourceAuth, sourceUsedSize, ioSpaceUsed, rootDisabledActions } from "../lib/explorer-space";
-import { explorerRoleGuard } from "./explorer-guard";
+import { explorerRoleGuard } from "../lib/explorer-guard";
 import { listSearchData } from "../lib/explorer-search";
 import { htmlEntities, parseExplorerPath, ensureDesktopFolder, itemPathDisplay, ioTypeLabel, folderItem, fileItem, applySystemLockBatch, emptyListData, pathParseOexe, rootName, groupChain, listRecycleData, blockFileType, listBlockData, listFilesByType, listPhotoData, listTagSourcesData, safePasswordHash, moveSafeToUserRoot, handleListRecent, listDriverRoot, listFav, listGroupSelf, listRecentData } from "../lib/explorer-core";
 import type { Vars, ExplorerPath } from "../lib/explorer-core";

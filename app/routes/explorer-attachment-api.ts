@@ -12,9 +12,9 @@ import { ioClientOf } from "../lib/io";
 import { requireSourceAuth, checkSpaceQuota, invalidateSpaceUsageByBase } from "../lib/explorer-space";
 import { AUTH_UPLOAD } from "../lib/source-auth";
 import { uploadInfoJson, listAllKeys } from "../lib/explorer-fs";
-import { explorerRoleGuard } from "./explorer-guard";
+import { explorerRoleGuard } from "../lib/explorer-guard";
+import type { Vars } from "../lib/types";
 
-type Vars = { currentUser: AuthUser };
 const explorerAttachmentApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 explorerAttachmentApi.use("*", explorerRoleGuard);
 explorerAttachmentApi.use("*", authRequired);

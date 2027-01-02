@@ -3,7 +3,6 @@
  */
 import { Hono } from "hono";
 import { authRequired } from "../lib/auth";
-import type { AuthUser } from "../lib/auth";
 import { addAuditLog } from "../lib/db";
 import { keyFromBase } from "../lib/r2";
 import { readObjectBytes, writeObject } from "../lib/explorer-fs";
@@ -11,9 +10,9 @@ import { invalidateSpaceUsageByBase } from "../lib/explorer-space";
 import { saveFileHistory, historyResolve, simpleUserMap, historyRow, historyCurrentInfo } from "../lib/explorer-history";
 import { reqParams } from "../lib/http";
 import { t } from "../lib/i18n";
-import { explorerRoleGuard } from "./explorer-guard";
+import { explorerRoleGuard } from "../lib/explorer-guard";
+import type { Vars } from "../lib/types";
 
-type Vars = { currentUser: AuthUser };
 const explorerHistoryApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 explorerHistoryApi.use("*", explorerRoleGuard);
 explorerHistoryApi.use("*", authRequired);

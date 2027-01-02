@@ -4,34 +4,13 @@
  */
 import { Hono } from "hono";
 import { userApi } from "./user-api";
-import { ssoApi } from "./sso-api";
 import { explorerApi } from "./explorer-api";
-import { explorerMiscApi } from "./explorer-misc-api";
-import { explorerAttachmentApi } from "./explorer-attachment-api";
-import { explorerHistoryApi } from "./explorer-history-api";
-import { explorerSearchApi } from "./explorer-search-api";
-import { explorerEditorApi } from "./explorer-editor-api";
-import { explorerUploadApi } from "./explorer-upload-api";
-import { explorerZipApi } from "./explorer-zip-api";
-import { tagGroupApi } from "./taggroup-api";
-import { shareApi } from "./share-api";
-import { userShareApi } from "./share-user-api";
-import { publishApi } from "./publish-api";
 import { adminApi } from "./admin-api";
-import { repairApi } from "./repair-api";
 import { installApi } from "./install-api";
-import { autoTaskApi } from "./autotask-api";
-import { msgApi } from "./msg-api";
 import { pluginApi } from "./plugin-api";
 import { commentApi } from "./comment-api";
-import { viewImageApi } from "./viewimage-api";
-import { authRoleApi } from "./authrole-api";
-import { authPluginApi } from "./authplugin-api";
 import { seoApi } from "./seo-api";
-import { adminShareApi } from "./admin-share-api";
-import { adminTaskApi } from "./admin-task-api";
-import { adminServerApi } from "./admin-server-api";
-import { shareOutRouter } from "./shareout-api";
+import { shareOutRouter } from "./share-out-api";
 import { authRequired, isAdmin } from "../lib/auth";
 import { csrfCheck, readCsrfCookie, setCsrfCookie, clearCsrfCookie, randomCsrfToken } from "../lib/csrf";
 import { t } from "../lib/i18n";
@@ -107,56 +86,16 @@ async function adminGate(c: any, next: any) {
 apiRoutes.use("/admin/*", authRequired);
 apiRoutes.use("/admin/*", adminGate);
 
-// Mount user API
+// 各领域入口统一在此挂载一次; 领域内部子路由由各 *-api 聚合入口管理。
 apiRoutes.route("/user", userApi);
-// Mount SSO API
-apiRoutes.route("/user", ssoApi);
-// Mount explorer API
-apiRoutes.route("/explorer", shareApi);
-apiRoutes.route("/explorer", userShareApi);
-// Mount explorer publish API
-apiRoutes.route("/explorer", publishApi);
-// Mount explorer API
 apiRoutes.route("/explorer", explorerApi);
-apiRoutes.route("/explorer", explorerMiscApi);
-apiRoutes.route("/explorer", explorerAttachmentApi);
-apiRoutes.route("/explorer", explorerHistoryApi);
-apiRoutes.route("/explorer", explorerSearchApi);
-apiRoutes.route("/explorer", explorerEditorApi);
-apiRoutes.route("/explorer", explorerUploadApi);
-apiRoutes.route("/explorer", explorerZipApi);
-// Mount explorer seo API (匿名: 独立 /seo 前缀, 避开 authRequired 前缀拦截)
-apiRoutes.route("/seo", seoApi);
-// Mount explorer shareOut API (站间联合分享, 匿名: 独立 /shareOut 前缀, 避开 authRequired 前缀拦截)
-apiRoutes.route("/shareOut", shareOutRouter);
-// Mount explorer tagGroup / userShareTarget API
-apiRoutes.route("/explorer", tagGroupApi);
-// Mount admin API (用户管理)
 apiRoutes.route("/admin", adminApi);
-// Mount admin share API (分享管理)
-apiRoutes.route("/admin", adminShareApi);
-// Mount admin task API (后台任务管理)
-apiRoutes.route("/admin", adminTaskApi);
-// Mount admin server API (服务器信息/缓存/数据库)
-apiRoutes.route("/admin", adminServerApi);
-// Mount install API (001 install/index: 安装向导, 已安装时全部拒绝)
 apiRoutes.route("/install", installApi);
-// Mount admin repair API (异常数据修复)
-apiRoutes.route("/admin", repairApi);
-// Mount admin autoTask API (计划任务)
-apiRoutes.route("/admin", autoTaskApi);
-// Mount user msg API (短信/邮件发送)
-apiRoutes.route("/user", msgApi);
-// Mount plugin API (officeViewer / pdfjs viewers)
 apiRoutes.route("/plugin", pluginApi);
-// Mount comment API (评论/聊天面板)
 apiRoutes.route("/comment", commentApi);
-// Mount user viewImage API (壁纸图片转发)
-apiRoutes.route("/user", viewImageApi);
-// Mount user authRole API (角色权限)
-apiRoutes.route("/user", authRoleApi);
-// Mount user authPlugin API (插件权限)
-apiRoutes.route("/user", authPluginApi);
+// 匿名独立前缀 (避开 authRequired 前缀拦截)
+apiRoutes.route("/seo", seoApi);
+apiRoutes.route("/shareOut", shareOutRouter);
 
 // Catch-all for other MOD/ST/ACT patterns
 apiRoutes.all("/:mod/:st/:act", async (c) => {

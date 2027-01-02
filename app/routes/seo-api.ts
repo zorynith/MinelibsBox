@@ -10,10 +10,10 @@ import { keyFromBase } from "../lib/r2";
 import { resolveFileSource } from "../lib/source";
 import type { AuthUser } from "../lib/auth";
 import { getSetting } from "../lib/db";
+import type { AppContext } from "../lib/types";
 
 const seoApi = new Hono<{ Bindings: Env }>();
 
-type AppContext = any;
 
 /** 001 is_text_file: 按扩展名判断文本文件 */
 const SEO_TEXT_EXTS = new Set([

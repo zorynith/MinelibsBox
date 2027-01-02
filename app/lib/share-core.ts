@@ -30,12 +30,11 @@ import { toUnix } from "../lib/time";
 import type { ShareRow } from "../lib/share";
 import { shareOptions, getShareByHash, listUserShares, incNumDownload, normShareSourcePath, resolveShareSource, resolveShareStorage, shareLinkRoot, getUnlockedShares, setSharePassUnlocked, parsePublishPath } from "../lib/share";
 import { getShareToList } from "../lib/share-to";
-import { sendCheckAuth, sendShareSiteAppend } from "../routes/shareout-api";
+import { sendCheckAuth, sendShareSiteAppend } from "../routes/share-out-api";
 import { reqParams } from "../lib/http";
+import type { AppContext } from "./types";
 
-export type Vars = { currentUser?: AuthUser };
-
-export type AppContext = any;
+export type { AppContext, Vars } from "./types";
 
 export const L = {  notExist: "分享不存在！",
   expiredTips: "抱歉，该分享已过期,请联系分享者！",

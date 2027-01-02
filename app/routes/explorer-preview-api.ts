@@ -16,7 +16,7 @@
 import { Hono } from "hono";
 import { authRequired } from "../lib/auth";
 import { reqParams } from "../lib/http";
-import { explorerRoleGuard } from "./explorer-guard";
+import { explorerRoleGuard } from "../lib/explorer-guard";
 import { fileOutHandler, fileViewHandler, resolveParsePath, checkFileViewToken } from "../lib/explorer-core";
 import type { Vars } from "../lib/explorer-core";
 

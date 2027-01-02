@@ -5,8 +5,8 @@ import { Hono } from "hono";
 import { authRequired } from "../lib/auth";
 import { allParams } from "../lib/http";
 import { ok, fail } from "../lib/admin-http";
+import type { Vars } from "../lib/types";
 
-type Vars = { currentUser: import("../lib/auth").AuthUser };
 const adminJobApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 adminJobApi.use("*", authRequired);
 

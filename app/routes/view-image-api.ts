@@ -7,8 +7,8 @@ import { Hono } from "hono";
 import type { Context } from "hono";
 import { authRequired } from "../lib/auth";
 import { getSetting } from "../lib/db";
+import type { Vars } from "../lib/types";
 
-type Vars = { currentUser: import("../lib/auth").AuthUser };
 
 const viewImageApi = new Hono<{ Bindings: Env; Variables: Vars }>();
 

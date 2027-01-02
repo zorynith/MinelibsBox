@@ -8,10 +8,10 @@ import {
   shareJoinRel,
   shareStorageKey,
   toRealPath,
-} from "../app/lib/share-core";
-import { b64decode, b64encode, parseJsonArray, parseShareItemPath } from "../app/lib/share-virtual";
-import { DEV_KOD, devLicenseHashes, devLicenseItem } from "../app/lib/license";
-import { md5, rc4Crypt, bytesToBinaryStr, base64ToBytes } from "../app/lib/mcrypt";
+} from "../../app/lib/share-core";
+import { b64decode, b64encode, parseJsonArray, parseShareItemPath } from "../../app/lib/share-virtual";
+import { DEV_KOD, devLicenseHashes, devLicenseItem } from "../../app/lib/license";
+import { md5, rc4Crypt, bytesToBinaryStr, base64ToBytes } from "../../app/lib/mcrypt";
 
 test("license dev items and hashes keep the development contract", () => {
   const item = devLicenseItem(5);
