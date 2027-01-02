@@ -46,9 +46,10 @@ import { safeZipEntryName, zipDecodeFileName, parseZipInnerPath } from "../lib/z
 import { decodeBytesToUtf8, encodeUtf8ToBytes } from "../lib/charset";
 import { buildS3Config, s3PresignPut, s3CreateMultipart, s3ListParts, s3SignedHeaders, s3ObjectUrl } from "../lib/s3";
 import { reqParams } from "../lib/http";
-import { headObject, mapSourceIDToPaths } from "../lib/explorer-fs";
+import { headObject, mapSourceIDToPaths, streamToBytes, fileSourceID, displayPath, kodFileType, readObjectBytes, writeObject, fileHashLink, uploadInfoJson, listAllKeys } from "../lib/explorer-fs";
 import { requireSourceAuth, sourceUsedSize, ioSourceUsedSize, ioSpaceUsed, checkSpaceQuota, invalidateSpaceUsageByBase, invalidateAllSpaceUsage } from "../lib/explorer-space";
 import { explorerRoleGuard } from "./explorer-guard";
+import { saveFileHistory } from "../lib/explorer-history";
 
 export { nowSec, toUnix };
 
@@ -68,15 +69,6 @@ explorerApi.use("*", authRequired);
 type AppContext = any;
 
 /** 001 explorer/share::link - 生成加密外链 (mcrypt path -> /share/file?hash=)。 */
-async function fileHashLink(c: AppContext, path: string, downFilename = ""): Promise<string> {
-  const pass = (await getSetting(c.env.DB, "systemPassword", true)) || "";
-  const hash = mcryptEncode(path, pass);
-  const name = path.split("/").filter(Boolean).pop() || "";
-  const addParam = downFilename
-    ? "&downFilename=" + encodeURIComponent(downFilename)
-    : "&name=/" + encodeURIComponent(name);
-  return getAppHost(c) + "index.php?explorer/share/file&hash=" + encodeURIComponent(hash) + addParam;
-}
 
 /** Merge query + form-encoded body + json body into a single params object. */
 /** Decode a base64 string into a UTF-8 string (Worker-safe, no Buffer). */
@@ -115,40 +107,8 @@ function externalIoOf(source: SourceRef): IoClient | null {
 }
 
 /** 把 ReadableStream 收集为 Uint8Array。 */
-async function streamToBytes(stream: ReadableStream<Uint8Array>): Promise<Uint8Array> {
-  const reader = stream.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    if (value) {
-      chunks.push(value);
-      total += value.byteLength;
-    }
-  }
-  const out = new Uint8Array(total);
-  let off = 0;
-  for (const ch of chunks) {
-    out.set(ch, off);
-    off += ch.byteLength;
-  }
-  return out;
-}
 
 /** 从 R2 或外部存储(io)读取对象完整字节; 不存在返回 null。 */
-async function readObjectBytes(c: AppContext, src: SourceRef, relPath: string): Promise<Uint8Array | null> {
-  const key = keyFromBase(src.baseKey, relPath);
-  const io = ioClientOf(src);
-  if (io) {
-    const g = await io.get(key).catch(() => null);
-    if (!g) return null;
-    return streamToBytes(g.body);
-  }
-  const o = await c.env.FILES.get(key).catch(() => null);
-  if (!o) return null;
-  return new Uint8Array(await o.arrayBuffer());
-}
 
 /** Range 读取对象部分字节 (R2 或 io), 区间为 [start, endInclusive]; 失败 bytes 为 null。 */
 async function readObjectRangeWithTotal(c: AppContext, src: SourceRef, relPath: string, start: number, endInclusive: number, knownTotal?: number | null): Promise<ZipCentralRangeResult> {
@@ -172,16 +132,6 @@ async function readObjectRangeWithTotal(c: AppContext, src: SourceRef, relPath: 
 }
 
 /** 写入对象到 R2 或外部存储(io)。 */
-async function writeObject(c: AppContext, src: SourceRef, relPath: string, body: string | ArrayBuffer | Uint8Array, contentType?: string): Promise<boolean> {
-  const key = keyFromBase(src.baseKey, relPath);
-  const io = ioClientOf(src);
-  if (io) {
-    const r = await io.put(key, body, contentType).catch(() => ({ ok: false } as { ok: boolean }));
-    return !!r.ok;
-  }
-  await c.env.FILES.put(key, body, contentType ? { httpMetadata: { contentType } } : undefined);
-  return true;
-}
 
 
 /** 计算目标目录内不冲突名 (R2 或 io), name, name_1, name_2, ... */
@@ -368,20 +318,6 @@ async function ensureDesktopFolder(env: Env, baseKey: string): Promise<void> {
   }
 }
 
-function kodFileType(name: string): string {
-  const ext = name.split(".").pop()?.toLowerCase() || "";
-  const doc = "txt,md,pdf,ofd,doc,docx,xls,xlsx,ppt,pptx,xps,pps,ppsx,ods,odt,odp,docm,dot,dotm,xlsb,xlsm,mht,djvu,wps,dpt,csv,et,ett,pages,numbers,key,dotx,vsd,vsdx,mpp".split(",");
-  const image = "jpg,jpeg,png,gif,bmp,ico,svg,webp,tif,tiff,cdr,svgz,xbm,eps,pjepg,heic,raw,psd,ai".split(",");
-  const music = "mp3,wav,wma,m4a,ogg,omf,amr,aa3,flac,aac,cda,aif,aiff,mid,ra,ape".split(",");
-  const movie = "mp4,flv,rm,rmvb,avi,mkv,mov,f4v,mpeg,mpg,vob,wmv,ogv,webm,3gp,mts,m2ts,m4v,mpe,3g2,asf,dat,asx,wvx,mpa".split(",");
-  const zip = "zip,gz,rar,iso,tar,7z,ar,bz,bz2,xz,arj".split(",");
-  if (image.includes(ext)) return "image";
-  if (doc.includes(ext)) return "doc";
-  if (music.includes(ext)) return "music";
-  if (movie.includes(ext)) return "movie";
-  if (zip.includes(ext)) return "zip";
-  return "others";
-}
 
 /**
  * 组装列表项的 pathDisplay: 传入源显示名链(pathDisplayBase)时替换 `{source:...}`/`{io:N}` 前缀;
@@ -409,7 +345,7 @@ function ioTypeLabel(driver: string): string {
  * 001 文件评论 (TYPE_SOURCE) 以 sourceID 为目标标识; worker 以虚拟路径驱动,
  * 故对每个文件/文件夹注入稳定 sourceID, 供评论面板 targetID 使用。
  */
-const fileSourceID = pathSourceID;
+
 
 function folderItem(name: string, dirPath: string, targetID?: string | number, pathDisplayBase?: string, targetType: string = "user"): Record<string, unknown> {
   const path = dirPath + name + "/";
@@ -568,12 +504,6 @@ function rootName(user: Vars["currentUser"]): string {
 }
 
 /** 将虚拟路径中的 {source:home} 前缀替换为根目录显示名，用于面包屑 pathDisplay。 */
-function displayPath(virtualPath: string): string {
-  if (virtualPath.startsWith("{source:home}")) {
-    return virtualPath.replace("{source:home}", "个人空间");
-  }
-  return virtualPath;
-}
 
 /** 从根到当前部门的父级链 (用于 groupPathRoot/groupPathDisplay 面包屑)。 */
 async function groupChain(env: Env, groupID: number): Promise<{ id: number; name: string }[]> {
@@ -3877,258 +3807,6 @@ explorerApi.all("/index/fileSave", async (c) => {
   return c.json({ code: true, data: "ok" });
 });
 
-// ============ 文件历史版本 (001 explorer/history + historyLocal) ============
-
-/** 保存当前文件内容为历史版本（写入新内容前调用; 失败不影响主流程）。 */
-async function saveFileHistory(c: AppContext, src: SourceRef, relPath: string, path: string, userId: number): Promise<void> {
-  try {
-    const oldBytes = await readObjectBytes(c, src, relPath);
-    if (!oldBytes || oldBytes.byteLength === 0) return;
-    const now = Math.floor(Date.now() / 1000);
-    const res = await c.env.DB.prepare(
-      "INSERT INTO source_history (path, fileKey, size, detail, createUser, createTime) VALUES (?, ?, ?, '', ?, ?)"
-    ).bind(path, "", oldBytes.byteLength, userId, now).run();
-    const historyId = res.meta?.last_row_id as number | undefined;
-    if (!historyId) return;
-    const fileKey = `.history/${historyId}`;
-    const ok = await writeObject(c, src, fileKey, oldBytes, "application/octet-stream");
-    if (ok) {
-      await c.env.DB.prepare("UPDATE source_history SET fileKey = ? WHERE id = ?").bind(fileKey, historyId).run();
-      // 001 fileHistoryMax: 超出版本上限时清理最旧的版本 (避免 source_history/.history 无限膨胀)
-      const maxRaw = parseInt(String((await getSetting(c.env.DB, "fileHistoryMax")) ?? "0"), 10);
-      if (Number.isFinite(maxRaw) && maxRaw > 0) {
-        const rows = (await c.env.DB.prepare(
-          "SELECT id, fileKey FROM source_history WHERE path = ? ORDER BY id DESC LIMIT -1 OFFSET ?"
-        ).bind(path, maxRaw).all().catch(() => null)) as unknown as { results: { id: number; fileKey: string }[] } | null;
-        const stale = rows?.results || [];
-        if (stale.length > 0) {
-          const histIo = ioClientOf(src);
-          for (const row of stale) {
-            if (!row.fileKey) continue;
-            const histKey = keyFromBase(src.baseKey, row.fileKey);
-            if (histIo) await histIo.delete(histKey).catch(() => undefined);
-            else await c.env.FILES.delete(histKey).catch(() => undefined);
-          }
-          await c.env.DB.prepare(
-            `DELETE FROM source_history WHERE id IN (${stale.map(() => "?").join(",")})`
-          ).bind(...stale.map((r) => r.id)).run().catch(() => undefined);
-        }
-      }
-    } else {
-      await c.env.DB.prepare("DELETE FROM source_history WHERE id = ?").bind(historyId).run();
-    }
-  } catch {
-    /* ignore */
-  }
-}
-
-/** 解析 history 请求的文件源并校验 edit 权限; 失败返回 Response。 */
-async function historyResolve(c: AppContext, user: Vars["currentUser"], path: string): Promise<{ src: SourceRef; relPath: string } | Response> {
-  const src = await resolveFileSource(c.env, user, path);
-  if (!src.ok) return c.json({ code: false, data: src.error });
-  const auth = await requireSourceAuth(c.env, user, src.source, AUTH_EDIT, undefined, undefined, src.relPath);
-  if (!auth.ok) return c.json({ code: false, data: auth.error });
-  return { src: src.source, relPath: src.relPath };
-}
-
-/** 001 User::getInfoSimpleOuter: 批量查询 {userID,name,nickName,avatar} 供历史列表渲染。 */
-async function simpleUserMap(db: D1Database, ids: number[]): Promise<Map<number, Record<string, unknown>>> {
-  const map = new Map<number, Record<string, unknown>>();
-  const uniq = [...new Set(ids.filter((n) => Number.isInteger(n) && n > 0))];
-  if (uniq.length === 0) return map;
-  const rows = await db
-    .prepare(`SELECT id, username, nickname, avatar FROM users WHERE id IN (${uniq.map(() => "?").join(",")})`)
-    .bind(...uniq)
-    .all<any>();
-  for (const u of rows.results as any[]) {
-    map.set(u.id, { userID: u.id, name: u.username, nickName: u.nickname || u.username, avatar: u.avatar || "" });
-  }
-  return map;
-}
-
-function simpleUserOf(id: number, users: Map<number, Record<string, unknown>>): Record<string, unknown> {
-  return users.get(id) || { userID: id, name: "", nickName: "", avatar: "" };
-}
-
-function historyRow(row: any, users?: Map<number, Record<string, unknown>>): Record<string, unknown> {
-  const createUser = users ? simpleUserOf(Number(row.createUser), users) : row.createUser;
-  return { id: row.id, path: row.path, size: row.size, detail: row.detail, createUser, createTime: row.createTime };
-}
-
-/** 001 IO::info($path): 当前文件信息 (历史面板头部/"当前版本"行使用)。 */
-async function historyCurrentInfo(
-  c: AppContext,
-  src: SourceRef,
-  relPath: string,
-  path: string,
-  ownerId: number,
-  users: Map<number, Record<string, unknown>>
-): Promise<Record<string, unknown>> {
-  const isFolder = path.endsWith("/");
-  const name = path.split("/").filter(Boolean).pop() || path;
-  const ext = !isFolder && name.includes(".") ? name.split(".").pop()!.toLowerCase() : "";
-  const meta = await getSourceMeta(c.env.DB, fileSourceID(path));
-  let size = 0;
-  let modifyTime = nowSec();
-  if (!isFolder) {
-    const obj = await headObject(c, src, relPath);
-    if (obj) {
-      size = obj.size;
-      modifyTime = toUnix(obj.lastModified);
-    }
-  }
-  const owner = simpleUserOf(ownerId, users);
-  return {
-    name,
-    path,
-    pathDisplay: displayPath(path),
-    type: isFolder ? "folder" : "file",
-    typeCat: isFolder ? "" : kodFileType(name),
-    isFolder,
-    isWriteable: true,
-    isReadable: true,
-    isTruePath: true,
-    sourceID: fileSourceID(path),
-    size,
-    ext,
-    modifyTime,
-    createTime: modifyTime,
-    metaInfo: meta,
-    desc: meta.desc || "",
-    createUser: owner,
-    modifyUser: owner,
-  };
-}
-
-explorerApi.all("/history/get", async (c) => {
-  const user = c.get("currentUser");
-  const params = await reqParams(c);
-  const path = String(params.path || "");
-  if (!path) return c.json({ code: false, data: "参数错误" });
-  const r = await historyResolve(c, user, path);
-  if (r instanceof Response) return r;
-  const rows = (await c.env.DB.prepare("SELECT * FROM source_history WHERE path = ? ORDER BY id DESC").bind(path).all<any>()).results as any[];
-  const users = await simpleUserMap(c.env.DB, [...rows.map((row) => Number(row.createUser)), user.id]);
-
-  // 001 array_page_split: pageNum 默认/下限 5, 上限 5000; page 夹在 [1, pageTotal]
-  const pageNumRaw = parseInt(String(params.pageNum ?? ""), 10);
-  const pageNum = !pageNumRaw || pageNumRaw <= 5 ? 5 : Math.min(pageNumRaw, 5000);
-  const pageTotal = Math.max(1, Math.ceil(rows.length / pageNum));
-  const pageRaw = parseInt(String(params.page ?? ""), 10);
-  const page = Math.min(!pageRaw || pageRaw <= 1 ? 1 : pageRaw, pageTotal);
-  const list = rows.slice((page - 1) * pageNum, page * pageNum);
-
-  const ownerId = rows.length > 0 ? Number(rows[0].createUser) : user.id;
-  const current = await historyCurrentInfo(c, r.src, r.relPath, path, ownerId, users);
-  return c.json({
-    code: true,
-    data: {
-      list: list.map((row) => historyRow(row, users)),
-      current,
-      pageInfo: { totalNum: rows.length, pageNum, page, pageTotal },
-    },
-  });
-});
-
-explorerApi.all("/history/remove", async (c) => {
-  const user = c.get("currentUser");
-  const params = await reqParams(c);
-  const path = String(params.path || "");
-  const id = parseInt(String(params.id || ""), 10);
-  if (!path || !Number.isInteger(id) || id <= 0) return c.json({ code: false, data: "参数错误" });
-  const r = await historyResolve(c, user, path);
-  if (r instanceof Response) return r;
-  const row = await c.env.DB.prepare("SELECT * FROM source_history WHERE id = ? AND path = ?").bind(id, path).first<any>();
-  if (!row) return c.json({ code: false, data: "explorer.dataError" });
-  if (row.fileKey) await c.env.FILES.delete(keyFromBase(r.src.baseKey, row.fileKey)).catch(() => {});
-  await c.env.DB.prepare("DELETE FROM source_history WHERE id = ?").bind(id).run();
-  await addAuditLog(c.env.DB, "explorer.history.remove", user.id, path, null, null, `id:${id}`).catch(() => {});
-  return c.json({ code: true, data: t("explorer.success") });
-});
-
-explorerApi.all("/history/clear", async (c) => {
-  const user = c.get("currentUser");
-  const params = await reqParams(c);
-  const path = String(params.path || "");
-  if (!path) return c.json({ code: false, data: "参数错误" });
-  const r = await historyResolve(c, user, path);
-  if (r instanceof Response) return r;
-  const rows = await c.env.DB.prepare("SELECT * FROM source_history WHERE path = ?").bind(path).all<any>();
-  for (const row of rows.results) {
-    if (row.fileKey) await c.env.FILES.delete(keyFromBase(r.src.baseKey, row.fileKey)).catch(() => {});
-  }
-  await c.env.DB.prepare("DELETE FROM source_history WHERE path = ?").bind(path).run();
-  await addAuditLog(c.env.DB, "explorer.history.clear", user.id, path, null, null, null).catch(() => {});
-  return c.json({ code: true, data: t("explorer.success") });
-});
-
-explorerApi.all("/history/rollback", async (c) => {
-  const user = c.get("currentUser");
-  const params = await reqParams(c);
-  const path = String(params.path || "");
-  const id = parseInt(String(params.id || ""), 10);
-  if (!path || !Number.isInteger(id) || id <= 0) return c.json({ code: false, data: "参数错误" });
-  const r = await historyResolve(c, user, path);
-  if (r instanceof Response) return r;
-  const row = await c.env.DB.prepare("SELECT * FROM source_history WHERE id = ? AND path = ?").bind(id, path).first<any>();
-  if (!row || !row.fileKey) return c.json({ code: false, data: "explorer.dataError" });
-  const histBytes = await readObjectBytes(c, r.src, row.fileKey);
-  if (!histBytes) return c.json({ code: false, data: "explorer.dataError" });
-  // 回退前保存当前内容为历史（可再回退）
-  await saveFileHistory(c, r.src, r.relPath, path, user.id);
-  const ok = await writeObject(c, r.src, r.relPath, histBytes, "application/octet-stream");
-  if (!ok) return c.json({ code: false, data: "保存失败" });
-  invalidateSpaceUsageByBase(r.src.baseKey);
-  await addAuditLog(c.env.DB, "explorer.history.rollback", user.id, path, null, null, `id:${id}`).catch(() => {});
-  return c.json({ code: true, data: t("explorer.success") });
-});
-
-explorerApi.all("/history/setDetail", async (c) => {
-  const user = c.get("currentUser");
-  const params = await reqParams(c);
-  const path = String(params.path || "");
-  const id = parseInt(String(params.id || ""), 10);
-  if (!path || !Number.isInteger(id) || id <= 0) return c.json({ code: false, data: "参数错误" });
-  const r = await historyResolve(c, user, path);
-  if (r instanceof Response) return r;
-  const detail = String(params.detail || "").slice(0, 1024);
-  await c.env.DB.prepare("UPDATE source_history SET detail = ? WHERE id = ? AND path = ?").bind(detail, id, path).run();
-  return c.json({ code: true, data: t("explorer.success") });
-});
-
-explorerApi.all("/history/fileOut", async (c) => {
-  const user = c.get("currentUser");
-  const params = await reqParams(c);
-  const path = String(params.path || "");
-  const id = parseInt(String(params.id || ""), 10);
-  if (!path || !Number.isInteger(id) || id <= 0) return c.json({ code: false, data: "参数错误" });
-  const r = await historyResolve(c, user, path);
-  if (r instanceof Response) return r;
-  const row = await c.env.DB.prepare("SELECT * FROM source_history WHERE id = ? AND path = ?").bind(id, path).first<any>();
-  if (!row || !row.fileKey) return c.json({ code: false, data: "explorer.dataError" });
-  const bytes = await readObjectBytes(c, r.src, row.fileKey);
-  if (!bytes) return c.json({ code: false, data: "explorer.dataError" });
-  const name = path.split("/").filter(Boolean).pop() || "file";
-  const download = params.download === "1";
-  const headers: Record<string, string> = { "Content-Type": "application/octet-stream" };
-  if (download) headers["Content-Disposition"] = `attachment; filename="${encodeURIComponent(name)}"`;
-  return new Response(bytes.buffer as ArrayBuffer, { headers });
-});
-
-explorerApi.all("/history/fileInfo", async (c) => {
-  const user = c.get("currentUser");
-  const params = await reqParams(c);
-  const path = String(params.path || "");
-  const id = parseInt(String(params.id || ""), 10);
-  if (!path || !Number.isInteger(id) || id <= 0) return c.json({ code: false, data: "参数错误" });
-  const r = await historyResolve(c, user, path);
-  if (r instanceof Response) return r;
-  const row = await c.env.DB.prepare("SELECT * FROM source_history WHERE id = ? AND path = ?").bind(id, path).first<any>();
-  if (!row) return c.json({ code: false, data: "explorer.dataError" });
-  const users = await simpleUserMap(c.env.DB, [Number(row.createUser)]);
-  return c.json({ code: true, data: historyRow(row, users) });
-});
-
 // ============ editor ============
 
 // editor/fileGet - read file content for text editor
@@ -4730,33 +4408,8 @@ explorerApi.all("/api/checkAccessToken", async (c) => {
 // ============ upload ============
 
 /** 001 契约: fileInfo=1 时 info 返回文件信息对象, 否则返回最终文件虚拟路径字符串。 */
-async function uploadInfoJson(c: AppContext, virtualDir: string, fileName: string, size: number, fileInfo: string): Promise<string | Record<string, unknown>> {
-  const fullPath = virtualDir + fileName;
-  if (fileInfo === "1") {
-    return {
-      name: fileName,
-      size,
-      path: fullPath,
-      pathDisplay: displayPath(fullPath),
-      ext: fileName.includes(".") ? fileName.split(".").pop()!.toLowerCase() : "",
-      createTime: Math.floor(Date.now() / 1000),
-      downloadPath: await fileHashLink(c, fullPath),
-    };
-  }
-  return fullPath;
-}
 
 /** 列出某前缀下所有对象 key（处理 list 分页），用于收集 multipart part 或清理临时对象。 */
-async function listAllKeys(bucket: R2Bucket, prefix: string): Promise<string[]> {
-  const keys: string[] = [];
-  let cursor: string | undefined;
-  do {
-    const listed = await bucket.list({ prefix, cursor, limit: 1000 });
-    for (const o of listed.objects) keys.push(o.key);
-    cursor = listed.truncated ? listed.cursor : undefined;
-  } while (cursor);
-  return keys;
-}
 
 /** 按序流式拼接多个 R2 对象的 body 写入目标 key。
  *  R2 put 要求 body 是已知长度的流, 用 FixedLengthStream 包装合并流,
@@ -5361,218 +5014,6 @@ explorerApi.post("/upload/serverDownload", async (c) => {
   const fullPath = (rawPath.endsWith("/") ? rawPath : rawPath + "/") + finalName;
   return c.json({ code: true, data: "explorer.downloaded", info: fullPath });
 });
-
-// ============ explorer/attachment (图片附件上传/关联) ============
-const ATTACH_IMAGE_EXT = ["png", "jpg", "jpeg", "gif", "webp", "bmp", "ico"];
-const ATTACH_LOCAL_PREFIX = ["http://127.0.0.1/", "https://127.0.0.1/", "//127.0.0.1/", "http://localhost/", "https://localhost/", "//localhost/"];
-const ATTACH_PROXY_DOMAINS = ["douban.com", "doubanio.com", "qq.com"];
-
-function attachRandString(len: number): string {
-  const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  let out = "";
-  for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
-  return out;
-}
-
-function attachDateTime(ts: number): string {
-  const d = new Date(ts);
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}`;
-}
-
-// 提取虚拟目录 path 中的 {source:...} 与实际相对路径
-async function attachResolveHome(c: Context, user: AuthUser) {
-  const home = userSource(user);
-  if (!home) return { ok: false as const, error: "user.homeDir not set" };
-  return { ok: true as const, source: home };
-}
-
-// 001 attachment.upload: 图片扩展名白名单; 改名 YmdHi+6随机; 存入 attachmentTemp 临时池
-explorerApi.post("/attachment/upload", async (c) => {
-  const user = c.get("currentUser");
-  const body = (await c.req.parseBody().catch(() => ({}))) as Record<string, unknown>;
-  const file = body["file"] instanceof File ? (body["file"] as File) : null;
-  if (!file) return c.json({ code: false, data: "No file" });
-
-  const origName = typeof body["name"] === "string" && body["name"] ? (body["name"] as string) : file.name;
-  const ext = origName.includes(".") ? origName.split(".").pop()!.toLowerCase() : "";
-  if (!ATTACH_IMAGE_EXT.includes(ext)) return c.json({ code: false, data: "only support image" });
-
-  const homeRes = await attachResolveHome(c, user);
-  if (!homeRes.ok) return c.json({ code: false, data: homeRes.error });
-  const home = homeRes.source;
-
-  const dir = "attachmentTemp/";
-  const fileName = attachDateTime(Date.now()) + attachRandString(6) + "." + ext;
-  const relPath = dir + fileName;
-  const key = keyFromBase(home.baseKey, relPath);
-  const io = ioClientOf(home);
-
-  const upAuth = await requireSourceAuth(c.env, user, home, AUTH_UPLOAD);
-  if (!upAuth.ok) return c.json({ code: false, data: upAuth.error });
-  const quota = await checkSpaceQuota(c.env, home, file.size, dir);
-  if (!quota.ok) return c.json({ code: false, data: quota.error });
-
-  try {
-    if (io) {
-      const buf = await file.arrayBuffer();
-      const resp = await io.put(key, buf, file.type || getFileMimeType(fileName));
-      if (!resp.ok) throw new Error("外部存储上传失败: " + resp.status);
-    } else {
-      await c.env.FILES.put(key, file.stream(), {
-        httpMetadata: { contentType: file.type || getFileMimeType(fileName) },
-        customMetadata: { uploadTime: String(Date.now()), attach: "1" },
-      });
-    }
-    await addAuditLog(c.env.DB, "upload", user.id, relPath, null, null, `Size: ${file.size}`);
-    invalidateSpaceUsageByBase(home.baseKey);
-    return c.json({ code: true, data: "上传成功", info: await uploadInfoJson(c, "/attachmentTemp/", fileName, file.size, body["fileInfo"] === "1" ? "1" : "") });
-  } catch (err: any) {
-    return c.json({ code: false, data: err.message });
-  }
-});
-
-// 001 attachment.clearCache: 清理超过24h未转移的临时附件
-explorerApi.post("/attachment/clearCache", async (c) => {
-  const user = c.get("currentUser");
-  const homeRes = await attachResolveHome(c, user);
-  if (!homeRes.ok) return c.json({ code: true, data: true });
-  const home = homeRes.source;
-  if (ioClientOf(home)) return c.json({ code: true, data: true });
-  const cutoff = Date.now() - 3600 * 24 * 1000;
-  const prefix = keyFromBase(home.baseKey, "attachmentTemp/");
-  const keys = await listAllKeys(c.env.FILES, prefix);
-  let removed = 0;
-  for (const k of keys) {
-    const obj = await c.env.FILES.head(k);
-    const up = parseInt(obj?.customMetadata?.uploadTime || "0", 10);
-    if (up && up < cutoff) {
-      await c.env.FILES.delete(k);
-      removed++;
-    }
-  }
-  return c.json({ code: true, data: true, removed });
-});
-
-// 解析内容中的图片; 本地临时附件移动到附件区并记录关联 meta
-async function attachLinkTarget(c: Context, id: number, content: string, targetType: string): Promise<{ contentNew: string; moved: string[] }> {
-  const moved: string[] = [];
-  const imgRe = /<img.*?src=[\'|\"](.*?)[\'|\"].*?[\/]?>/gi;
-  const matches: Array<{ html: string; src: string }> = [];
-  let m: RegExpExecArray | null;
-  while ((m = imgRe.exec(content)) !== null) {
-    matches.push({ html: m[0], src: m[1] });
-  }
-  if (matches.length === 0) return { contentNew: content, moved };
-  const homeRes = await attachResolveHome(c, userOf(c));
-  if (!homeRes.ok) return { contentNew: content, moved };
-  const home = homeRes.source;
-  if (ioClientOf(home)) return { contentNew: content, moved };
-
-  const attachPrefix = "attachmentTemp/";
-  const storePath = `attachment/${attachDateTime(Date.now()).slice(0, 6)}/`;
-  const replaceMap: Record<string, string> = {};
-  for (const img of matches) {
-    let src = img.src;
-    let linkNew = src;
-    for (const p of ATTACH_LOCAL_PREFIX) {
-      if (src.startsWith(p)) {
-        linkNew = src.slice(p.length);
-        break;
-      }
-    }
-    const tempIdx = linkNew.indexOf(attachPrefix);
-    if (tempIdx >= 0) {
-      const rel = linkNew.slice(tempIdx + attachPrefix.length);
-      if (rel && !rel.includes("/")) {
-        const fromKey = keyFromBase(home.baseKey, attachPrefix + rel);
-        const head = await c.env.FILES.head(fromKey);
-        if (head) {
-          const fileName = rel.split("/").pop() || rel;
-          const toKey = keyFromBase(home.baseKey, storePath + fileName);
-          const srcObj = await c.env.FILES.get(fromKey);
-          if (srcObj) {
-            await c.env.FILES.put(toKey, srcObj.body, { httpMetadata: { contentType: srcObj.httpMetadata?.contentType || getFileMimeType(fileName) } });
-            await c.env.FILES.delete(fromKey);
-            moved.push(toKey);
-          }
-          const newPath = `{source:home}/${storePath}${fileName}`;
-          linkNew = newPath;
-        }
-      }
-    }
-    if (linkNew !== img.src) replaceMap[img.html] = img.html.replace(img.src, linkNew);
-  }
-  let contentNew = content;
-  for (const [from, to] of Object.entries(replaceMap)) contentNew = contentNew.split(from).join(to);
-  return { contentNew, moved };
-}
-
-function userOf(c: Context): AuthUser {
-  return c.get("currentUser");
-}
-
-// 001 attachment.commentLink: 解析评论内容图片并关联
-explorerApi.all("/attachment/commentLink", async (c) => {
-  const id = parseInt(String((await c.req.parseBody().catch(() => ({})) as any)?.id ?? c.req.query("id") ?? "0"), 10);
-  if (!id) return c.json({ code: false, data: "id required" });
-  const rows = await c.env.DB.prepare("SELECT * FROM comment WHERE commentID = ?").bind(id).all();
-  const data = (rows.results as any[])[0];
-  if (!data) return c.json({ code: true, data: null });
-  const r = await attachLinkTarget(c, id, data.content || "", "comment");
-  if (r.contentNew !== (data.content || "")) {
-    await c.env.DB.prepare("UPDATE comment SET content = ? WHERE commentID = ?").bind(r.contentNew, id).run();
-  }
-  for (const key of r.moved) {
-    await c.env.DB.prepare("INSERT INTO comment_meta (commentID, key, value, createTime) VALUES (?, 'attachment_comment', ?, ?)").bind(id, key, Math.floor(Date.now() / 1000)).run();
-  }
-  return c.json({ code: true, data: true });
-});
-
-// 001 attachment.commentClear: 删除评论关联附件
-explorerApi.all("/attachment/commentClear", async (c) => {
-  const id = parseInt(String((await c.req.parseBody().catch(() => ({})) as any)?.id ?? c.req.query("id") ?? "0"), 10);
-  await attachClearTarget(c, id, "comment");
-  return c.json({ code: true, data: true });
-});
-
-// 001 attachment.noticeLink: 解析公告内容图片并关联
-explorerApi.all("/attachment/noticeLink", async (c) => {
-  const id = parseInt(String((await c.req.parseBody().catch(() => ({})) as any)?.id ?? c.req.query("id") ?? "0"), 10);
-  if (!id) return c.json({ code: false, data: "id required" });
-  const rows = await c.env.DB.prepare("SELECT * FROM notice WHERE id = ?").bind(id).all();
-  const data = (rows.results as any[])[0];
-  if (!data) return c.json({ code: true, data: null });
-  const r = await attachLinkTarget(c, id, data.content || "", "notice");
-  if (r.contentNew !== (data.content || "")) {
-    await c.env.DB.prepare("UPDATE notice SET content = ? WHERE id = ?").bind(r.contentNew, id).run();
-  }
-  for (const key of r.moved) {
-    await c.env.DB.prepare("INSERT INTO comment_meta (commentID, key, value, createTime) VALUES (?, 'attachment_notice', ?, ?)").bind(id, key, Math.floor(Date.now() / 1000)).run();
-  }
-  return c.json({ code: true, data: true });
-});
-
-// 001 attachment.noticeClear: 删除公告关联附件
-explorerApi.all("/attachment/noticeClear", async (c) => {
-  const id = parseInt(String((await c.req.parseBody().catch(() => ({})) as any)?.id ?? c.req.query("id") ?? "0"), 10);
-  await attachClearTarget(c, id, "notice");
-  return c.json({ code: true, data: true });
-});
-
-async function attachClearTarget(c: Context, id: number, targetType: string): Promise<void> {
-  const metaKey = "attachment_" + targetType;
-  const user = userOf(c);
-  const homeRes = await attachResolveHome(c, user);
-  const rows = await c.env.DB.prepare("SELECT value FROM comment_meta WHERE key = ? AND value IN (SELECT value FROM comment_meta WHERE key = ? AND commentID = ?)").bind(metaKey, metaKey, id).all();
-  for (const row of rows.results as any[]) {
-    const key = row.value as string;
-    if (homeRes.ok && key.startsWith(keyFromBase(homeRes.source.baseKey, "/"))) {
-      await c.env.FILES.delete(key).catch(() => {});
-    }
-    await c.env.DB.prepare("DELETE FROM comment_meta WHERE key = ? AND value = ?").bind(metaKey, key).run();
-  }
-}
 
 // legacy download / fileProxy / image routes (kept for compatibility)
 explorerApi.all("/download", (c) => fileOutHandler(c, "attachment"));

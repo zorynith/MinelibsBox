@@ -3,6 +3,9 @@
  */
 import type { AuthUser } from "./auth";
 import { keyFromBase, listAllFiles } from "./r2";
+import { getSetting } from "./db";
+import { mcryptEncode } from "./mcrypt";
+import { getAppHost } from "./user-system";
 import { ioClientOf } from "./io";
 import { pathSourceID, userSource } from "./source";
 import type { SourceRef } from "./source";
@@ -32,4 +35,113 @@ export async function mapSourceIDToPaths(env: Env, user: AuthUser, ids: number[]
     if (wanted.has(h)) map.set(h, path.replace(/\/+$/, ""));
   }
   return map;
+}
+
+
+type AppContext = any;
+
+export const fileSourceID = pathSourceID;
+
+export async function fileHashLink(c: AppContext, path: string, downFilename = ""): Promise<string> {
+  const pass = (await getSetting(c.env.DB, "systemPassword", true)) || "";
+  const hash = mcryptEncode(path, pass);
+  const name = path.split("/").filter(Boolean).pop() || "";
+  const addParam = downFilename
+    ? "&downFilename=" + encodeURIComponent(downFilename)
+    : "&name=/" + encodeURIComponent(name);
+  return getAppHost(c) + "index.php?explorer/share/file&hash=" + encodeURIComponent(hash) + addParam;
+}
+
+export async function streamToBytes(stream: ReadableStream<Uint8Array>): Promise<Uint8Array> {
+  const reader = stream.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (value) {
+      chunks.push(value);
+      total += value.byteLength;
+    }
+  }
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const ch of chunks) {
+    out.set(ch, off);
+    off += ch.byteLength;
+  }
+  return out;
+}
+
+export async function readObjectBytes(c: AppContext, src: SourceRef, relPath: string): Promise<Uint8Array | null> {
+  const key = keyFromBase(src.baseKey, relPath);
+  const io = ioClientOf(src);
+  if (io) {
+    const g = await io.get(key).catch(() => null);
+    if (!g) return null;
+    return streamToBytes(g.body);
+  }
+  const o = await c.env.FILES.get(key).catch(() => null);
+  if (!o) return null;
+  return new Uint8Array(await o.arrayBuffer());
+}
+
+export async function writeObject(c: AppContext, src: SourceRef, relPath: string, body: string | ArrayBuffer | Uint8Array, contentType?: string): Promise<boolean> {
+  const key = keyFromBase(src.baseKey, relPath);
+  const io = ioClientOf(src);
+  if (io) {
+    const r = await io.put(key, body, contentType).catch(() => ({ ok: false } as { ok: boolean }));
+    return !!r.ok;
+  }
+  await c.env.FILES.put(key, body, contentType ? { httpMetadata: { contentType } } : undefined);
+  return true;
+}
+
+export function kodFileType(name: string): string {
+  const ext = name.split(".").pop()?.toLowerCase() || "";
+  const doc = "txt,md,pdf,ofd,doc,docx,xls,xlsx,ppt,pptx,xps,pps,ppsx,ods,odt,odp,docm,dot,dotm,xlsb,xlsm,mht,djvu,wps,dpt,csv,et,ett,pages,numbers,key,dotx,vsd,vsdx,mpp".split(",");
+  const image = "jpg,jpeg,png,gif,bmp,ico,svg,webp,tif,tiff,cdr,svgz,xbm,eps,pjepg,heic,raw,psd,ai".split(",");
+  const music = "mp3,wav,wma,m4a,ogg,omf,amr,aa3,flac,aac,cda,aif,aiff,mid,ra,ape".split(",");
+  const movie = "mp4,flv,rm,rmvb,avi,mkv,mov,f4v,mpeg,mpg,vob,wmv,ogv,webm,3gp,mts,m2ts,m4v,mpe,3g2,asf,dat,asx,wvx,mpa".split(",");
+  const zip = "zip,gz,rar,iso,tar,7z,ar,bz,bz2,xz,arj".split(",");
+  if (image.includes(ext)) return "image";
+  if (doc.includes(ext)) return "doc";
+  if (music.includes(ext)) return "music";
+  if (movie.includes(ext)) return "movie";
+  if (zip.includes(ext)) return "zip";
+  return "others";
+}
+
+export function displayPath(virtualPath: string): string {
+  if (virtualPath.startsWith("{source:home}")) {
+    return virtualPath.replace("{source:home}", "个人空间");
+  }
+  return virtualPath;
+}
+
+export async function uploadInfoJson(c: AppContext, virtualDir: string, fileName: string, size: number, fileInfo: string): Promise<string | Record<string, unknown>> {
+  const fullPath = virtualDir + fileName;
+  if (fileInfo === "1") {
+    return {
+      name: fileName,
+      size,
+      path: fullPath,
+      pathDisplay: displayPath(fullPath),
+      ext: fileName.includes(".") ? fileName.split(".").pop()!.toLowerCase() : "",
+      createTime: Math.floor(Date.now() / 1000),
+      downloadPath: await fileHashLink(c, fullPath),
+    };
+  }
+  return fullPath;
+}
+
+export async function listAllKeys(bucket: R2Bucket, prefix: string): Promise<string[]> {
+  const keys: string[] = [];
+  let cursor: string | undefined;
+  do {
+    const listed = await bucket.list({ prefix, cursor, limit: 1000 });
+    for (const o of listed.objects) keys.push(o.key);
+    cursor = listed.truncated ? listed.cursor : undefined;
+  } while (cursor);
+  return keys;
 }

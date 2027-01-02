@@ -7,6 +7,8 @@ import { userApi } from "./user-api";
 import { ssoApi } from "./sso-api";
 import { explorerApi } from "./explorer-api";
 import { explorerMiscApi } from "./explorer-misc-api";
+import { explorerAttachmentApi } from "./explorer-attachment-api";
+import { explorerHistoryApi } from "./explorer-history-api";
 import { tagGroupApi } from "./taggroup-api";
 import { shareApi } from "./share-api";
 import { publishApi } from "./publish-api";
@@ -111,6 +113,8 @@ apiRoutes.route("/explorer", publishApi);
 // Mount explorer API
 apiRoutes.route("/explorer", explorerApi);
 apiRoutes.route("/explorer", explorerMiscApi);
+apiRoutes.route("/explorer", explorerAttachmentApi);
+apiRoutes.route("/explorer", explorerHistoryApi);
 // Mount explorer seo API (匿名: 独立 /seo 前缀, 避开 authRequired 前缀拦截)
 apiRoutes.route("/seo", seoApi);
 // Mount explorer shareOut API (站间联合分享, 匿名: 独立 /shareOut 前缀, 避开 authRequired 前缀拦截)
